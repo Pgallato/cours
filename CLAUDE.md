@@ -9,6 +9,7 @@ Site **100 % statique** de fiches de révision. Astro 7 + MDX, Tailwind v4, KaTe
 - `npm run preview` — sert `dist/` (tester la recherche ici)
 - `npm run check` — types + schéma de contenu (doit rester à 0 erreur)
 - `npm test` — build + vérification des liens/ancres internes (`scripts/verifier-liens.mjs`)
+- `npm run audio` — (re)génère la version audio des chapitres modifiés (voir « Version audio »)
 - `docker build -t carnet . && docker run -p 8080:80 carnet`
 
 ## Architecture
@@ -31,10 +32,12 @@ src/
   scripts/animations/       animations SVG en TS ; index.ts = registre (imports dynamiques)
   styles/global.css         jetons de couleur (clair/sombre), prose, blocs, impression
   scripts/pwa.ts            enregistrement du service worker + bouton « Installer »
+  lib/pistes-audio.json     liste générée des chapitres qui ont une version audio (npm run audio)
   scripts/suggestion.ts     « Proposer une modification » : issue GitHub pré-remplie (bouton d'en-tête, crayon par ## , bulle sur sélection) — sans backend
 public/manifest.webmanifest, icon-*.png, apple-touch-icon.png   PWA (icônes : lettre « c » Fraunces sur réglure)
 scripts/generer-sw.mjs      génère dist/sw.js après le build (précache de tout le site, version = hash du contenu)
 scripts/verifier-liens.mjs  contrôle des liens/ancres internes
+scripts/generer-audio.mjs   version audio des chapitres (npm run audio) → public/audio/<cours>/<slug>.mp3
 ```
 
 URL : `/cours/<dossier>/<fichier-sans-NN>/` (trailing slash obligatoire, `trailingSlash: 'always'`).
@@ -47,6 +50,7 @@ Ne jamais modifier pages/lib/composants pour ajouter du contenu. Procédure :
 2. Remplir `_cours.json` (mettre `"brouillon": false`)
 3. Un fichier `NN-titre.mdx` par chapitre ; frontmatter : `titre`, `resume`, `tags`, `sources` (n° de pages photo) ; `duree`/`ordre` facultatifs
 4. `npm run check && npm test`
+5. Si le cours a une version audio (`public/audio/<cours>/`) ou doit en avoir une : `npm run audio [-- <cours>]`
 
 ## Conventions de contenu (transcription des documents de `sources/<cours>/`)
 
@@ -68,6 +72,14 @@ Enrichir un cours déjà publié (exemples, explications, schémas, exercices, s
 - Figures : redessiner en SVG inline (`currentColor`, `var(--accent)`), `role="img"` + `aria-label` ; ids de `<marker>` uniques par figure.
 - **Pas de contenu mixte texte + balise dans le SVG** (ex. `<text>C<tspan>f</tspan></text>`) : si un formateur (IDE) le coupe sur plusieurs lignes, MDX lit le texte comme un paragraphe Markdown et le build casse (« Expected a closing tag for `<text>` »). Utiliser deux `<text>` séparés (indice décalé en x/y).
 - Animations : au moins une par cours si pertinent. Types existants : `loi-discrete`, `binomiale-poisson`, `densite` (`loi`: normale|exponentielle|uniforme|toutes), `serie-fourier` (`n` : harmoniques impairs du signal carré, Gibbs), `poles-stabilite` (`p` : pôle d'un système discret du 1er ordre), `encapsulation`, `echange-sequence` (`scenario` : poignee-de-main|tcp-ouverture|tcp-echange|tcp-fenetre|tcp-perte|tcp-3ack|tcp-fermeture|tcp-port-ferme|tcp-rst|tls|dhcp|dhcpv6|ping), `traceroute`, `resolution-dns`, `hub-switch` (`mode` : hub|switch), `codage-ligne` (`bits`), `conversion-binaire` (`valeur`), `masque-ip` (`ip`, `prefixe`), `permissions` (`octal` : ex. `4755`, `type` : fichier|repertoire ; droits rwx/SUID/SGID/sticky cliquables ↔ notation `ls` et octale), `execution-instruction` (programme Z80 pas à pas : recherche/opcode fetch, décodage, exécution ; PC, RI, A, B, bus et mémoire), `entrainement-cidr` (`min`, `max` : préfixe tiré ; saisie masque/réseau/diffusion/hôtes, correction en binaire), `nature-adresse` (`version` : 4|6 ; catégorie d'une adresse tirée au hasard). Animations pas à pas : lecteur commun `sequenceur.ts` (boutons |◀ ◀ ▶ ▶|, état final affiché au départ, respecte `prefers-reduced-motion`). Nouvelle animation = nouveau module dans `src/scripts/animations/` + entrée dans le registre.
+
+## Version audio (lecteur « Écouter ce chapitre »)
+
+- `npm run audio` = `astro build` puis `scripts/generer-audio.mjs` : lit le texte des pages construites (`.prose-cours`, sans figures/animations/boutons/composants interactifs, formules KaTeX rendues prononçables) et le synthétise avec edge-tts (`msedge-tts`, voix `fr-FR-HenriNeural`) dans `public/audio/<cours>/<slug>.mp3`. Sans argument : les cours qui ont déjà un dossier `public/audio/<cours>/`.
+- **Toute modification d'un chapitre qui a une piste impose `npm run audio`** puis de committer `public/audio/` et `src/lib/pistes-audio.json` (sinon l'audio ne correspond plus au texte). Seuls les chapitres dont le texte lu a changé sont régénérés (empreinte `<slug>.sha1`) ; les pistes de chapitres supprimés/renommés sont effacées.
+- `src/lib/pistes-audio.json` (généré, ne pas éditer) dit à `[chapitre].astro` quels chapitres ont un lecteur. Le lecteur enchaîne les pistes suivantes dans la même page (lecture continue écran verrouillé, Media Session pour les boutons précédent/suivant).
+- Chapitres exclus (purement interactifs) : constante `EXCLUS` du script, plus tout chapitre de moins de 1500 caractères lus. `--apercu` affiche le texte lu, `--chapitre <slug> --force` force une piste.
+- Les MP3 ne sont **pas** précachés par le service worker (`generer-sw.mjs` ignore `audio/`). Le service edge-tts doit être joignable (`speech.platform.bing.com`).
 
 ## PWA (installable + hors ligne)
 

@@ -22,7 +22,8 @@ const empreinte = crypto.createHash('sha1');
 for (const fichier of fichiers.sort()) {
   const rel = path.relative(racine, fichier).split(path.sep).join('/');
   // KaTeX fournit aussi .woff/.ttf en repli : tout navigateur avec service worker lit le woff2
-  if (ignores.has(rel) || /\.(map|ttf|woff)$/.test(rel)) continue;
+  // Pistes audio (public/audio/) : plusieurs dizaines de Mo, lues en flux et jamais précachées
+  if (ignores.has(rel) || /\.(map|ttf|woff)$/.test(rel) || /^audio\//.test(rel)) continue;
   let url = '/' + rel;
   if (rel === 'index.html') url = '/';
   else if (rel.endsWith('/index.html')) url = '/' + rel.slice(0, -'index.html'.length);
