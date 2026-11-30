@@ -163,6 +163,24 @@ L'installation exige **HTTPS** (fourni par Netlify).
 
 Après chaque déploiement, l'application se met à jour toute seule à la visite suivante (une fois en ligne).
 
+## Version audio des chapitres
+
+Les chapitres qui ont une piste (`public/audio/<cours>/<chapitre>.mp3`) affichent un lecteur
+« Écouter ce chapitre » qui enchaîne automatiquement les chapitres suivants (même écran verrouillé).
+La voix est celle de Microsoft Edge (edge-tts) et lit **le texte publié** de la page.
+
+**Après toute modification d'un chapitre qui a une piste**, régénérer l'audio puis committer le résultat :
+
+```bash
+npm run audio                     # refait seulement les chapitres dont le texte a changé
+npm run audio -- probabilites     # ajouter la version audio d'un autre cours
+npm run audio -- --apercu         # voir le texte qui sera lu, sans rien générer
+git add public/audio src/lib/pistes-audio.json
+```
+
+Il faut un accès Internet (service `speech.platform.bing.com`). Les MP3 ne sont pas mis en cache
+hors ligne par l'application.
+
 ## Suivi personnel
 
 « Vu », favoris et « reprendre là où je me suis arrêté » sont enregistrés dans le

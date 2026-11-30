@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import Icone from '../../../components/Icone.astro';
 import {composantsPedago} from '~/components/pedago';
 import {tousLesCours, type Chapitre, type CoursComplet} from '~/lib/cours.ts';
+import pistesAudio from '~/lib/pistes-audio.json';
 
 export async function getStaticPaths() {
     const cours = await tousLesCours();
@@ -28,6 +29,14 @@ const sections = headings.filter((h) => h.depth === 2);
 const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const matiere = chapitre.entry.data.matiere ?? cours.matiere;
 const semestre = chapitre.entry.data.semestre ?? cours.semestre;
+// Version audio facultative (scripts/generer-audio.py, qui tient à jour pistes-audio.json) :
+// le lecteur n'apparaît que pour les chapitres qui ont une piste
+const piste = (ch?: Chapitre) => (ch && (pistesAudio as string[]).includes(`${cours.id}/${ch.slug}`) ? `/audio/${cours.id}/${ch.slug}.mp3` : undefined);
+const audio = piste(chapitre);
+// file de lecture : ce chapitre puis les suivants qui ont une piste (enchaînés sans changer de page)
+const fileAudio = cours.chapitres.slice(index)
+    .map((ch, i) => ({titre: `Chapitre ${index + i + 1} — ${ch.titre}`, url: ch.url, src: piste(ch)}))
+    .filter((p) => p.src);
 const ref = {
     cle: chapitre.cle,
     url: chapitre.url,
@@ -161,6 +170,20 @@ const ref = {
                         <span>Proposer une modification</span>
                     </button>
                 </div>
+                {audio && (
+                        <div class="no-print mt-5 rounded-xl border border-line p-3" data-pagefind-ignore data-lecteur
+                             data-file={JSON.stringify(fileAudio)} data-cours={cours.titre}>
+                            <p class="mb-2 text-sm font-semibold text-ink-2" data-en-cours>Écouter ce chapitre</p>
+                            <audio controls preload="metadata" src={audio} class="w-full" data-audio></audio>
+                            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-3">
+                                <label class="inline-flex items-center gap-2">
+                                    <input type="checkbox" data-enchainer checked/>
+                                    Enchaîner avec les chapitres suivants
+                                </label>
+                                <a href="#" class="underline hover:text-ink" data-ouvrir-piste hidden>Ouvrir ce chapitre</a>
+                            </div>
+                        </div>
+                )}
             </header>
 
             <div class="prose-cours">
@@ -389,4 +412,56 @@ const ref = {
     sauver();
     addEventListener('pagehide', sauver);
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && sauver());
+
+    /* --- Version audio : enchaînement des chapitres dans le même lecteur ---
+       (pas de changement de page : la lecture continue écran verrouillé, en voiture, etc.) */
+    const lecteur = document.querySelector<HTMLElement>('[data-lecteur]');
+    if (lecteur) {
+        const audio = lecteur.querySelector<HTMLAudioElement>('[data-audio]')!;
+        const enchainer = lecteur.querySelector<HTMLInputElement>('[data-enchainer]')!;
+        const enCours = lecteur.querySelector<HTMLElement>('[data-en-cours]')!;
+        const lien = lecteur.querySelector<HTMLAnchorElement>('[data-ouvrir-piste]')!;
+        const file = JSON.parse(lecteur.dataset.file!) as { titre: string; url: string; src: string }[];
+        const CLE_ENCHAINER = 'carnet:audio:enchainer';
+        let position = 0;
+
+        // le stockage peut être indisponible (navigation privée, iframe) : simple confort
+        try {
+            enchainer.checked = localStorage.getItem(CLE_ENCHAINER) !== 'non';
+        } catch { /* ignoré */ }
+        enchainer.addEventListener('change', () => {
+            try {
+                if (enchainer.checked) localStorage.removeItem(CLE_ENCHAINER);
+                else localStorage.setItem(CLE_ENCHAINER, 'non');
+            } catch { /* ignoré */ }
+        });
+
+        const afficher = () => {
+            const p = file[position];
+            if (position > 0) {
+                enCours.textContent = `En écoute : ${p.titre}`;
+                lien.href = p.url;
+                lien.hidden = false;
+            }
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({title: p.titre, album: lecteur.dataset.cours, artist: 'Carnet'});
+            }
+        };
+        const aller = (n: number) => {
+            if (n < 0 || n >= file.length) return;
+            position = n;
+            audio.src = file[n].src;
+            afficher();
+            void audio.play().catch(() => { /* lecture refusée : l'utilisateur relance avec ▶ */ });
+        };
+        audio.addEventListener('ended', () => {
+            if (enchainer.checked) aller(position + 1);
+        });
+        afficher();
+        // Commandes système (écran verrouillé, voiture, casque)
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('nexttrack', () => aller(position + 1));
+            navigator.mediaSession.setActionHandler('previoustrack', () => aller(position - 1));
+        }
+    }
 </script>
