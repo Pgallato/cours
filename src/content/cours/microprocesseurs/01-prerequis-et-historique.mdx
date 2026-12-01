@@ -66,6 +66,48 @@ Lorsque $\overline{OE}$ est à l’état bas, un front montant d’horloge recop
 
 {/* AJOUT : phrase de lecture de la table */}
 
+{/* AJOUT : explication détaillée de la table de la bascule D (demande issue #3) */}
+
+### Comment lire cette table
+
+Les datasheets utilisent des abréviations qu’il faut connaître avant de lire la table.
+
+| Symbole | Signification |
+| --- | --- |
+| **H** | niveau haut (*High*), logique 1 |
+| **L** | niveau bas (*Low*), logique 0 |
+| **↑** | front montant : l’instant précis où l’horloge passe de L à H |
+| **X** | indifférent (*don’t care*) : la valeur de cette entrée n’a aucune influence |
+| **Z** | haute impédance : la sortie est déconnectée du circuit, comme si le fil était coupé |
+| $Q_0$ | la valeur que $Q$ avait *avant* : la bascule ne change pas |
+
+Chaque ligne se lit comme une phrase « si… alors la sortie vaut… » :
+
+1. **L, ↑, H → H** : les sorties sont validées ($\overline{OE}$ = L), l’horloge vient de monter et $D$ vaut 1. La bascule mémorise 1 : $Q$ devient H.
+2. **L, ↑, L → L** : même situation, mais $D$ vaut 0. La bascule mémorise 0 : $Q$ devient L.
+3. **L, H ou L, X → $Q_0$** : les sorties sont validées, mais l’horloge n’a pas de front (elle reste à H, ou reste à L). Peu importe $D$ (X) : rien n’est recopié, $Q$ garde son ancienne valeur. C’est cette ligne qui fait de la bascule une *mémoire*.
+4. **H, X, X → Z** : $\overline{OE}$ est à H, donc les sorties sont coupées. Peu importe l’horloge et $D$ : $Q$ est en haute impédance. La bascule mémorise toujours en interne, mais elle ne « parle » plus sur le bus.
+
+<Remark>
+    La barre sur $\overline{OE}$ signifie « actif à l’état bas » : les sorties sont **activées** quand $\overline{OE}$ = L, et **coupées** quand $\overline{OE}$ = H. Ce n’est pas intuitif, d’où le piège : la ligne « H → Z » veut dire « sorties désactivées ».
+</Remark>
+
+Deux idées indépendantes sont donc à distinguer : **quand** la bascule mémorise (seulement au front montant, ce que décrivent les lignes 1 à 3) et **si** elle montre sa valeur à l’extérieur (seulement quand $\overline{OE}$ = L, ligne 4).
+
+<Example titre="Déroulé dans le temps">
+    On suppose $\overline{OE}$ = L en permanence et $Q$ = 0 au départ.
+
+    | Instant | $CLK$ | $D$ | $Q$ | Pourquoi |
+    | --- | --- | --- | --- | --- |
+    | 1 | L | 1 | 0 | pas de front, $D$ est ignoré |
+    | 2 | ↑ | 1 | 1 | front montant : $D$ est recopié |
+    | 3 | H | 0 | 1 | pas de front, $D$ a changé mais $Q$ reste à 1 |
+    | 4 | L | 0 | 1 | front descendant : ne compte pas |
+    | 5 | ↑ | 0 | 0 | nouveau front montant : $D$ = 0 est recopié |
+
+    Si on passait ensuite $\overline{OE}$ à H, $Q$ passerait en Z, quelle que soit sa valeur mémorisée.
+</Example>
+
 ## Le registre
 
 <Definition titre="Registre">
