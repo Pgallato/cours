@@ -1,0 +1,341 @@
+---
+titre: Gestion des événements
+resume: Comment un microprocesseur réagit aux périphériques — scrutation (polling) ou interruption, interruptions logicielles et matérielles, masquables ou non, autorisations sur un PIC, déroulement d’une interruption et tables des vecteurs (68HC908, PIC16F/18F, Z80, STM32).
+tags: [polling, scrutation, interruption, IT, trappe, masquable, non masquable, vecteur d'interruption, ISR, PIC, GIE, PEIE, 68HC908, STM32]
+sources: ["part3.pdf p. 17", "part3.pdf p. 18", "part3.pdf p. 19", "part3.pdf p. 20", "part3.pdf p. 21", "part3.pdf p. 22", "part3.pdf p. 23", "part3.pdf p. 24", "part3.pdf p. 25", "part3.pdf p. 26", "part3.pdf p. 27", "part3.pdf p. 28"]
+---
+
+Un microprocesseur doit s’occuper de ses périphériques au bon moment : quand une touche est appuyée, quand une donnée est arrivée, quand un compteur a débordé… Il existe deux manières de s’en apercevoir : aller voir régulièrement (la scrutation), ou être prévenu (l’interruption).
+
+## Le polling (sondage, scrutation)
+
+<Definition titre="Polling">
+    On **teste l’état des périphériques**, parfois à intervalle de temps constant (par exemple toutes les millisecondes). Via un **multiplexeur**, le µP choisit à tour de rôle d’interroger un périphérique pour savoir s’il faut s’en occuper. Pour cela, il **stoppe le programme** en cours de traitement, puis il y reviendra.
+</Definition>
+
+<Warning titre="Inconvénient">
+    Le polling fait **perdre du temps** au µP et n’a **pas de notion de priorité** : ce n’est pas une bonne solution.
+</Warning>
+
+<Figure legende="Exemple de polling : l’UCT interroge à tour de rôle les signaux PRÊT des périphériques à travers un multiplexeur" page="part3.pdf p. 19">
+    <svg viewBox="0 0 560 300" role="img" aria-label="L'UCT, à gauche, est reliée par le bus d'adresse, le bus de données et le bus de commande à la RAM, à la ROM et à des ports d'entrée-sortie 1, 2, 3 jusqu'à n. Chaque port est relié à un périphérique. Chaque périphérique a une sortie PRÊT, reliée à un multiplexeur placé sous l'UCT ; l'UCT commande la sélection du multiplexeur et lit sa sortie.">
+        <g stroke="currentColor" stroke-width="1.2">
+            <rect x="20" y="20" width="70" height="110" fill="var(--accent)" fill-opacity="0.15" />
+            <rect x="20" y="180" width="90" height="60" fill="var(--paper-2)" />
+            <g fill="var(--paper-2)">
+                <rect x="130" y="130" width="60" height="40" />
+                <rect x="205" y="130" width="60" height="40" />
+                <rect x="280" y="130" width="60" height="40" />
+                <rect x="355" y="130" width="60" height="40" />
+                <rect x="470" y="130" width="60" height="40" />
+            </g>
+            <g fill="var(--accent)" fill-opacity="0.08">
+                <rect x="280" y="215" width="60" height="45" />
+                <rect x="355" y="215" width="60" height="45" />
+                <rect x="470" y="215" width="60" height="45" />
+            </g>
+            <line x1="90" y1="40" x2="545" y2="40" stroke-width="5" stroke-opacity="0.35" />
+            <line x1="90" y1="70" x2="545" y2="70" stroke-width="5" stroke-opacity="0.35" />
+            <line x1="90" y1="100" x2="545" y2="100" stroke-width="5" stroke-opacity="0.35" />
+            <g stroke-opacity="0.6">
+                <line x1="160" y1="40" x2="160" y2="130" />
+                <line x1="235" y1="40" x2="235" y2="130" />
+                <line x1="310" y1="40" x2="310" y2="130" />
+                <line x1="385" y1="40" x2="385" y2="130" />
+                <line x1="500" y1="40" x2="500" y2="130" />
+                <line x1="310" y1="170" x2="310" y2="215" />
+                <line x1="385" y1="170" x2="385" y2="215" />
+                <line x1="500" y1="170" x2="500" y2="215" />
+                <line x1="55" y1="130" x2="55" y2="180" />
+            </g>
+            <g stroke="var(--margin)" fill="none">
+                <polyline points="310,260 310,280 100,280 100,240" />
+                <polyline points="385,260 385,288 85,288 85,240" />
+                <polyline points="500,260 500,296 70,296 70,240" />
+            </g>
+        </g>
+        <g fill="currentColor" font-size="11">
+            <text x="55" y="38" text-anchor="middle" font-weight="600">UCT</text>
+            <text x="96" y="35">Bus d’adresse</text>
+            <text x="96" y="65">Bus de données</text>
+            <text x="96" y="95">Bus de commande</text>
+            <text x="65" y="205" text-anchor="middle">Multiplexeur</text>
+            <text x="65" y="222" text-anchor="middle">Sélection</text>
+            <text x="160" y="154" text-anchor="middle">RAM</text>
+            <text x="235" y="154" text-anchor="middle">ROM</text>
+            <text x="310" y="154" text-anchor="middle">Port E/S 1</text>
+            <text x="385" y="154" text-anchor="middle">Port E/S 2</text>
+            <text x="500" y="154" text-anchor="middle">Port E/S n</text>
+            <text x="440" y="154" text-anchor="middle">…</text>
+            <text x="310" y="234" text-anchor="middle">Périph. 1</text>
+            <text x="385" y="234" text-anchor="middle">Périph. 2</text>
+            <text x="500" y="234" text-anchor="middle">Périph. n</text>
+            <text x="310" y="252" text-anchor="middle" font-size="10">PRÊT</text>
+            <text x="385" y="252" text-anchor="middle" font-size="10">PRÊT</text>
+            <text x="500" y="252" text-anchor="middle" font-size="10">PRÊT</text>
+        </g>
+    </svg>
+</Figure>
+
+## L’interruption
+
+<Definition titre="Interruption (IT)">
+    Cette fois, c’est le **périphérique qui avertit le µP**. L’événement a un effet perturbateur : quand il reçoit le signal, le µP répond au besoin du périphérique en trois temps :
+
+    1. il arrête le programme en cours ;
+    2. il exécute un programme spécifique au périphérique ;
+    3. il retourne au programme principal.
+</Definition>
+
+<Theorem type="À retenir">
+    L’interruption offre la **possibilité de priorités** et **ne fait pas perdre de temps** au µP : c’est la bonne solution.
+</Theorem>
+
+Il existe deux types d’interruptions :
+
+- les interruptions **logicielles** (ou **trappes**) se produisent à la demande du µP lui-même, par exemple lors d’une division par 0 ;
+- les interruptions **matérielles** se produisent à la demande de périphériques internes ou externes.
+
+## Masquable ou non ?
+
+<Definition titre="Interruption masquable">
+    On a la possibilité de **ne pas la prendre en compte** : des registres permettent de décider quelles interruptions seront autorisées.
+</Definition>
+
+<Definition titre="Interruption non masquable">
+    Il est **impossible de l’ignorer**. Elle possède souvent une **priorité élevée** (par exemple le Reset).
+</Definition>
+
+Sur un système plus complet, les lignes de requête d’interruption des périphériques ne vont pas directement au µP : elles passent par un **contrôleur d’interruptions** (PIC, *Programmable Interrupt Controller*), qui transmet la demande au µP sur son entrée INTR et reçoit en retour l’accusé de réception $\overline{\text{INTA}}$.
+
+<Figure legende="Contrôleur d’interruptions entre les périphériques et l’UCT" page="part3.pdf p. 23">
+    <svg viewBox="0 0 560 270" role="img" aria-label="L'UCT, à gauche, est reliée par le bus d'adresse et le bus de données au contrôleur d'interruptions PIC, à la RAM, à la ROM et aux ports d'entrée-sortie 1 à n, chacun relié à son périphérique. Les lignes de requête d'interruption partent de chaque périphérique et arrivent au PIC. Le PIC envoie la demande INTR à l'UCT, qui répond par l'accusé de réception INTA barre.">
+        <defs>
+            <marker id="ctrl-it-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--margin)" />
+            </marker>
+        </defs>
+        <g stroke="currentColor" stroke-width="1.2">
+            <rect x="20" y="20" width="70" height="120" fill="var(--accent)" fill-opacity="0.15" />
+            <rect x="110" y="130" width="60" height="45" fill="var(--accent)" fill-opacity="0.3" />
+            <g fill="var(--paper-2)">
+                <rect x="185" y="130" width="55" height="45" />
+                <rect x="250" y="130" width="55" height="45" />
+                <rect x="315" y="130" width="60" height="45" />
+                <rect x="385" y="130" width="60" height="45" />
+                <rect x="480" y="130" width="60" height="45" />
+            </g>
+            <g fill="var(--accent)" fill-opacity="0.08">
+                <rect x="315" y="200" width="60" height="35" />
+                <rect x="385" y="200" width="60" height="35" />
+                <rect x="480" y="200" width="60" height="35" />
+            </g>
+            <line x1="90" y1="45" x2="545" y2="45" stroke-width="5" stroke-opacity="0.35" />
+            <line x1="90" y1="80" x2="545" y2="80" stroke-width="5" stroke-opacity="0.35" />
+            <g stroke-opacity="0.6">
+                <line x1="140" y1="45" x2="140" y2="130" />
+                <line x1="212" y1="45" x2="212" y2="130" />
+                <line x1="277" y1="45" x2="277" y2="130" />
+                <line x1="345" y1="45" x2="345" y2="130" />
+                <line x1="415" y1="45" x2="415" y2="130" />
+                <line x1="510" y1="45" x2="510" y2="130" />
+                <line x1="345" y1="175" x2="345" y2="200" />
+                <line x1="415" y1="175" x2="415" y2="200" />
+                <line x1="510" y1="175" x2="510" y2="200" />
+            </g>
+            <g stroke="var(--margin)" fill="none">
+                <polyline points="345,235 345,250 150,250 150,178" marker-end="url(#ctrl-it-fl)" />
+                <polyline points="415,235 415,258 135,258 135,178" marker-end="url(#ctrl-it-fl)" />
+                <polyline points="510,235 510,266 120,266 120,178" marker-end="url(#ctrl-it-fl)" />
+                <polyline points="110,150 75,150 75,143" marker-end="url(#ctrl-it-fl)" />
+                <polyline points="35,143 35,165 107,165" marker-end="url(#ctrl-it-fl)" />
+            </g>
+        </g>
+        <g fill="currentColor" font-size="11">
+            <text x="55" y="38" text-anchor="middle" font-weight="600">UCT</text>
+            <text x="96" y="40">Bus d’adresse</text>
+            <text x="96" y="75">Bus de données</text>
+            <text x="78" y="132" font-size="10">INTR</text>
+            <text x="24" y="132" font-size="10">INTA/</text>
+            <text x="140" y="157" text-anchor="middle" font-weight="600">PIC</text>
+            <text x="212" y="157" text-anchor="middle">RAM</text>
+            <text x="277" y="157" text-anchor="middle">ROM</text>
+            <text x="345" y="157" text-anchor="middle">Port E/S 1</text>
+            <text x="415" y="157" text-anchor="middle">Port E/S 2</text>
+            <text x="510" y="157" text-anchor="middle">Port E/S n</text>
+            <text x="345" y="222" text-anchor="middle">Périph. 1</text>
+            <text x="415" y="222" text-anchor="middle">Périph. 2</text>
+            <text x="510" y="222" text-anchor="middle">Périph. n</text>
+            <text x="200" y="246" font-size="10" fill="var(--margin)">lignes de requête d’interruption</text>
+        </g>
+    </svg>
+</Figure>
+
+## Exemple : les interruptions d’un PIC
+
+Sur un microcontrôleur PIC, les registres spéciaux **INTCON**, **PIE1**, **PIE2**, **PIR1**, **PIR2** et **IOCB** gèrent les interruptions. Chaque **source** (EEPROM, oscillateur, convertisseur A/N, USART, MSSP, modules CCP, timers 0, 1 et 2, comparateurs analogiques, broches RA0 et RB0/INT, changement d’état du port B…) possède :
+
+- un **flag d’interruption** (bit `…IF`, par exemple `TMR1IF`), mis à 1 quand l’événement se produit ;
+- un **bit de masquage** (bit `…IE`, par exemple `TMR1IE`), qui **autorise** ou non cette source.
+
+Les demandes autorisées des périphériques passent ensuite par l’autorisation générale des périphériques **PEIE**, puis toutes passent par l’autorisation globale **GIE**, avant d’arriver au CPU sous la forme d’un signal *Interrupt*. Une interruption autorisée peut aussi **réveiller** (*waking up*) le CPU.
+
+<Figure legende="Chaîne d’autorisation d’une interruption sur un PIC (schéma simplifié)" page="part3.pdf p. 22">
+    <svg viewBox="0 0 560 200" role="img" aria-label="Trois sources, Timer 1, convertisseur A/N et USART, positionnent chacune leur flag TMR1IF, ADIF, RCIF. Chaque flag passe par un interrupteur commandé par son bit de masquage TMR1IE, ADIE, RCIE. Les sorties sont réunies et passent par l'interrupteur PEIE, puis par l'interrupteur global GIE, qui reçoit aussi la source Timer 0 autorisée par TMR0IE ; la sortie est le signal Interrupt vers le CPU.">
+        <defs>
+            <marker id="pic-it-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+        </defs>
+        <g stroke="currentColor" stroke-width="1.2" fill="none">
+            <g fill="var(--accent)" fill-opacity="0.15">
+                <rect x="10" y="20" width="80" height="26" />
+                <rect x="10" y="60" width="80" height="26" />
+                <rect x="10" y="100" width="80" height="26" />
+                <rect x="10" y="150" width="80" height="26" />
+                <rect x="490" y="80" width="60" height="50" />
+            </g>
+            <g fill="var(--paper-2)">
+                <rect x="110" y="22" width="60" height="22" />
+                <rect x="110" y="62" width="60" height="22" />
+                <rect x="110" y="102" width="60" height="22" />
+                <rect x="110" y="152" width="60" height="22" />
+                <rect x="190" y="22" width="60" height="22" />
+                <rect x="190" y="62" width="60" height="22" />
+                <rect x="190" y="102" width="60" height="22" />
+                <rect x="190" y="152" width="60" height="22" />
+                <rect x="300" y="62" width="50" height="22" />
+                <rect x="400" y="94" width="50" height="22" />
+            </g>
+            <line x1="90" y1="33" x2="110" y2="33" />
+            <line x1="90" y1="73" x2="110" y2="73" />
+            <line x1="90" y1="113" x2="110" y2="113" />
+            <line x1="90" y1="163" x2="110" y2="163" />
+            <line x1="170" y1="33" x2="190" y2="33" />
+            <line x1="170" y1="73" x2="190" y2="73" />
+            <line x1="170" y1="113" x2="190" y2="113" />
+            <line x1="170" y1="163" x2="190" y2="163" />
+            <polyline points="250,33 275,33 275,113 250,113" />
+            <line x1="250" y1="73" x2="300" y2="73" />
+            <polyline points="350,73 375,73 375,105 400,105" />
+            <polyline points="250,163 375,163 375,105" />
+            <line x1="450" y1="105" x2="488" y2="105" marker-end="url(#pic-it-fl)" />
+        </g>
+        <g fill="currentColor" font-size="11" text-anchor="middle">
+            <text x="50" y="37">Timer 1</text>
+            <text x="50" y="77">A/N</text>
+            <text x="50" y="117">USART</text>
+            <text x="50" y="167">Timer 0</text>
+            <text x="140" y="37">TMR1IF</text>
+            <text x="140" y="77">ADIF</text>
+            <text x="140" y="117">RCIF</text>
+            <text x="140" y="167">TMR0IF</text>
+            <text x="220" y="37">TMR1IE</text>
+            <text x="220" y="77">ADIE</text>
+            <text x="220" y="117">RCIE</text>
+            <text x="220" y="167">TMR0IE</text>
+            <text x="325" y="77">PEIE</text>
+            <text x="425" y="109">GIE</text>
+            <text x="520" y="110" font-weight="600">CPU</text>
+            <text x="140" y="14" font-size="10">Flag d’IT</text>
+            <text x="220" y="14" font-size="10">Bit de masquage</text>
+            <text x="468" y="98" font-size="10">Interrupt</text>
+        </g>
+    </svg>
+</Figure>
+
+## Que se passe-t-il si une interruption est détectée ?
+
+L’interruption survient à un **endroit inconnu** du programme principal (PP). Le µP part alors exécuter la routine d’interruption (IT), dont l’adresse est le **vecteur d’interruption**, puis l’instruction `RET` (en fin de routine) le ramène à l’endroit où il avait été interrompu.
+
+<Theorem type="En cas d’interruption">
+    1. Le µP **finit l’instruction en cours**.
+    2. Il **insère** dans le programme une instruction d’appel (de type `CALL`) du sous-programme qui traite l’interruption.
+    3. L’adresse de ce sous-programme (la **routine**) s’appelle un **vecteur d’interruption**.
+</Theorem>
+
+## Les vecteurs d’interruption
+
+On associe à chaque interruption une zone de la mémoire programme, l’**ISR** (*Interrupt Service Routine*, routine de service d’interruption). Les adresses de ces zones forment la **table des vecteurs**.
+
+<Example titre="Table des vecteurs du 68HC908">
+    Chaque source a un flag, un bit de masque, un flag dans le registre d’interruption, une priorité (0 = la plus haute) et une adresse de vecteur sur 2 octets. L’instruction `SWI` est une **interruption logicielle**.
+
+    | Source | Flag | Masque | Flag registre INT | Priorité | Adresse du vecteur |
+    | --- | --- | --- | --- | --- | --- |
+    | Reset | aucun | aucun | aucun | 0 | \$FFFE–\$FFFF |
+    | Instruction SWI | aucun | aucun | aucun | 0 | \$FFFC–\$FFFD |
+    | Broche IRQ/ | IRQF | IMASK1 | IF1 | 1 | \$FFFA–\$FFFB |
+    | CGM (PLL) | PLLF | PLLIE | IF2 | 2 | \$FFF8–\$FFF9 |
+    | TIM1 canal 0 | CH0F | CH0IE | IF3 | 3 | \$FFF6–\$FFF7 |
+    | TIM1 canal 1 | CH1F | CH1IE | IF4 | 4 | \$FFF4–\$FFF5 |
+    | TIM1 débordement | TOF | TOIE | IF5 | 5 | \$FFF2–\$FFF3 |
+    | TIM2 canal 0 | CH0F | CH0IE | IF6 | 6 | \$FFF0–\$FFF1 |
+    | TIM2 canal 1 | CH1F | CH1IE | IF7 | 7 | \$FFEE–\$FFEF |
+    | TIM2 débordement | TOF | TOIE | IF8 | 8 | \$FFEC–\$FFED |
+    | SPI : réception pleine, débordement, défaut de mode | SPRF, OVRF, MODF | SPRIE, ERRIE, ERRIE | IF9 | 9 | \$FFEA–\$FFEB |
+    | SPI : émission vide | SPTE | SPTIE | IF10 | 10 | \$FFE8–\$FFE9 |
+    | SCI : débordement en réception, bruit, erreur de trame, erreur de parité | OR, NF, FE, PE | ORIE, NEIE, FEIE, PEIE | IF11 | 11 | \$FFE6–\$FFE7 |
+    | SCI : réception pleine, ligne inactive | SCRF, IDLE | SCRIE, ILIE | IF12 | 12 | \$FFE4–\$FFE5 |
+    | SCI : émission vide, émission terminée | SCTE, TC | SCTIE, TCIE | IF13 | 13 | \$FFE2–\$FFE3 |
+    | Broche clavier | KEYF | IMASKK | IF14 | 14 | \$FFE0–\$FFE1 |
+    | Fin de conversion A/N | COCO | AIEN | IF15 | 15 | \$FFDE–\$FFDF |
+    | Base de temps | TBIF | TBIE | IF16 | 16 | \$FFDC–\$FFDD |
+</Example>
+
+## Vecteurs des PIC et du Z80
+
+| Microcontrôleur | Événement | Vecteur |
+| --- | --- | --- |
+| PIC 18F | Power-on reset | 0x0000 |
+| PIC 18F | High priority interrupt | 0x0008 |
+| PIC 18F | Low priority interrupt | 0x0018 |
+| PIC 16F | Power-on reset | 0x0000 |
+| PIC 16F | Interrupt | 0x0004 |
+| Z80 | RESET | 0x0000 |
+| Z80 | INT | 0x0038 |
+| Z80 | NMI | 0x0066 |
+
+<Example titre="Cartes mémoire programme du 16F877 et du 18F4520">
+    - **PIC16F877** : compteur programme PC\<12:0\> (13 bits) et pile à **8 niveaux**, utilisée par `CALL`, `RETURN`, `RETFIE` et `RETLW`. Le **vecteur de RESET** est en **0000h** et le **vecteur d’interruption** en **0004h** ; la mémoire programme interne est ensuite découpée en quatre pages : page 0 jusqu’à 07FFh, page 1 de 0800h à 0FFFh, page 2 de 1000h à 17FFh et page 3 de 1800h à 1FFFh.
+    - **PIC18F4520** : compteur programme PC\<20:0\> (21 bits) et pile à **31 niveaux**, utilisée par `CALL`, `RCALL`, `RETURN`, `RETFIE` et `RETLW`. Le **vecteur de Reset** est en **0000h**, le **vecteur d’interruption haute priorité** en **0008h** et le **vecteur d’interruption basse priorité** en **0018h**. La mémoire programme interne s’arrête à 3FFFh (PIC18FX4X0) ou à 7FFFh (PIC18FX5X0) ; au-delà, et jusqu’à 1FFFFFh, l’espace d’adressage se lit « 0 ».
+</Example>
+
+## Exceptions et interruptions du STM32
+
+Sur un STM32 (cœur ARM Cortex-M), les exceptions et les interruptions ont chacune un numéro, une priorité et une adresse de vecteur.
+
+| Numéro d’exception | Numéro d’IRQ | Type d’exception | Priorité | Adresse du vecteur |
+| --- | --- | --- | --- | --- |
+| 1 | — | Reset | −3, la plus haute | 0x00000004 |
+| 2 | −14 | NMI | −2 | 0x00000008 |
+| 3 | −13 | HardFault | −1 | 0x0000000C |
+| 4–10 | — | Réservé | — | — |
+| 11 | −5 | SVCall | configurable | 0x0000002C |
+| 12–13 | — | Réservé | — | — |
+| 14 | −2 | PendSV | configurable | 0x00000038 |
+| 15 | −1 | SysTick | configurable | 0x0000003C |
+| 15 | — | Réservé | — | — |
+| 16 et au-delà | 0 et au-delà | Interruption (IRQ) | configurable | 0x00000040 et au-delà |
+
+Le **niveau de priorité** des interruptions est **programmable de 0 à 192**. Les gestionnaires d’exceptions des interruptions sont les **ISR** (routines de service d’interruption).
+
+## Fiche récapitulative
+
+<Formulas titre="À retenir">
+    <Formula label="Polling">
+        Le µP interroge les périphériques à tour de rôle : perte de temps, pas de priorité.
+    </Formula>
+    <Formula label="Interruption">
+        Le périphérique prévient le µP : priorités possibles, pas de perte de temps. Logicielle (trappe, ex. division par 0) ou matérielle.
+    </Formula>
+    <Formula label="Masquable">
+        Peut être ignorée (bits d’autorisation : `…IE`, PEIE, GIE sur PIC) ; non masquable : toujours prise en compte, priorité élevée.
+    </Formula>
+    <Formula label="Déroulement">
+        Fin de l’instruction en cours → appel (type `CALL`) de la routine → retour au programme interrompu.
+    </Formula>
+    <Formula label="Vecteur">
+        Adresse de la routine (ISR) ; Z80 : RESET 0000h, INT 0038h, NMI 0066h ; PIC16F : IT 0004h.
+    </Formula>
+</Formulas>

@@ -1,0 +1,155 @@
+---
+titre: Les modes d’adressage
+resume: Où se trouvent les opérandes d’une instruction ? Adressage immédiat, direct, indirect par registre et indexé, avec leur codage sur le Z80 (LD r,n · LD A,(nn) · LD r,(HL) · LD A,(IX+d)) et sur le PIC10F (MOVLW, MOVF).
+tags: [modes d'adressage, adressage immédiat, adressage direct, adressage indirect, adressage indexé, Z80, PIC10F, MOVLW, MOVF, HL, IX]
+sources: ["part3.pdf p. 1", "part3.pdf p. 2", "part3.pdf p. 3", "part3.pdf p. 4", "part3.pdf p. 5", "part3.pdf p. 6", "part3.pdf p. 7", "part3.pdf p. 8", "part3.pdf p. 9", "part3.pdf p. 10", "part3.pdf p. 11"]
+---
+
+Une instruction est formée d’un **code opératoire** suivi d’éventuels **opérandes**. Le mode d’adressage dit au microprocesseur **où trouver** ces opérandes.
+
+## Modes d’adressage courants
+
+Les modes d’adressage les plus courants sont l’adressage **immédiat**, **direct**, **indirect** et **indexé** ; il en existe d’autres.
+
+<Figure legende="Une instruction : un code opératoire suivi d’opérandes" page="part3.pdf p. 2">
+    <svg viewBox="0 0 360 60" role="img" aria-label="Une instruction est un rectangle « Code opératoire » suivi d'un rectangle « Opérande(s) ».">
+        <rect x="20" y="15" width="150" height="32" rx="3" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+        <rect x="176" y="15" width="160" height="32" rx="3" fill="none" stroke="currentColor" />
+        <text x="95" y="36" text-anchor="middle" font-size="14" fill="currentColor">Code opératoire</text>
+        <text x="256" y="36" text-anchor="middle" font-size="14" fill="currentColor">Opérande(s)</text>
+    </svg>
+</Figure>
+
+Pour choisir le mode d’adressage, on se demande où se trouvent le ou les opérandes :
+
+- nulle part (l’instruction n’en a aucun) ;
+- dans un ou plusieurs registres ;
+- en mémoire programme ;
+- en mémoire de données.
+
+## L’adressage immédiat
+
+<Definition titre="Adressage immédiat">
+    La **valeur de la donnée** est écrite dans l’instruction elle-même. Il n’y a aucune référence ni aucun accès à la mémoire de données : ce mode est **rapide**, mais la **plage de valeurs est limitée** (par la taille du champ réservé dans l’instruction).
+</Definition>
+
+<Example titre="LOAD A, #5">
+    Avant l’instruction, A contient 23 et B contient 12. L’instruction `LOAD A, #5` charge la valeur 5, écrite dans l’instruction, dans le registre A.
+
+    | Registre | Avant | Après |
+    | --- | --- | --- |
+    | A | 23 | ? |
+    | B | 12 | ? |
+
+    <Solution titre="Compléter la colonne « Après »">
+        {/* AJOUT : correction (colonne « Après » laissée vide sur la diapo) */}
+
+        A contient 5 et B garde sa valeur 12 : seul le registre de destination est modifié.
+    </Solution>
+</Example>
+
+### Sur le Z80 : LD r,n
+
+L’instruction `LD r,n` occupe **2 octets** : le premier est le code opératoire, le second est la valeur (l’opérande). Ce mode d’adressage permet de charger les registres internes avec la valeur de l’opérande.
+
+Le premier octet s’écrit `00 rrr 110` en binaire, où les trois bits `rrr` du milieu désignent le registre ; le second octet est l’entier $n$ sur 8 bits.
+
+| Registre | A | B | C | D | E | H | L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `rrr` | 111 | 000 | 001 | 010 | 011 | 100 | 101 |
+
+<Example titre="LD E, A5H">
+    Le registre E a pour code `011`, placé au centre du premier octet : `00 011 110` = `1Eh`. Le second octet est la valeur `A5h` = `1010 0101`. L’instruction s’écrit donc `1E A5` en hexadécimal.
+</Example>
+
+### Sur le PIC10F : MOVLW
+
+Sur le PIC10F, toutes les instructions tiennent sur **12 bits**. `MOVLW k` (*Move literal to W*) charge la constante $k$ ($0 \le k \le 255$) dans le registre de travail W ; elle n’affecte aucun bit d’état. Son code est `1100 kkkk kkkk`.
+
+<Example titre="MOVLW 0x3A">
+    Avec $k$ = `3Ah` = `0011 1010`, on obtient `1100 0011 1010`, soit `C3Ah`.
+</Example>
+
+## L’adressage direct
+
+<Definition titre="Adressage direct">
+    L’instruction contient une **référence directe à l’adresse** d’une valeur stockée en mémoire. L’**espace d’adressage est limité** par la taille du champ d’adresse.
+</Definition>
+
+<Example titre="LD A, (5)">
+    Avant l’instruction, A contient 23, B contient 12 et la case d’adresse 5 de la mémoire de données contient 45. L’instruction `LD A, (5)` charge dans A le contenu de la case d’adresse 5.
+
+    | Registre | Avant | Après |
+    | --- | --- | --- |
+    | A | 23 | 45 |
+    | B | 12 | 12 |
+</Example>
+
+### Sur le Z80 : LD A,(nn)
+
+L’instruction `LD A,(nn)` occupe **3 octets** : 1 octet de code opératoire (`3Ah` = `0011 1010`) puis une adresse sur 2 octets. Elle permet de lire ou d’écrire une valeur en mémoire : le contenu de la case d’adresse $nn$ est chargé dans l’accumulateur. Le premier octet après le code opératoire est l’octet de **poids faible** de l’adresse.
+
+<Example titre="LD A, (8832h)">
+    Le code opératoire `3A` est suivi de l’adresse `8832h` rangée poids faible en premier : `3A 32 88h`.
+</Example>
+
+### Sur le PIC10F : MOVF
+
+L’instruction `MOVF f,d` (*Move f*) tient elle aussi sur 12 bits, comme toujours sur ce microcontrôleur. Elle copie le contenu du registre $f$ ($0 \le f \le 31$) vers la destination $d$ : W si $d = 0$, le registre $f$ lui-même si $d = 1$ (utile pour tester un registre, puisque l’indicateur Z est mis à jour). Son code est `0010 00df ffff`.
+
+<Example titre="MOVF 0x10,0">
+    Avec $d$ = `0` et $f$ = `1 0000`, on obtient `0010 0001 0000`, soit `210h`.
+</Example>
+
+## L’adressage indirect par registre
+
+<Definition titre="Adressage indirect (par registre)">
+    L’**adresse** est contenue dans des **registres** ; elle pointe vers une valeur stockée en mémoire. L’**espace d’adressage est grand**.
+</Definition>
+
+<Example titre="LOAD A, (HL)">
+    Avant l’instruction, HL contient `0x1235`, A contient 12 et la case mémoire d’adresse `0x1235` contient 27. L’instruction charge dans A le contenu de la case pointée par HL.
+
+    | Registre | Avant | Après |
+    | --- | --- | --- |
+    | HL | 0x1235 | 0x1235 |
+    | A | 12 | 27 |
+</Example>
+
+### Sur le Z80 : LD r,(HL)
+
+Une **paire de registres** (HL) est utilisée comme **pointeur mémoire**. L’instruction `LD r,(HL)` tient sur un octet, `01 rrr 110`, avec le même codage des registres que pour `LD r,n`.
+
+<Example titre="LD C, (HL)">
+    Le registre C a pour code `001` : `01 001 110` = `01001110b` = `4Eh`.
+</Example>
+
+## L’adressage indexé
+
+<Definition titre="Adressage indexé">
+    L’adresse est contenue dans un registre, **additionnée à une constante**, pour accéder à une valeur stockée en mémoire. L’**espace d’adressage est grand**.
+</Definition>
+
+<Example titre="LD A, (IX+3)">
+    Avant l’instruction, IX contient `0x1235`, A contient 12 et la case d’adresse `0x1238` contient 42. L’adresse lue est $IX + 3 = \texttt{0x1235} + 3 = \texttt{0x1238}$ : après l’instruction, A contient 42 et IX n’a pas changé.
+</Example>
+
+## Fiche récapitulative
+
+<Formulas titre="À retenir">
+    <Formula label="Immédiat">
+        La valeur est dans l’instruction : rapide, plage limitée. Z80 `LD r,n` (2 octets), PIC `MOVLW k`.
+    </Formula>
+    <Formula label="Direct">
+        L’adresse de la donnée est dans l’instruction : espace limité. Z80 `LD A,(nn)` (3 octets, poids faible d’abord), PIC `MOVF f,d`.
+    </Formula>
+    <Formula label="Indirect">
+        L’adresse est dans un registre (pointeur) : grand espace. Z80 `LD r,(HL)` (1 octet).
+    </Formula>
+    <Formula label="Indexé">
+        Adresse = registre + constante : `LD A,(IX+d)`.
+    </Formula>
+    <Formula label="Codes Z80">
+        `LD r,n` = `00 rrr 110` + n ; `LD r,(HL)` = `01 rrr 110` ; A = 111, B = 000, C = 001, D = 010, E = 011, H = 100, L = 101.
+    </Formula>
+</Formulas>

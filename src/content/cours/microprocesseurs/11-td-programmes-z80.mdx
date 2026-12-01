@@ -1,0 +1,267 @@
+---
+titre: "TD : programmes Z80"
+resume: Six exercices du TD sur le Z80 — retrouver un programme à partir de la mémoire, suivre registres et indicateurs (Z, C), boucles avec CP et JP NZ, sous-programmes, adressage indirect par HL, copie d’un tableau — avec un rappel sur le registre d’état.
+tags: [TD, Z80, exercices, désassemblage, opcodes, registre d'état, indicateur Z, carry, CP, JP NZ, CALL, RET, boucle, tableau]
+sources: ["td-z80.pdf p. 1", "td-z80.pdf p. 2", "td-z80.pdf p. 3", "td-z80.pdf p. 4"]
+---
+
+Les exercices de ce TD se font à l’aide de la table des opcodes du Z80. On peut saisir et simuler les programmes avec le logiciel **Z80 Simulator IDE**, disponible sur [oshonsoft.com](https://www.oshonsoft.com/downloads.php) et sur Moodle.
+
+{/* AJOUT : corrections des exercices (le sujet n'en donne pas) ; codes tirés de la table des opcodes du Z80 */}
+
+## Rappel : les indicateurs du Z80
+
+Les registres d’indicateurs F et F’ renseignent l’utilisateur sur l’état du CPU Z80 à tout moment. La position de chaque indicateur dans le registre est la suivante.
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Indicateur | S | Z | X | H | X | P/V | N | C |
+
+| Symbole | Nom |
+| --- | --- |
+| C | retenue (*Carry Flag*) |
+| N | addition/soustraction (*Add/Subtract*) |
+| P/V | parité/dépassement (*Parity/Overflow Flag*) |
+| H | demi-retenue (*Half Carry Flag*) |
+| Z | zéro (*Zero Flag*) |
+| S | signe (*Sign Flag*) |
+| X | non utilisé |
+
+<Definition titre="L’indicateur Z (zéro)">
+    L’indicateur Z est mis à 1 si le résultat produit par certaines instructions vaut 0, et remis à 0 sinon. Pour les opérations arithmétiques et logiques sur 8 bits, Z passe à 1 si l’octet résultat dans l’accumulateur vaut 0 ; s’il ne vaut pas 0, Z passe à 0.
+</Definition>
+
+Les conditions de branchement (`JP cc,nn`) s’appuient sur ces indicateurs :
+
+| Condition | Signification |
+| --- | --- |
+| `C` / `NC` | retenue / pas de retenue (*Carry / No Carry*) |
+| `Z` / `NZ` | zéro / non nul (*Zero / Not Zero*) |
+| `P` / `M` | positif / négatif (*Plus / Minus*) |
+| `PE` / `PO` | parité paire / impaire (*Parity Even / Parity Odd*) |
+
+## Exercice 1
+
+<Exercise titre="A et B ont la même valeur" niveau={2}>
+    Voici le contenu de la mémoire programme d’un Z80 (toutes les autres cases valent 00) :
+
+    ```
+    0000: 3E FF 06 55 A8 32 72 19 CD F0 00 05 C3 0C 00 00
+    00F0: 17 C9 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    ```
+
+    Retrouver le programme assembleur initial et montrer qu’une fois exécuté, les registres A et B ont la même valeur.
+
+    <Solution>
+        | Adresse | Codes | Instruction | Effet |
+        | --- | --- | --- | --- |
+        | 0000h | 3E FF | `LD A,FFh` | A = FFh |
+        | 0002h | 06 55 | `LD B,55h` | B = 55h |
+        | 0004h | A8 | `XOR B` | A = FFh ⊕ 55h = AAh ; la retenue C est remise à 0 |
+        | 0005h | 32 72 19 | `LD (1972h),A` | la case 1972h reçoit AAh |
+        | 0008h | CD F0 00 | `CALL 00F0h` | appel du sous-programme en 00F0h |
+        | 00F0h | 17 | `RLA` | rotation à gauche à travers la retenue : `1010 1010` → `0101 0100` = 54h, C = 1 |
+        | 00F1h | C9 | `RET` | retour en 000Bh |
+        | 000Bh | 05 | `DEC B` | B = 55h − 1 = 54h |
+        | 000Ch | C3 0C 00 | `JP 000Ch` (`JP $`) | boucle infinie |
+
+        À la fin, A = B = **54h**.
+    </Solution>
+</Exercise>
+
+## Exercice 2
+
+<Exercise titre="Valeur finale de l’accumulateur" niveau={2}>
+    Voici le contenu de la mémoire programme d’un Z80 (toutes les autres cases valent 00) :
+
+    ```
+    0000: 3E 2A 06 0F CD 40 00 1F 3C C3 09 00 00 00 00 00
+    0040: A0 C9 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    ```
+
+    Retrouver le programme assembleur initial. Donner la valeur de l’accumulateur (A) à la fin du programme.
+
+    <Solution>
+        | Adresse | Codes | Instruction | Effet |
+        | --- | --- | --- | --- |
+        | 0000h | 3E 2A | `LD A,2Ah` | A = 2Ah |
+        | 0002h | 06 0F | `LD B,0Fh` | B = 0Fh |
+        | 0004h | CD 40 00 | `CALL 0040h` | appel du sous-programme en 0040h |
+        | 0040h | A0 | `AND B` | A = 2Ah ET 0Fh = 0Ah ; la retenue C est remise à 0 |
+        | 0041h | C9 | `RET` | retour en 0007h |
+        | 0007h | 1F | `RRA` | rotation à droite à travers la retenue : `0000 1010` → `0000 0101` = 05h, C = 0 |
+        | 0008h | 3C | `INC A` | A = 06h |
+        | 0009h | C3 09 00 | `JP 0009h` (`JP $`) | boucle infinie |
+
+        À la fin du programme, **A = 06h**.
+    </Solution>
+</Exercise>
+
+## Exercice 3
+
+<Exercise titre="Dernière case mémoire écrite" niveau={2}>
+    Analyser le code suivant pour trouver l’adresse et le contenu de la dernière case mémoire (RAM) accédée à la fin de l’exécution du programme. On peut ensuite simuler ce programme avec le logiciel Z80 Simulator IDE.
+
+    ```
+            LD  HL,2009h
+            LD  B,0
+            LD  C,49h
+    boucle: LD  (HL),C
+            INC HL
+            INC B
+            DEC C
+            LD  A,16
+            CP  B
+            JP  NZ,boucle
+            JP  $
+    ```
+
+    <Solution>
+        HL pointe sur la case à écrire, C est la valeur écrite et B compte les tours. À chaque tour, la case pointée par HL reçoit C (adressage indirect), puis HL et B augmentent de 1 et C diminue de 1. `CP B` compare A = 16 à B : la boucle continue tant que B ≠ 16.
+
+        | Tour | Case écrite | Valeur écrite | B après le tour |
+        | --- | --- | --- | --- |
+        | 1 | 2009h | 49h | 1 |
+        | 2 | 200Ah | 48h | 2 |
+        | … | … | … | … |
+        | 16 | 2009h + 15 = 2018h | 49h − 15 = 3Ah | 16 |
+
+        Le nombre 16, écrit sans suffixe `h`, est en décimal (= 10h) : la boucle fait 16 tours. La dernière case accédée est **2018h**, qui contient **3Ah**.
+    </Solution>
+</Exercise>
+
+## Exercice 4
+
+<Exercise titre="Parcours d’un tableau avec HL" niveau={2}>
+    Soit le programme suivant et l’état de la mémoire avant exécution (toutes les autres cases valent 00) :
+
+    ```
+            LD  HL,0F1h
+            LD  B,0
+            LD  A,3
+    ici     LD  C,(HL)
+            INC HL
+            DEC A
+            CP  B
+            JP  NZ,ici
+            LD  A,C
+    ```
+
+    ```
+    0000: 21 F1 00 06 00 3E 03 4E 23 3D B8 C2 07 00 79 00
+    00F0: 15 6A 45 FD AB 00 00 00 00 00 00 00 00 00 00 00
+    ```
+
+    1. Donner le code opératoire de `DEC A`.
+    2. Quelle est la valeur du label `ici` ?
+    3. Donner la succession des valeurs de A.
+
+    <Solution>
+        | Adresse | Codes | Instruction |
+        | --- | --- | --- |
+        | 0000h | 21 F1 00 | `LD HL,00F1h` |
+        | 0003h | 06 00 | `LD B,0` |
+        | 0005h | 3E 03 | `LD A,3` |
+        | 0007h | 4E | `ici: LD C,(HL)` |
+        | 0008h | 23 | `INC HL` |
+        | 0009h | 3D | `DEC A` |
+        | 000Ah | B8 | `CP B` |
+        | 000Bh | C2 07 00 | `JP NZ,ici` |
+        | 000Eh | 79 | `LD A,C` |
+
+        1. Le code opératoire de `DEC A` est **3Dh**.
+        2. Le label `ici` vaut **0007h** (c’est aussi l’opérande `07 00` du `JP NZ`).
+        3. Déroulement de la boucle :
+
+        | Tour | HL lu | C | A après `DEC A` | Z après `CP B` |
+        | --- | --- | --- | --- | --- |
+        | 1 | 00F1h | 6Ah | 02h | 0 (on reboucle) |
+        | 2 | 00F2h | 45h | 01h | 0 (on reboucle) |
+        | 3 | 00F3h | FDh | 00h | 1 (on sort) |
+
+        A prend successivement les valeurs **03h, 02h, 01h, 00h**, puis **FDh** avec `LD A,C`.
+    </Solution>
+</Exercise>
+
+## Exercice 5
+
+<Exercise titre="Parcours à l’envers" niveau={2}>
+    Soit le programme suivant et l’état de la mémoire avant exécution (toutes les autres cases valent 00) :
+
+    ```
+    main    LD  HL,0082h
+            LD  B,0
+            LD  A,3
+    ici     LD  C,(HL)
+            DEC HL
+            DEC A
+            CP  B
+            JP  NZ, ici
+            LD  A,C
+            JP  $
+    ```
+
+    ```
+    0000: 21 82 00 06 00 3E 03 4E 2B 3D B8 C2 07 00 79 C3
+    0010: 0F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    0080: 2A 35 3F B4 00 00 00 00 00 00 00 00 00 00 00 00
+    ```
+
+    1. Donner le code opératoire de `LD A,3`.
+    2. Donner la succession des valeurs de A.
+
+    <Solution>
+        1. `LD A,3` s’écrit **3E 03** (en 0005h) : code opératoire 3Eh, suivi de l’opérande 03h.
+        2. Cette fois, HL part de 0082h et **descend** (`DEC HL`, code 2Bh) :
+
+        | Tour | HL lu | C | A après `DEC A` |
+        | --- | --- | --- | --- |
+        | 1 | 0082h | 3Fh | 02h |
+        | 2 | 0081h | 35h | 01h |
+        | 3 | 0080h | 2Ah | 00h (sortie de boucle) |
+
+        A prend successivement les valeurs **03h, 02h, 01h, 00h**, puis **2Ah** avec `LD A,C` ; le programme s’arrête ensuite sur `JP $` (C3 0F 00, en 000Fh).
+    </Solution>
+</Exercise>
+
+## Exercice 6
+
+<Exercise titre="Copier un tableau" niveau={3}>
+    Donner un programme assembleur Z80 qui recopie les 5 cases d’un tableau TAB1 dans les 5 cases du tableau TAB2.
+
+    <Solution>
+        Une solution possible : HL pointe dans TAB1, DE dans TAB2, B compte les cases.
+
+        ```
+                LD   HL,TAB1      ; source
+                LD   DE,TAB2      ; destination
+                LD   B,5          ; 5 cases à copier
+        copie:  LD   A,(HL)       ; lit une case de TAB1
+                LD   (DE),A       ; l'écrit dans TAB2
+                INC  HL
+                INC  DE
+                DEC  B
+                JP   NZ,copie     ; tant que B ≠ 0
+                JP   $
+        ```
+
+        Le Z80 possède aussi une instruction de copie de bloc : avec `LD HL,TAB1`, `LD DE,TAB2` et `LD BC,5`, l’instruction `LDIR` recopie les 5 octets à elle seule.
+    </Solution>
+</Exercise>
+
+## Fiche récapitulative
+
+<Formulas titre="À retenir">
+    <Formula label="Désassembler">
+        Lire l’opcode, en déduire la taille (1 à 3 octets ici), puis les opérandes ; adresses de 16 bits poids faible d’abord.
+    </Formula>
+    <Formula label="Boucle type">
+        Compteur dans un registre, `DEC` puis `JP NZ,boucle` (ou `CP B` puis `JP NZ`) ; pointeur dans HL avec `INC HL` / `DEC HL`.
+    </Formula>
+    <Formula label="Indicateurs">
+        S Z X H X P/V N C (bits 7 à 0) ; Z = 1 si le résultat est nul ; `XOR` et `AND` remettent C à 0.
+    </Formula>
+    <Formula label="Opcodes utiles">
+        `LD A,n` 3E · `LD B,n` 06 · `LD HL,nn` 21 · `LD C,(HL)` 4E · `INC HL` 23 · `DEC HL` 2B · `DEC A` 3D · `CP B` B8 · `JP NZ,nn` C2 · `JP nn` C3 · `CALL nn` CD · `RET` C9.
+    </Formula>
+</Formulas>

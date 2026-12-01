@@ -1,0 +1,99 @@
+---
+titre: "Révision : QCM"
+resume: Plus de 150 questions auto-corrigées pour préparer l’évaluation — une série par chapitre (logique, systèmes, architecture interne, Z80, programmation, exécution, modes d’adressage, appels de fonctions, événements, interruptions du Z80, lecture de programmes) — puis un examen blanc tiré au hasard.
+tags: [révision, évaluation, QCM, quiz, examen blanc, Z80, opcodes, bus, pile, interruptions, modes d'adressage]
+sources: ["chapitres 01 à 11"]
+---
+
+import {questions, quizDe} from './revision/donnees';
+
+{/* AJOUT : chapitre de révision entier, rédigé à partir des chapitres 01 à 11 (cours, fiches récapitulatives et TD). */}
+
+## Comment réviser avec ce chapitre
+
+Chaque section reprend un chapitre du cours, avec un lien pour le revoir, puis une **série de QCM auto-corrigés** : la correction et son explication s’affichent dès que vous répondez, et le bouton « Refaire mes erreurs » ne repropose que les questions manquées. Les questions de calcul (adresses, codes opératoires, pile, résultats de l’ALU, boucles…) sont **générées** : leurs valeurs changent à chaque affichage, à chaque « Recommencer » et à chaque « Refaire mes erreurs », pour qu’on ne puisse pas apprendre les réponses par cœur. Les propositions sont aussi mélangées à chaque fois. L’[examen blanc](#examen-blanc) tire enfin 30 questions au hasard dans tout le cours.
+
+<Remark titre="Méthode conseillée">
+    Relisez d’abord la fiche récapitulative du chapitre, puis faites la série **sans regarder le cours**. Certaines questions ont **plusieurs bonnes réponses** : cochez-les toutes. Pour les questions à saisir (adresse, code opératoire), écrivez la valeur en hexadécimal, avec ou sans le `h` final.
+</Remark>
+
+<Warning titre="Les pièges les plus fréquents">
+    - Le Z80 range les adresses de 16 bits **octet de poids faible en premier** : `JP 2025h` s’écrit `C3 25 20`.
+    - Un nombre écrit sans suffixe `h` est **décimal** : `LD A,16` charge 10h.
+    - `CALL` empile l’adresse de **l’instruction suivante**, et SP **diminue** de 2.
+    - Un signal noté avec une barre (`RD/`, `INT/`) est **actif à l’état bas**.
+    - Le bus de données est **bidirectionnel**, le bus d’adresses **unidirectionnel**.
+    - `CP B` ne modifie pas A : il ne met à jour que les indicateurs.
+</Warning>
+
+## Prérequis : logique et historique
+
+Pour revoir en détail : [Prérequis et historique](/cours/microprocesseurs/prerequis-et-historique/).
+
+<Quiz titre="Logique et historique" questions={quizDe('logique')} />
+
+## Systèmes à microprocesseur
+
+Pour revoir en détail : [Systèmes à microprocesseur](/cours/microprocesseurs/systemes-a-microprocesseur/).
+
+<Quiz titre="Systèmes à microprocesseur" questions={quizDe('systeme')} />
+
+## Architecture interne
+
+Pour revoir en détail : [Architecture interne du microprocesseur](/cours/microprocesseurs/architecture-interne/).
+
+<Quiz titre="Architecture interne" questions={quizDe('interne')} />
+
+## Le Z80
+
+Pour revoir en détail : [Étude de cas : le Z80](/cours/microprocesseurs/etude-de-cas-le-z80/).
+
+<Quiz titre="Le Z80 : registres, bus et broches" questions={quizDe('z80')} />
+
+## Programmation
+
+Pour revoir en détail : [Programmation des microprocesseurs](/cours/microprocesseurs/programmation-des-microprocesseurs/).
+
+<Quiz titre="Programmation des microprocesseurs" questions={quizDe('programmation')} />
+
+## Exécution d’une instruction
+
+Pour revoir en détail : [Exécution d’une instruction](/cours/microprocesseurs/execution-d-une-instruction/).
+
+<Quiz titre="Exécution d’une instruction" questions={quizDe('execution')} />
+
+## Modes d’adressage
+
+Pour revoir en détail : [Les modes d’adressage](/cours/microprocesseurs/modes-d-adressage/).
+
+<Quiz titre="Modes d’adressage" questions={quizDe('adressage')} />
+
+## Appels de fonctions
+
+Pour revoir en détail : [Les appels de fonctions](/cours/microprocesseurs/les-appels-de-fonctions/).
+
+<Quiz titre="Appels de fonctions et pile" questions={quizDe('fonctions')} />
+
+## Gestion des événements
+
+Pour revoir en détail : [Gestion des événements](/cours/microprocesseurs/gestion-des-evenements/).
+
+<Quiz titre="Polling, interruptions et vecteurs" questions={quizDe('evenements')} />
+
+## Interruptions du Z80
+
+Pour revoir en détail : [Les interruptions du Z80](/cours/microprocesseurs/les-interruptions-du-z80/), dont le simulateur interactif du programme d’interruption.
+
+<Quiz titre="Interruptions du Z80" questions={quizDe('itz80')} />
+
+## Lire un programme Z80
+
+Pour revoir en détail : [TD : programmes Z80](/cours/microprocesseurs/td-programmes-z80/). Ces questions reprennent le type d’exercices du TD : désassembler quelques octets, suivre la valeur d’un registre, compter les tours d’une boucle.
+
+<Quiz titre="Lire un programme Z80" questions={quizDe('programmes')} />
+
+## Examen blanc
+
+Trente questions tirées au hasard dans tous les chapitres. Le bouton « Nouveau tirage » propose une autre série ; votre meilleur score est mémorisé.
+
+<Quiz titre="Examen blanc" questions={questions} nombre={30} />

@@ -1,0 +1,150 @@
+---
+titre: Les interruptions du Z80
+resume: Les deux entrées d’interruption externes du Z80 (INT et NMI), le mode 1 (IM 1, saut en 38h), l’analyse pas à pas d’un programme complet avec sa routine d’interruption, puis les précautions à prendre dans une routine (DI/EI, sauvegarde et restitution du contexte par la pile).
+tags: [Z80, interruption, INT, NMI, IM 1, 0038h, 0066h, EI, DI, RETI, routine d'interruption, contexte, pile, PUSH, POP, IN, OUT]
+sources: ["part3.pdf p. 29", "part3.pdf p. 30", "part3.pdf p. 31", "part3.pdf p. 32", "part3.pdf p. 33"]
+---
+
+## Deux sources d’interruptions externes
+
+Revenons au Z80 : il possède deux entrées d’interruption externes, INT et NMI.
+
+<Definition titre="INT">
+    - Entrée active sur **niveau bas** (broche 16).
+    - INT est générée par un périphérique pour signaler qu’il désire qu’on s’occupe de lui.
+    - Le µP finit l’instruction en cours d’exécution, puis accepte le dialogue avec le périphérique **si** il a été programmé pour accepter les INT.
+</Definition>
+
+<Definition titre="NMI">
+    - C’est une entrée distincte (broche 17), active sur **front descendant** ; elle est **plus prioritaire** que INT et elle **ne peut pas être refusée**.
+    - Elle débranche le CPU à l’adresse **0066H**.
+    - Le PC est sauvegardé automatiquement ; la sortie d’interruption ramène le PC à l’endroit où il avait été sauvegardé.
+</Definition>
+
+## Prise en compte de INT/ : le mode 1
+
+Le Z80 a plusieurs façons de répondre à INT/. Le **mode 1** (instruction `IM 1`) est très classique : en cas d’interruption, le Z80 **finit l’instruction en cours**, puis exécute l’équivalent d’un **`CALL 38h`**.
+
+<Theorem type="À retenir">
+    En mode 1, il faut donc placer le code de traitement de l’événement à l’adresse mémoire **38h**.
+</Theorem>
+
+## Exemple : analyser un programme
+
+Le programme suivant est écrit en trois blocs, placés à des adresses différentes par la directive `.ORG` (« origine ») : le saut de démarrage en 00H, la routine d’interruption en 38H et le programme principal en 0100H. La directive `.DB` (« define byte ») range un octet de donnée en mémoire.
+
+```
+        .ORG    00H
+        JP      0100H
+
+        .ORG    38H
+IT_MODE1: IN    A,(01H)
+        OUT     (02H),A
+        EI
+        RETI
+
+        .ORG    0100H
+        JP      L1
+L2:     .DB     0AH
+        .DB     0BH
+        .DB     0CH
+        .DB     0DH
+        .DB     0EH
+L1:     LD      D,05H
+        LD      BC,L2
+L3:     LD      A,(BC)
+        OUT     (02H),A
+        INC     BC
+        DEC     D
+        JP      NZ,L3
+        IM      1
+        EI
+L4:     JP      L4
+        .END
+```
+
+{/* AJOUT : explication du programme (demandée par une note sur la diapo : « Expliquer ce code ») ; adresses et codes calculés avec la table des opcodes du Z80 */}
+
+<Solution titre="Explication du code">
+    Une fois assemblé, le programme occupe la mémoire ainsi :
+
+    | Adresse | Codes | Étiquette | Instruction | Rôle |
+    | --- | --- | --- | --- | --- |
+    | 0000h | C3 00 01 | | `JP 0100H` | au reset (PC = 0), saute au programme principal |
+    | 0038h | DB 01 | `IT_MODE1` | `IN A,(01H)` | lit l’octet présent sur le port d’entrée 01h |
+    | 003Ah | D3 02 | | `OUT (02H),A` | le recopie sur le port de sortie 02h |
+    | 003Ch | FB | | `EI` | ré-autorise les interruptions |
+    | 003Dh | ED 4D | | `RETI` | retour au programme interrompu |
+    | 0100h | C3 08 01 | | `JP L1` | saute par-dessus le tableau de données |
+    | 0103h | 0A 0B 0C 0D 0E | `L2` | `.DB` | tableau de 5 octets |
+    | 0108h | 16 05 | `L1` | `LD D,05H` | D = compteur de boucle (5 tours) |
+    | 010Ah | 01 03 01 | | `LD BC,L2` | BC pointe sur le début du tableau (0103h) |
+    | 010Dh | 0A | `L3` | `LD A,(BC)` | A ← octet pointé par BC (adressage indirect) |
+    | 010Eh | D3 02 | | `OUT (02H),A` | envoie cet octet sur le port 02h |
+    | 0110h | 03 | | `INC BC` | BC pointe sur l’octet suivant |
+    | 0111h | 15 | | `DEC D` | D ← D − 1, met à jour l’indicateur Z |
+    | 0112h | C2 0D 01 | | `JP NZ,L3` | recommence tant que D ≠ 0 |
+    | 0115h | ED 56 | | `IM 1` | choisit le mode 1 (saut en 38h) |
+    | 0117h | FB | | `EI` | autorise les interruptions INT |
+    | 0118h | C3 18 01 | `L4` | `JP L4` | boucle infinie : le programme attend |
+
+    **Au démarrage**, le programme principal envoie successivement les cinq octets 0Ah, 0Bh, 0Ch, 0Dh et 0Eh sur le port de sortie 02h : c’est une boucle de 5 tours, avec D comme compteur et BC comme pointeur (adressage indirect par registre).
+
+    **Ensuite**, il passe en mode d’interruption 1, autorise les interruptions et tourne indéfiniment sur `L4: JP L4`. Il ne fait plus rien d’autre qu’attendre.
+
+    **À chaque interruption INT**, le Z80 termine le `JP L4` en cours, empile l’adresse de retour (0118h) et saute en 0038h. La routine `IT_MODE1` lit le port d’entrée 01h et recopie la valeur lue sur le port de sortie 02h, ré-autorise les interruptions (le Z80 les a interdites en acceptant l’interruption) et revient par `RETI` dans la boucle `L4`.
+
+    En résumé : le programme affiche une séquence de 5 valeurs sur le port 02h, puis recopie le port 01h sur le port 02h à chaque fois qu’un périphérique demande une interruption. Il n’initialise pas SP : la pile est là où le Z80 l’a laissée au reset (FFFFh, valeur par défaut retenue dans le chapitre précédent).
+</Solution>
+
+{/* AJOUT : animation interactive du programme (demandée par une note sur la diapo : « Faire dérouler ce programme avec une animation complexe et interactive ») */}
+
+<Animation type="interruption-z80" titre="Dérouler le programme et déclencher une interruption" />
+
+## Précautions dans les routines d’interruption
+
+<Theorem type="Quatre précautions">
+    1. **Interdire les IT au début (`DI`)** ; le Z80 le fait automatiquement. On évite ainsi d’être ré-interrompu pendant le traitement d’une IT.
+    2. **Ré-autoriser les IT à la fin de la routine (`EI`)**, sinon plus aucune interruption n’est prise en compte.
+    3. **Sauvegarder le contexte**, c’est-à-dire les registres qui vont être modifiés dans la routine, en utilisant la pile.
+    4. **Restituer le contexte** après le traitement de l’IT, pour que le programme principal retrouve ses registres tels qu’ils étaient avant l’interruption.
+</Theorem>
+
+## Exemple de routine d’interruption
+
+```
+IT_Handler: DI          ; fait par le Z80
+            PUSH  BC
+            PUSH  AF
+
+            LD    A, 55h
+            LD    C, 01h
+            OUT   (C), A
+
+            POP   AF
+            POP   BC
+
+            EI
+            RETI
+```
+
+<Warning titre="Attention à l’ordre de restitution !">
+    Les registres sont restitués dans l’**ordre inverse** de leur sauvegarde, puisque la pile est une structure LIFO : la dernière paire empilée (AF) est la première dépilée. Sur le Z80, `PUSH` et `POP` travaillent toujours sur une **paire** de registres (BC, DE, HL, AF…) : pour sauvegarder C et A, on empile BC et AF.
+</Warning>
+
+## Fiche récapitulative
+
+<Formulas titre="À retenir">
+    <Formula label="INT">
+        Demande d’un périphérique, masquable : acceptée en fin d’instruction si les IT sont autorisées (`EI`).
+    </Formula>
+    <Formula label="NMI">
+        Plus prioritaire que INT, ne peut pas être refusée ; saut en 0066H, PC sauvegardé automatiquement.
+    </Formula>
+    <Formula label="Mode 1">
+        `IM 1` : en cas d’IT, fin de l’instruction en cours puis `CALL 38h` ; la routine est en 38h.
+    </Formula>
+    <Formula label="Routine">
+        (`DI` automatique) → sauvegarde du contexte (`PUSH`) → traitement → restitution en ordre inverse (`POP`) → `EI` → `RETI`.
+    </Formula>
+</Formulas>

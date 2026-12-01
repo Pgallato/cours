@@ -1,7 +1,10 @@
 /**
  * Quiz : correction immédiate, score, « Refaire mes erreurs », tirage aléatoire (data-nombre)
  * et meilleur score mémorisé dans localStorage (« carnet:quiz:<id> »).
+ * Les questions générées (data-generateur) reçoivent de nouvelles valeurs à chaque réinitialisation.
  */
+import {bonnesDe, creerAlea, htmlQuestion, typeQuestion, type Generateur} from '~/lib/revision';
+import {chargerGenerateur} from './generateurs';
 import {ecrireStockage, lireStockage, melanger, normaliser} from './outils';
 
 interface Historique {
@@ -14,7 +17,7 @@ export function monterQuiz() {
     document.querySelectorAll<HTMLElement>('[data-quiz]:not([data-pret])').forEach(monter);
 }
 
-function monter(quiz: HTMLElement) {
+async function monter(quiz: HTMLElement) {
     quiz.dataset.pret = '';
     const cle = `carnet:${quiz.dataset.quiz}`;
     const nombre = Number(quiz.dataset.nombre) || 0;
@@ -27,6 +30,26 @@ function monter(quiz: HTMLElement) {
     const resultats = new Map<HTMLElement, boolean>();
 
     const visibles = () => questions.filter((q) => !q.hidden);
+
+    // générateurs des questions à valeurs aléatoires
+    const generateurs = new Map<HTMLElement, Generateur>();
+    await Promise.all(
+        questions
+            .filter((q) => q.dataset.generateur)
+            .map(async (q) => {
+                const g = await chargerGenerateur(q.dataset.generateur!);
+                if (g) generateurs.set(q, g);
+            }),
+    );
+
+    function regenerer(q: HTMLElement, g: Generateur) {
+        const nq = g(creerAlea());
+        q.dataset.type = typeQuestion(nq);
+        q.dataset.bonnes = bonnesDe(nq).join(',');
+        if (nq.saisie) q.dataset.saisie = JSON.stringify(nq.saisie);
+        else delete q.dataset.saisie;
+        q.innerHTML = htmlQuestion(nq);
+    }
 
     function corriger(q: HTMLElement, juste: boolean, choisies: number[] = []) {
         resultats.set(q, juste);
@@ -47,6 +70,8 @@ function monter(quiz: HTMLElement) {
     function reinitialiser(q: HTMLElement) {
         resultats.delete(q);
         delete q.dataset.etat;
+        const g = generateurs.get(q);
+        if (g) regenerer(q, g);
         q.querySelectorAll<HTMLButtonElement>('.quiz-option').forEach((o) => {
             o.disabled = false;
             o.classList.remove('est-bonne', 'est-fausse');
@@ -98,35 +123,40 @@ function monter(quiz: HTMLElement) {
         afficherMeilleur();
     }
 
+    // délégation : les questions générées sont reconstruites à chaque tirage
+    const options = (q: HTMLElement) => [...q.querySelectorAll<HTMLButtonElement>('.quiz-option')];
+    const bonnes = (q: HTMLElement) => (q.dataset.bonnes ?? '').split(',').filter(Boolean).map(Number);
+
+    function validerSaisie(q: HTMLElement) {
+        const champ = q.querySelector<HTMLInputElement>('.quiz-champ');
+        if (!champ || champ.disabled) return;
+        if (!champ.value.trim()) return champ.focus();
+        const acceptees = (JSON.parse(q.dataset.saisie ?? '[]') as string[]).map(normaliser);
+        corriger(q, acceptees.includes(normaliser(champ.value)));
+    }
+
     for (const q of questions) {
-        const type = q.dataset.type;
-        const bonnes = (q.dataset.bonnes ?? '').split(',').filter(Boolean).map(Number);
-        const options = [...q.querySelectorAll<HTMLButtonElement>('.quiz-option')];
-        if (type === 'qcm') {
-            options.forEach((o) => o.addEventListener('click', () => {
-                const i = Number(o.dataset.i);
-                corriger(q, bonnes.includes(i), [i]);
-            }));
-        } else if (type === 'multi') {
-            options.forEach((o) => o.addEventListener('click', () =>
-                o.setAttribute('aria-pressed', String(o.getAttribute('aria-pressed') !== 'true'))));
-            q.querySelector('.quiz-valider')!.addEventListener('click', () => {
-                const choisies = options.filter((o) => o.getAttribute('aria-pressed') === 'true').map((o) => Number(o.dataset.i));
-                const juste = choisies.length === bonnes.length && choisies.every((i) => bonnes.includes(i));
-                corriger(q, juste, choisies);
-            });
-        } else {
-            const champ = q.querySelector<HTMLInputElement>('.quiz-champ')!;
-            const acceptees = (JSON.parse(q.dataset.saisie ?? '[]') as string[]).map(normaliser);
-            const valider = () => {
-                if (!champ.value.trim()) return champ.focus();
-                corriger(q, acceptees.includes(normaliser(champ.value)));
-            };
-            q.querySelector('.quiz-valider')!.addEventListener('click', valider);
-            champ.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') valider();
-            });
-        }
+        q.addEventListener('click', (e) => {
+            const cible = e.target as HTMLElement;
+            const option = cible.closest<HTMLButtonElement>('.quiz-option');
+            const type = q.dataset.type;
+            if (option && !option.disabled) {
+                const i = Number(option.dataset.i);
+                if (type === 'qcm') corriger(q, bonnes(q).includes(i), [i]);
+                else if (type === 'multi') option.setAttribute('aria-pressed', String(option.getAttribute('aria-pressed') !== 'true'));
+                return;
+            }
+            const valider = cible.closest<HTMLButtonElement>('.quiz-valider');
+            if (!valider || valider.disabled) return;
+            if (type === 'multi') {
+                const b = bonnes(q);
+                const choisies = options(q).filter((o) => o.getAttribute('aria-pressed') === 'true').map((o) => Number(o.dataset.i));
+                corriger(q, choisies.length === b.length && choisies.every((i) => b.includes(i)), choisies);
+            } else validerSaisie(q);
+        });
+        q.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.target as HTMLElement).classList.contains('quiz-champ')) validerSaisie(q);
+        });
     }
 
     btnRecommencer.addEventListener('click', () => {

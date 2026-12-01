@@ -3,6 +3,6 @@
   "matiere": "Microprocesseurs",
   "semestre": "S1",
   "annee": "2026-2027",
-  "description": "Du circuit logique au microprocesseur : bus, décodage d’adresses, architectures Von Neumann et Harvard, étude du Z80 (registres, broches), niveaux de langage, jeu d’instructions et exécution d’une instruction.",
+  "description": "Du circuit logique au microprocesseur : bus, décodage d’adresses, architectures Von Neumann et Harvard, étude du Z80 (registres, broches), niveaux de langage, jeu d’instructions, exécution d’une instruction, modes d’adressage, sous-programmes et interruptions.",
   "brouillon": false
 }
