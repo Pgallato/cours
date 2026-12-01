@@ -3,7 +3,8 @@
 //
 // Le texte lu est celui des pages construites (dist/) : exactement le contenu publié, rien n'est réécrit
 // (seule l'annonce « Chapitre N. Titre. » est ajoutée). Figures, animations, boutons et composants
-// interactifs (quiz, flashcards…) sont ignorés.
+// interactifs (quiz, flashcards…) et exercices (énoncé + correction) sont ignorés ; les blocs de code (<pre>) sont remplacés par une courte
+// mention (« Exemple de commandes, à lire à l'écran. ») ; l'en-tête des blocs (« Définition : … ») est lu.
 //
 // Seuls les chapitres dont le texte a changé sont régénérés : une empreinte du texte lu est gardée
 // dans <chapitre>.sha1 à côté du MP3. Les pistes de chapitres supprimés ou renommés sont effacées.
@@ -31,23 +32,53 @@ const MIN_CARACTERES = 1500; // en dessous : chapitre surtout interactif, pas de
 const EXCLUS = new Set(['reseaux/revision-entrainement']);
 const TAILLE_BLOC = 2500; // caractères par requête au service (il refuse les textes trop longs)
 
-const A_RETIRER = 'svg, figure, button, script, style, audio, .no-print, [data-pagefind-ignore], [data-animation], .katex-html';
+const A_RETIRER = '.bloc--exercice, svg, figure, button, script, style, audio, .no-print, [data-pagefind-ignore], [data-animation], .katex-html';
 const BLOCS = new Set(['p', 'li', 'h2', 'h3', 'h4', 'tr', 'pre', 'blockquote', 'summary', 'dt', 'dd']);
+
+// commandes LaTeX → mots (les autres commandes sont effacées)
+const MOTS = {
+    times: 'fois', cdot: 'fois', div: 'divisé par', pm: 'plus ou moins', leq: 'inférieur ou égal à', le: 'inférieur ou égal à',
+    geq: 'supérieur ou égal à', ge: 'supérieur ou égal à', neq: 'différent de', ne: 'différent de', approx: 'environ égal à',
+    simeq: 'environ égal à', equiv: 'équivalent à', sim: 'suit', propto: 'proportionnel à', ll: 'très inférieur à', gg: 'très supérieur à',
+    to: 'vers', rightarrow: 'donne', longrightarrow: 'vers', mapsto: 'associe', longmapsto: 'associe', Rightarrow: 'implique',
+    Leftrightarrow: 'équivaut à', iff: 'équivaut à', in: 'appartient à', notin: "n'appartient pas à", subset: 'inclus dans',
+    cap: 'inter', cup: 'union', emptyset: 'ensemble vide', varnothing: 'ensemble vide', forall: 'pour tout', exists: 'il existe',
+    infty: "l'infini", sum: 'somme', prod: 'produit', int: 'intégrale', partial: 'd rond', nabla: 'nabla', mid: 'sachant',
+    ldots: 'etc.', cdots: 'etc.', dots: 'etc.', circ: 'rond', ast: 'étoile', star: 'étoile', lim: 'limite',
+    log: 'log', ln: 'ln', exp: 'exponentielle', sin: 'sinus', cos: 'cosinus', tan: 'tangente', max: 'max', min: 'min',
+    alpha: 'alpha', beta: 'bêta', gamma: 'gamma', Gamma: 'gamma', delta: 'delta', Delta: 'delta', epsilon: 'epsilon',
+    varepsilon: 'epsilon', zeta: 'dzêta', eta: 'êta', theta: 'thêta', Theta: 'thêta', kappa: 'kappa', lambda: 'lambda',
+    Lambda: 'lambda', mu: 'mu', nu: 'nu', xi: 'ksi', pi: 'pi', Pi: 'pi', rho: 'rhô', sigma: 'sigma', Sigma: 'sigma', tau: 'tau',
+    phi: 'phi', varphi: 'phi', Phi: 'phi', chi: 'khi', psi: 'psi', Psi: 'psi', omega: 'oméga', Omega: 'oméga',
+};
 
 /** Rend une formule KaTeX prononçable sans en changer le sens. */
 function formule(latex) {
-    let t = latex;
-    for (const [a, b] of [['\\times', ' fois '], ['\\cdot', ' fois '], ['\\leq', ' inférieur ou égal à '],
-        ['\\geq', ' supérieur ou égal à '], ['\\neq', ' différent de '], ['\\to', ' vers '],
-        ['\\rightarrow', ' donne '], ['\\%', ' pour cent'], ['{,}', ','], ['\\,', ' ']]) {
-        t = t.split(a).join(b);
+    let t = latex.replace(/\\\\(\[[^\]]*\])?/g, ', ').replace(/\\%/g, ' pour cent').replace(/\{,\}/g, ',').replace(/\\[,;:! ]/g, ' ')
+        .replace(/\\(left|right|big|Big|bigg|Bigg)\b/g, '').replace(/\\[{}]/g, ' ')
+        .replace(/\\(begin|end)\{[^}]*\}(\{[^}]*\})?/g, ' ').replace(/&/g, ' ')
+        .replace(/\\(text|mathrm|mathbf|mathit|mathbb|mathcal|operatorname|boldsymbol)\s*\{([^{}]*)\}/g, ' $2 ');
+    // structures imbriquées : de l'intérieur vers l'extérieur
+    for (let avant = ''; avant !== t;) {
+        avant = t;
+        t = t.replace(/\\(sum|prod)\s*_\s*\{([^{}]*)\}\s*\^\s*\{?([^{}\s]*)\}?/g, (_, c, a, b) => ` ${MOTS[c]} pour ${a} jusqu'à ${b} `)
+            .replace(/\\int\s*_\s*\{?([^{}\s]*)\}?\s*\^\s*\{?([^{}\s]*)\}?/g, ' intégrale de $1 à $2 de ')
+            .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, ' $1 sur $2 ')
+            .replace(/\\binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, ' $1 parmi $2 ')
+            .replace(/\\sqrt\s*\{([^{}]*)\}/g, ' racine de $1 ')
+            .replace(/\\(overline|bar)\s*\{([^{}]*)\}/g, ' $2 barre ')
+            .replace(/\\(hat|widehat)\s*\{([^{}]*)\}/g, ' $2 chapeau ')
+            .replace(/\\vec\s*\{([^{}]*)\}/g, ' vecteur $1 ')
+            .replace(/\^\s*\{([^{}]*)\}/g, ' puissance $1 ')
+            .replace(/_\s*\{([^{}]*)\}/g, ' $1 ')
+            .replace(/(?<!\\[a-zA-Z]+\s*|\}\s*|[_^]\s*)\{([^{}]*)\}/g, ' $1 ');
     }
-    t = t.replace(/\\(text|mathrm|mathbf|operatorname)\{([^}]*)\}/g, '$2');
-    t = t.replace(/\^\{?([^}\s]+)\}?/g, ' puissance $1 ');
-    t = t.replace(/_\{?([^}\s]+)\}?/g, ' $1 ');
-    t = t.replace(/\\[a-zA-Z]+/g, ' ');
-    t = t.replace(/[{}]/g, '').replace(/=/g, ' égal ');
-    return t.replace(/\s+/g, ' ').trim();
+    t = t.replace(/\^\s*(\\?[a-zA-Z0-9*'])/g, ' puissance $1 ').replace(/_\s*(\\?[a-zA-Z0-9])/g, ' $1 ');
+    t = t.replace(/puissance 2(?![\d,])/g, 'au carré').replace(/puissance 3(?![\d,])/g, 'au cube');
+    t = t.replace(/\\([a-zA-Z]+)/g, (_, c) => ` ${MOTS[c] ?? ''} `);
+    t = t.replace(/<=/g, ' inférieur ou égal à ').replace(/>=/g, ' supérieur ou égal à ')
+        .replace(/</g, ' inférieur à ').replace(/>/g, ' supérieur à ').replace(/=/g, ' égal ');
+    return t.replace(/\s+/g, ' ').replace(/\s+([,.)])/g, '$1').replace(/\(\s+/g, '(').trim();
 }
 
 /** Texte d'un nœud, morceaux séparés par des espaces (évite « mot1mot2 » entre deux balises). */
@@ -56,16 +87,49 @@ function texte(noeud) {
     return noeud.childNodes.map(texte).join(' ');
 }
 
-const contientBloc = (el) => el.querySelectorAll('*').some((e) => BLOCS.has(e.tagName?.toLowerCase()));
+function paragraphe(t) {
+    const p = parse('<p></p>').querySelector('p');
+    p.set_content([new TextNode(t, p)]);
+    return p;
+}
+
+function annonceCode(pre) {
+    const langage = pre.getAttribute('data-language') ?? '';
+    if (['bash', 'sh', 'shell', 'console', 'powershell'].includes(langage)) return 'Exemple de commandes';
+    if (['plaintext', 'text', 'txt', ''].includes(langage)) return 'Exemple';
+    if (['ini', 'conf', 'yaml', 'toml', 'nginx', 'apache'].includes(langage)) return 'Exemple de fichier de configuration';
+    if (langage === 'http') return 'Exemple de requête HTTP';
+    return 'Exemple de code';
+}
+
+const contientBloc =(el) => el.querySelectorAll('*').some((e) => BLOCS.has(e.tagName?.toLowerCase()));
 
 function texteChapitre(html) {
     const racine = parse(html, {blockTextElements: {script: true, style: true}});
     const titre = texte(racine.querySelector('h1')).replace(/\s+/g, ' ').trim();
     const prose = racine.querySelector('.prose-cours');
+    // formule centrée : hors de tout paragraphe, à lire comme un paragraphe
+    for (const k of prose.querySelectorAll('.katex-display')) {
+        const ann = k.querySelector('annotation');
+        k.replaceWith(ann ? paragraphe(formule(ann.text)) : new TextNode(' ', k.parentNode));
+    }
     for (const k of prose.querySelectorAll('.katex')) {
         const ann = k.querySelector('annotation');
         k.replaceWith(new TextNode(ann ? ` ${formule(ann.text)} ` : ' ', k.parentNode));
     }
+    // bloc qui contient une correction repliée : un exercice déguisé en exemple, retiré comme les exercices
+    for (const s of prose.querySelectorAll('details > summary')) {
+        if (/correction/i.test(s.text)) (s.parentNode.closest('.bloc') ?? s.parentNode).remove();
+    }
+    // en-tête des blocs pédagogiques (« Définition », « Exemple : titre »…) : un <div>, à lire comme un paragraphe
+    for (const tete of prose.querySelectorAll('.bloc-tete')) {
+        const type = tete.querySelector('.bloc-type')?.text.trim() ?? '';
+        const titre = tete.querySelector('.bloc-titre')?.text.trim();
+        const annonce = !titre ? type : titre.toLowerCase().startsWith(type.toLowerCase()) ? titre : `${type} : ${titre}`;
+        tete.replaceWith(paragraphe(`${annonce}.`));
+    }
+    // code, fichiers de configuration, sorties de commandes : illisibles à l'oral, seulement signalés
+    for (const pre of prose.querySelectorAll('pre')) pre.replaceWith(paragraphe(`${annonceCode(pre)} à lire à l'écran.`));
     for (const el of prose.querySelectorAll(A_RETIRER)) el.remove();
     for (const td of prose.querySelectorAll('td, th')) td.appendChild(new TextNode(', ', td));
     for (const br of prose.querySelectorAll('br')) br.replaceWith(new TextNode('. ', br.parentNode));
@@ -78,9 +142,12 @@ function texteChapitre(html) {
         if (!t) continue;
         if (!/[.!?:;…]$/.test(t)) t += '.';
         if (['h2', 'h3', 'h4'].includes(nom)) t = `\n${t}\n`;
+        // titre de section vidée (ex. « Exercices ») : remplacé par le titre suivant
+        if (t.startsWith('\n') && morceaux.at(-1)?.startsWith('\n')) morceaux.pop();
         // tableaux dupliqués pour le mobile : une seule lecture
         if (morceaux.at(-1) !== t) morceaux.push(t);
     }
+    if (morceaux.at(-1)?.startsWith('\n')) morceaux.pop();
     return {titre, corps: morceaux.join('\n')};
 }
 
