@@ -1,0 +1,236 @@
+---
+titre: Intégrales impropres
+resume: Intégrer jusqu’à l’infini ou près d’une valeur interdite — définition par une limite, convergence et divergence, intégrales de Riemann 1/t^α, critères de comparaison et d’équivalence, convergence absolue, lien avec les densités de probabilité.
+tags: [intégrale impropre, généralisée, convergence, divergence, Riemann, comparaison, équivalent, convergence absolue, densité]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Deux situations nouvelles
+
+Jusqu’ici, on intégrait une fonction continue sur un segment $[a\,;\,b]$ : un intervalle fermé, borné. Deux situations sortent de ce cadre et reviennent sans cesse en probabilités et en traitement du signal :
+
+- une **borne infinie**, comme $\int_0^{+\infty} e^{-t}dt$ (loi exponentielle) ou $\int_{-\infty}^{+\infty} e^{-t^2/2}dt$ (loi normale) ;
+- une fonction **non bornée** près d’une borne, comme $\int_0^1 \frac{dt}{\sqrt t}$, où $\frac{1}{\sqrt t} \to +\infty$ quand $t \to 0$.
+
+Une aire « infiniment longue » ou « infiniment haute » peut-elle être finie ? Parfois oui, parfois non. Ce chapitre explique comment le savoir.
+
+## Définition
+
+<Definition titre="Intégrale impropre (ou généralisée)">
+    Soit $f$ continue sur $[a\,;\,+\infty[$. On dit que $\int_a^{+\infty} f(t)\,dt$ **converge** si la limite
+
+    $$
+    \lim_{X \to +\infty} \int_a^X f(t)\,dt
+    $$
+
+    existe et est **finie** ; l’intégrale vaut alors cette limite. Sinon, elle **diverge**.
+
+    De même, pour $f$ continue sur $]a\,;\,b]$ (problème en $a$) : $\int_a^b f = \lim_{\varepsilon \to a^+}\int_\varepsilon^b f$.
+</Definition>
+
+<Example titre="Une aire infinie… finie">
+    $$
+    \int_0^{+\infty} e^{-t}\,dt = \lim_{X \to +\infty}\big[-e^{-t}\big]_0^X = \lim_{X \to +\infty}\left(1 - e^{-X}\right) = 1.
+    $$
+
+    Le domaine sous la courbe est infiniment long, mais il s’amincit assez vite pour que son aire soit finie : elle vaut 1. C’est ce qui fait de $e^{-t}$ (sur $t \ge 0$) une densité de probabilité, celle de la loi exponentielle de paramètre 1.
+</Example>
+
+<Example titre="Une divergence">
+    $$
+    \int_1^{+\infty} \frac{dt}{t} = \lim_{X \to +\infty}\ln X = +\infty.
+    $$
+
+    Pourtant $\frac{1}{t} \to 0$ : la fonction tend vers 0, mais **pas assez vite**.
+</Example>
+
+<Warning titre="« f tend vers 0 » ne suffit pas">
+    Le fait que $f(t) \to 0$ quand $t \to +\infty$ ne garantit **jamais** la convergence de $\int^{+\infty} f$. Le contre-exemple $\frac{1}{t}$ est à retenir.
+</Warning>
+
+<Definition titre="Deux bornes impropres">
+    Quand les deux bornes posent problème (par exemple $\int_{-\infty}^{+\infty}$), on coupe en un point $c$ quelconque : l’intégrale converge si et seulement si **les deux morceaux** $\int_{-\infty}^c$ et $\int_c^{+\infty}$ convergent séparément.
+</Definition>
+
+<Warning titre="Ne pas faire tendre les deux bornes ensemble">
+    $\int_{-X}^{X} t\,dt = 0$ pour tout $X$, et pourtant $\int_{-\infty}^{+\infty} t\,dt$ **diverge** : chacun des deux morceaux est infini.
+</Warning>
+
+## Les intégrales de référence
+
+<Theorem titre="Intégrales de Riemann" type="À retenir">
+    Pour $\alpha$ réel :
+
+    $$
+    \int_1^{+\infty} \frac{dt}{t^\alpha} \text{ converge} \iff \alpha \gt 1, \qquad \int_0^{1} \frac{dt}{t^\alpha} \text{ converge} \iff \alpha \lt 1.
+    $$
+
+    Quand elles convergent : $\int_1^{+\infty}\frac{dt}{t^\alpha} = \frac{1}{\alpha - 1}$ et $\int_0^1 \frac{dt}{t^\alpha} = \frac{1}{1 - \alpha}$.
+</Theorem>
+
+<Solution titre="Démonstration">
+    Pour $\alpha \ne 1$, une primitive de $t^{-\alpha}$ est $\frac{t^{1-\alpha}}{1-\alpha}$.
+
+    - En $+\infty$ : $t^{1-\alpha} \to 0$ si $1 - \alpha \lt 0$, c’est-à-dire $\alpha \gt 1$, et $\to +\infty$ si $\alpha \lt 1$.
+    - En $0$ : $t^{1-\alpha} \to 0$ si $1 - \alpha \gt 0$, c’est-à-dire $\alpha \lt 1$, et $\to +\infty$ si $\alpha \gt 1$.
+    - Pour $\alpha = 1$, la primitive $\ln t$ tend vers $+\infty$ en $+\infty$ et vers $-\infty$ en $0$ : divergence des deux côtés.
+</Solution>
+
+<Remark titre="Moyen mnémotechnique">
+    En $+\infty$, il faut que la fonction descende **vite** : exposant **plus grand** que 1 ($\frac{1}{t^2}$ oui, $\frac{1}{\sqrt t}$ non). En $0$, il faut qu’elle monte **lentement** : exposant **plus petit** que 1 ($\frac{1}{\sqrt t}$ oui, $\frac{1}{t^2}$ non). Et $\frac{1}{t}$ est toujours du mauvais côté.
+</Remark>
+
+<Property titre="Autres références">
+    - $\int_0^{+\infty} e^{-\lambda t}dt = \frac{1}{\lambda}$ pour $\lambda \gt 0$.
+    - $\int_0^1 \ln t\,dt = -1$ (converge, bien que $\ln t \to -\infty$ en 0).
+    - $\int_{-\infty}^{+\infty} e^{-t^2}dt = \sqrt\pi$ (intégrale de Gauss, admise ici), d’où $\int_{-\infty}^{+\infty} \frac{1}{\sqrt{2\pi}}e^{-t^2/2}dt = 1$ pour la loi normale.
+</Property>
+
+## Critères de comparaison
+
+Le plus souvent, on ne sait pas calculer l’intégrale ; on veut seulement savoir si elle converge. On compare alors à une intégrale de référence. Ces critères ne valent **que pour des fonctions positives** (au voisinage du point problématique).
+
+<Theorem titre="Comparaison">
+    Soient $f$ et $g$ continues sur $[a\,;\,+\infty[$ avec $0 \le f \le g$.
+
+    - Si $\int_a^{+\infty} g$ converge, alors $\int_a^{+\infty} f$ converge.
+    - Si $\int_a^{+\infty} f$ diverge, alors $\int_a^{+\infty} g$ diverge.
+</Theorem>
+
+<Theorem titre="Équivalents">
+    Soient $f$ et $g$ **positives** sur $[a\,;\,+\infty[$ avec $f(t) \sim g(t)$ quand $t \to +\infty$. Alors $\int_a^{+\infty} f$ et $\int_a^{+\infty} g$ sont de **même nature** (toutes deux convergentes ou toutes deux divergentes).
+</Theorem>
+
+Les mêmes énoncés valent en une borne finie où la fonction n’est pas bornée.
+
+<Example titre="Par comparaison">
+    $\displaystyle\int_1^{+\infty} \frac{\sin^2 t}{t^2}\,dt$ : $0 \le \frac{\sin^2 t}{t^2} \le \frac{1}{t^2}$, et $\int_1^{+\infty}\frac{dt}{t^2}$ converge ($\alpha = 2 \gt 1$). Donc l’intégrale converge.
+</Example>
+
+<Example titre="Par équivalent">
+    $\displaystyle\int_1^{+\infty} \frac{t + 3}{t^3 + 1}\,dt$ : en $+\infty$, $\frac{t + 3}{t^3 + 1} \sim \frac{t}{t^3} = \frac{1}{t^2}$, positif. Converge.
+
+    $\displaystyle\int_0^{1} \frac{dt}{\sin t}$ : en $0$, $\sin t \sim t$, donc $\frac{1}{\sin t} \sim \frac{1}{t}$, positif. Diverge.
+</Example>
+
+<Example titre="Exponentielle contre puissance">
+    $\displaystyle\int_0^{+\infty} t^3 e^{-t}\,dt$ : par croissances comparées, $t^2 \cdot t^3 e^{-t} = t^5e^{-t} \to 0$, donc pour $t$ assez grand $t^3e^{-t} \le \frac{1}{t^2}$. Converge. (Elle vaut $3! = 6$ : c’est la fonction Gamma, $\int_0^{+\infty} t^n e^{-t}dt = n!$.)
+</Example>
+
+## Convergence absolue
+
+Quand $f$ change de signe sans arrêt (comme $\frac{\sin t}{t}$), les critères précédents ne s’appliquent pas directement. On étudie alors $|f|$.
+
+<Theorem titre="La convergence absolue entraîne la convergence">
+    Si $\int_a^{+\infty} |f(t)|\,dt$ converge, alors $\int_a^{+\infty} f(t)\,dt$ converge (on dit qu’elle est **absolument convergente**), et $\left|\int_a^{+\infty} f\right| \le \int_a^{+\infty}|f|$.
+</Theorem>
+
+<Example titre="Application">
+    $\displaystyle\int_1^{+\infty} \frac{\cos t}{t^2}\,dt$ : $\left|\frac{\cos t}{t^2}\right| \le \frac{1}{t^2}$, donc l’intégrale converge absolument, donc converge.
+</Example>
+
+<Remark titre="Une subtilité célèbre">
+    $\int_1^{+\infty} \frac{\sin t}{t}\,dt$ converge (une IPP le montre), mais **pas absolument** : $\int_1^{+\infty}\frac{|\sin t|}{t}dt = +\infty$. Les oscillations positives et négatives se compensent juste assez. On dit qu’elle est « semi-convergente ». Cette intégrale (la « sinus cardinal ») apparaît en traitement du signal ; on montre que $\int_0^{+\infty}\frac{\sin t}{t}dt = \frac{\pi}{2}$.
+</Remark>
+
+## Lien avec les probabilités
+
+Les densités de probabilité sont le premier usage des intégrales impropres en école d’ingénieur (voir le cours [Probabilités : variables aléatoires](/cours/probabilites/variables-aleatoires-continues/)).
+
+<Example titre="Espérance de la loi exponentielle">
+    Pour $X$ de densité $f(t) = \lambda e^{-\lambda t}$ ($t \ge 0$), l’espérance est $E(X) = \int_0^{+\infty} t\,\lambda e^{-\lambda t}dt$. Par parties sur $[0\,;\,X]$ ($u = t$, $v = -e^{-\lambda t}$) :
+
+    $$
+    \int_0^X t\lambda e^{-\lambda t}dt = \big[-te^{-\lambda t}\big]_0^X + \int_0^X e^{-\lambda t}dt = -Xe^{-\lambda X} + \frac{1 - e^{-\lambda X}}{\lambda} \xrightarrow[X \to +\infty]{} \frac{1}{\lambda}.
+    $$
+</Example>
+
+<Warning titre="Faire l’IPP sur un segment">
+    Pour une intégrale impropre, on fait l’IPP ou le changement de variable sur $[a\,;\,X]$, puis on passe à la limite. Écrire directement $\big[-te^{-\lambda t}\big]_0^{+\infty}$ est accepté si l’on sait que chaque terme a une limite finie, mais c’est là que se glissent les erreurs.
+</Warning>
+
+## Exercices
+
+<Exercise titre="Calculs directs" niveau={1}>
+    Étudier et calculer si possible : $\displaystyle\int_1^{+\infty} \frac{dt}{t^3}$, $\displaystyle\int_0^{4} \frac{dt}{\sqrt t}$, $\displaystyle\int_0^{1} \frac{dt}{t^3}$, $\displaystyle\int_0^{+\infty} e^{-2t}dt$.
+
+    <Solution>
+        - $\alpha = 3 \gt 1$ en $+\infty$ : converge, $\left[-\frac{1}{2t^2}\right]_1^{+\infty} = \frac{1}{2}$.
+        - $\alpha = \frac{1}{2} \lt 1$ en $0$ : converge, $\big[2\sqrt t\big]_0^4 = 4$.
+        - $\alpha = 3 \ge 1$ en $0$ : diverge.
+        - $\frac{1}{2}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Comparaison et équivalents" niveau={2}>
+    Déterminer la nature de : $\displaystyle\int_1^{+\infty}\frac{dt}{\sqrt{t^3 + t}}$, $\displaystyle\int_1^{+\infty} \frac{\ln t}{t}\,dt$, $\displaystyle\int_0^1 \frac{dt}{\sqrt{t}\,(1 + t)}$, $\displaystyle\int_2^{+\infty} \frac{dt}{t^2 - 1}$.
+
+    <Solution>
+        - $\sqrt{t^3 + t} \sim t^{3/2}$ : intégrande $\sim \frac{1}{t^{3/2}}$, $\alpha = \frac{3}{2} \gt 1$, converge.
+        - Pour $t \ge e$, $\frac{\ln t}{t} \ge \frac{1}{t}$ dont l’intégrale diverge : diverge. (Directement : primitive $\frac{(\ln t)^2}{2} \to +\infty$.)
+        - En $0$, $\sim \frac{1}{\sqrt t}$, $\alpha = \frac{1}{2} \lt 1$ : converge. (Elle vaut $\frac{\pi}{2}$ avec $t = u^2$.)
+        - $\sim \frac{1}{t^2}$ : converge, et avec les éléments simples, $\frac{1}{2}\left[\ln\frac{t - 1}{t + 1}\right]_2^{+\infty} = -\frac{1}{2}\ln\frac{1}{3} = \frac{\ln 3}{2}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Loi exponentielle" niveau={2}>
+    Vérifier que $f(t) = \lambda e^{-\lambda t}$ sur $[0\,;\,+\infty[$ ($\lambda \gt 0$) est une densité, puis calculer $P(X \gt a) = \int_a^{+\infty} f$ pour $a \ge 0$.
+
+    <Solution>
+        $f \ge 0$ et $\int_0^{+\infty}\lambda e^{-\lambda t}dt = \lim_X \left(1 - e^{-\lambda X}\right) = 1$ : c’est bien une densité.
+
+        $P(X \gt a) = \lim_X \big[-e^{-\lambda t}\big]_a^X = e^{-\lambda a}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Fonction Gamma" niveau={3}>
+    Soit $I_n = \displaystyle\int_0^{+\infty} t^n e^{-t}dt$. Justifier la convergence, puis montrer que $I_n = nI_{n-1}$ et en déduire $I_n = n!$.
+
+    <Solution>
+        Convergence : la fonction est continue sur $[0\,;\,+\infty[$ et $t^2 \cdot t^n e^{-t} \to 0$, donc $t^ne^{-t} \le \frac{1}{t^2}$ pour $t$ assez grand.
+
+        IPP sur $[0\,;\,X]$ avec $u = t^n$, $v = -e^{-t}$ : $\int_0^X t^n e^{-t} = \big[-t^ne^{-t}\big]_0^X + n\int_0^X t^{n-1}e^{-t}$. Le crochet vaut $-X^ne^{-X} \to 0$, donc $I_n = nI_{n-1}$.
+
+        Comme $I_0 = 1$, on obtient $I_n = n(n-1)\cdots 1 \cdot I_0 = n!$.
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Intégrales impropres" questions={quizDe('impropres')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Définition">
+        $$
+        \int_a^{+\infty} f = \lim_{X \to +\infty}\int_a^X f \quad (\text{converge si la limite est finie})
+        $$
+    </Formula>
+    <Formula label="Riemann en +∞">
+        $$
+        \int_1^{+\infty}\frac{dt}{t^\alpha} \text{ converge} \iff \alpha \gt 1 \quad \left(= \frac{1}{\alpha - 1}\right)
+        $$
+    </Formula>
+    <Formula label="Riemann en 0">
+        $$
+        \int_0^{1}\frac{dt}{t^\alpha} \text{ converge} \iff \alpha \lt 1 \quad \left(= \frac{1}{1 - \alpha}\right)
+        $$
+    </Formula>
+    <Formula label="Comparaison (f, g ≥ 0)">
+        $$
+        0 \le f \le g, \ \int g \text{ CV} \Rightarrow \int f \text{ CV} ; \qquad f \sim g \Rightarrow \text{même nature}
+        $$
+    </Formula>
+    <Formula label="Convergence absolue">
+        $$
+        \int |f| \text{ CV} \Rightarrow \int f \text{ CV}
+        $$
+    </Formula>
+    <Formula label="Références">
+        $$
+        \int_0^{+\infty} e^{-\lambda t}dt = \frac{1}{\lambda}, \quad \int_0^{+\infty} t^ne^{-t}dt = n!, \quad \int_{-\infty}^{+\infty}e^{-t^2}dt = \sqrt\pi
+        $$
+    </Formula>
+</Formulas>

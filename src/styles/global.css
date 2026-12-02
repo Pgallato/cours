@@ -144,6 +144,21 @@
     repeating-linear-gradient(to right, transparent 0 calc(1.25rem - 1px), oklch(from var(--line) l c h / 0.7) calc(1.25rem - 1px) 1.25rem);
 }
 
+/* Papier millimétré : cours hors programme (approfondissement) */
+.quadrille {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 calc(2.5rem - 1px), oklch(from var(--accent) l c h / 0.28) calc(2.5rem - 1px) 2.5rem),
+    repeating-linear-gradient(to right, transparent 0 calc(2.5rem - 1px), oklch(from var(--accent) l c h / 0.28) calc(2.5rem - 1px) 2.5rem),
+    repeating-linear-gradient(to bottom, transparent 0 calc(0.5rem - 1px), oklch(from var(--accent) l c h / 0.1) calc(0.5rem - 1px) 0.5rem),
+    repeating-linear-gradient(to right, transparent 0 calc(0.5rem - 1px), oklch(from var(--accent) l c h / 0.1) calc(0.5rem - 1px) 0.5rem);
+    background-color: var(--paper-2);
+}
+
+.etiquette-hp {
+    background: transparent;
+    border: 1px dashed var(--accent);
+    color: var(--accent-ink);
+}
+
 /* Lien souligné façon surligneur */
 .lien {
     text-decoration: underline;

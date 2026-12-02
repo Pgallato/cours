@@ -1,0 +1,242 @@
+---
+titre: Primitives usuelles et reconnaissance de formes
+resume: Le tableau des primitives à connaître par cœur, puis l’art de reconnaître une dérivée composée — formes u′uⁿ, u′/u, u′eᵘ, u′/(1+u²), u′cos u… — avec une méthode pour ajuster les constantes et de nombreux exercices.
+tags: [primitives usuelles, tableau, forme composée, u'/u, u'e^u, arctan, arcsin, logarithme, ajuster une constante]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Le principe
+
+Calculer une primitive, c’est **lire un tableau de dérivées à l’envers**. Il n’y a pas d’algorithme magique : il faut connaître une vingtaine de dérivées par cœur et savoir reconnaître une dérivée de fonction composée. Ce chapitre est le plus « mécanique » du cours, mais aussi celui qui sert le plus : dans la majorité des calculs, l’intégration par parties ou le changement de variable ne font que ramener à une primitive de ce tableau.
+
+<Remark titre="Le réflexe qui évite 90 % des erreurs">
+    Une primitive se **vérifie en la dérivant**. Cela prend dix secondes et détecte aussitôt un signe oublié ou un facteur mal placé.
+</Remark>
+
+## Le tableau à connaître
+
+Dans le tableau, $C$ est une constante réelle et chaque formule vaut sur tout intervalle où la fonction est définie.
+
+| Fonction $f(x)$ | Primitive $F(x)$ | Condition |
+|---|---|---|
+| $x^n$ | $\frac{x^{n+1}}{n+1}$ | $n \ne -1$ (entier ou réel) |
+| $\frac{1}{x}$ | $\ln\lvert x\rvert$ | $x \ne 0$ |
+| $\frac{1}{x^2}$ | $-\frac{1}{x}$ | $x \ne 0$ |
+| $\frac{1}{\sqrt x}$ | $2\sqrt x$ | $x \gt 0$ |
+| $e^{x}$ | $e^x$ | |
+| $e^{kx}$ | $\frac{1}{k}e^{kx}$ | $k \ne 0$ |
+| $a^x$ | $\frac{a^x}{\ln a}$ | $a \gt 0$, $a \ne 1$ |
+| $\cos x$ | $\sin x$ | |
+| $\sin x$ | $-\cos x$ | |
+| $\frac{1}{\cos^2 x} = 1 + \tan^2 x$ | $\tan x$ | $\cos x \ne 0$ |
+| $\tan x$ | $-\ln\lvert\cos x\rvert$ | $\cos x \ne 0$ |
+| $\frac{1}{1 + x^2}$ | $\arctan x$ | |
+| $\frac{1}{\sqrt{1 - x^2}}$ | $\arcsin x$ | $-1 \lt x \lt 1$ |
+| $\ln x$ | $x\ln x - x$ | $x \gt 0$ (chapitre 5) |
+| $\operatorname{ch} x$, $\operatorname{sh} x$ | $\operatorname{sh} x$, $\operatorname{ch} x$ | |
+
+<Warning titre="Les erreurs de signe les plus fréquentes">
+    - La primitive de $\sin$ est $-\cos$ (car $(\cos)' = -\sin$), celle de $\cos$ est $+\sin$.
+    - La primitive de $\frac{1}{x^2}$ est $-\frac{1}{x}$, **pas** $\ln(x^2)$ ni $\frac{1}{x}$.
+    - La formule $\frac{x^{n+1}}{n+1}$ **ne marche pas** pour $n = -1$ : c’est là que le logarithme apparaît.
+</Warning>
+
+<Remark titre="Puissances déguisées">
+    Avant d’intégrer, réécrire racines et quotients en puissances : $\sqrt[3]{x} = x^{1/3}$, $\frac{1}{x\sqrt x} = x^{-3/2}$, $\frac{x^2 + 1}{\sqrt x} = x^{3/2} + x^{-1/2}$. Ensuite la règle $\frac{x^{n+1}}{n+1}$ s’applique sans réfléchir.
+</Remark>
+
+## Fonctions affines à l’intérieur
+
+<Property titre="Composée avec une fonction affine">
+    Si $F$ est une primitive de $f$ et $a \ne 0$, une primitive de $x \mapsto f(ax + b)$ est
+
+    $$
+    x \mapsto \frac{1}{a}F(ax + b).
+    $$
+</Property>
+
+<Example titre="Le facteur 1/a">
+    - $\int \cos(3x)\,dx = \frac{1}{3}\sin(3x) + C$.
+    - $\int e^{-2x + 1}dx = -\frac{1}{2}e^{-2x + 1} + C$.
+    - $\int (5x - 1)^4\,dx = \frac{1}{5}\cdot\frac{(5x - 1)^5}{5} = \frac{(5x - 1)^5}{25} + C$.
+    - $\int \frac{dx}{2x + 3} = \frac{1}{2}\ln|2x + 3| + C$.
+</Example>
+
+## Les formes composées
+
+Le tableau précédent se généralise en remplaçant $x$ par une fonction $u(x)$ : la dérivée d’une composée fait apparaître $u'$ en facteur, donc une primitive de « $u'$ fois quelque chose de $u$ » se lit directement.
+
+| Forme | Primitive | Vient de la dérivée de… |
+|---|---|---|
+| $u'\,u^n$ ($n \ne -1$) | $\frac{u^{n+1}}{n+1}$ | $(u^{n+1})' = (n+1)u'u^n$ |
+| $\frac{u'}{u}$ | $\ln\lvert u\rvert$ | $(\ln\lvert u\rvert)' = \frac{u'}{u}$ |
+| $\frac{u'}{u^2}$ | $-\frac{1}{u}$ | $\left(\frac{1}{u}\right)' = -\frac{u'}{u^2}$ |
+| $\frac{u'}{\sqrt u}$ | $2\sqrt u$ | $(\sqrt u)' = \frac{u'}{2\sqrt u}$ |
+| $u'\,e^u$ | $e^u$ | $(e^u)' = u'e^u$ |
+| $u'\cos u$ | $\sin u$ | $(\sin u)' = u'\cos u$ |
+| $u'\sin u$ | $-\cos u$ | $(\cos u)' = -u'\sin u$ |
+| $\frac{u'}{1 + u^2}$ | $\arctan u$ | $(\arctan u)' = \frac{u'}{1 + u^2}$ |
+| $\frac{u'}{\sqrt{1 - u^2}}$ | $\arcsin u$ | $(\arcsin u)' = \frac{u'}{\sqrt{1 - u^2}}$ |
+
+<Theorem titre="Méthode de reconnaissance" type="Méthode">
+    1. Repérer une fonction « intérieure » $u$ (ce qui est sous une puissance, une racine, une exponentielle, au dénominateur…).
+    2. Calculer $u'$ et chercher si elle apparaît en facteur, **à une constante multiplicative près**.
+    3. Ajuster la constante : multiplier et diviser par le nombre manquant.
+    4. Appliquer la ligne du tableau, puis **vérifier en dérivant**.
+</Theorem>
+
+<Example titre="Forme u′/u">
+    $\displaystyle\int \frac{x}{x^2 + 1}\,dx$ : avec $u = x^2 + 1$, $u' = 2x$. Il manque un facteur 2 :
+
+    $$
+    \int \frac{x}{x^2 + 1}\,dx = \frac{1}{2}\int \frac{2x}{x^2 + 1}\,dx = \frac{1}{2}\ln(x^2 + 1) + C.
+    $$
+
+    Ici $x^2 + 1 \gt 0$, la valeur absolue est inutile.
+</Example>
+
+<Example titre="Forme u′uⁿ">
+    $\displaystyle\int \sin x\cos^4 x\,dx$ : avec $u = \cos x$, $u' = -\sin x$. Il manque un signe moins :
+
+    $$
+    \int \sin x\cos^4 x\,dx = -\int (-\sin x)(\cos x)^4\,dx = -\frac{\cos^5 x}{5} + C.
+    $$
+</Example>
+
+<Example titre="Forme u′eᵘ">
+    $\displaystyle\int_0^1 x e^{-x^2}dx$ : avec $u = -x^2$, $u' = -2x$ :
+
+    $$
+    \int_0^1 x e^{-x^2}dx = -\frac{1}{2}\int_0^1 (-2x)e^{-x^2}dx = -\frac{1}{2}\left[e^{-x^2}\right]_0^1 = \frac{1 - e^{-1}}{2} \approx 0{,}316.
+    $$
+</Example>
+
+<Example titre="Forme u′/(1 + u²)">
+    $\displaystyle\int \frac{e^x}{1 + e^{2x}}\,dx$ : on reconnaît $u = e^x$, $u^2 = e^{2x}$, $u' = e^x$. Donc la primitive est $\arctan(e^x) + C$.
+</Example>
+
+<Example titre="Forme u′/u avec un logarithme">
+    $\displaystyle\int_e^{e^2} \frac{dx}{x\ln x}$ : avec $u = \ln x$, $u' = \frac{1}{x}$, l’intégrande est $\frac{u'}{u}$ :
+
+    $$
+    \int_e^{e^2} \frac{dx}{x\ln x} = \big[\ln|\ln x|\big]_e^{e^2} = \ln 2 - \ln 1 = \ln 2.
+    $$
+</Example>
+
+<Warning titre="On ne peut ajuster que des constantes">
+    Si c’est un **$x$** qui manque, on ne peut pas le « multiplier et diviser » : $\int e^{x^2}dx \ne \frac{1}{2x}e^{x^2}$ (dérivez pour vous en convaincre). Cette fonction n’a d’ailleurs aucune primitive explicite.
+</Warning>
+
+## Quelques astuces algébriques
+
+Quand aucune forme n’apparaît, on transforme d’abord l’expression.
+
+<Example titre="Séparer une fraction">
+    $\displaystyle\int \frac{x^2 + 3x - 1}{x}\,dx = \int \left(x + 3 - \frac{1}{x}\right)dx = \frac{x^2}{2} + 3x - \ln|x| + C$.
+</Example>
+
+<Example titre="Faire apparaître le dénominateur au numérateur">
+    $\displaystyle\int \frac{x}{x + 1}\,dx = \int \frac{(x + 1) - 1}{x + 1}\,dx = \int \left(1 - \frac{1}{x + 1}\right)dx = x - \ln|x + 1| + C$.
+</Example>
+
+<Example titre="Développer">
+    $\displaystyle\int (e^x + e^{-x})^2\,dx = \int (e^{2x} + 2 + e^{-2x})\,dx = \frac{e^{2x}}{2} + 2x - \frac{e^{-2x}}{2} + C$.
+</Example>
+
+<Example titre="Forme canonique et arctan">
+    $\displaystyle\int \frac{dx}{x^2 + 2x + 2}$ : on écrit $x^2 + 2x + 2 = (x + 1)^2 + 1$, forme $\frac{u'}{1 + u^2}$ avec $u = x + 1$. La primitive est $\arctan(x + 1) + C$.
+</Example>
+
+## Exercices
+
+<Exercise titre="Tableau direct" niveau={1}>
+    Donner une primitive de : $\frac{1}{x^3}$, $\sqrt[3]{x}$, $2^x$, $\frac{3}{1 + x^2}$, $\frac{1}{\cos^2 x}$, $\frac{1}{x\sqrt{x}}$.
+
+    <Solution>
+        - $x^{-3} \to \frac{x^{-2}}{-2} = -\frac{1}{2x^2}$.
+        - $x^{1/3} \to \frac{3}{4}x^{4/3}$.
+        - $\frac{2^x}{\ln 2}$.
+        - $3\arctan x$.
+        - $\tan x$.
+        - $x^{-3/2} \to \frac{x^{-1/2}}{-1/2} = -\frac{2}{\sqrt x}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Affine à l’intérieur" niveau={1}>
+    Calculer $\displaystyle\int_0^{\pi/4} \cos(2x)\,dx$, $\displaystyle\int_0^1 \frac{dx}{(3x + 1)^2}$ et $\displaystyle\int_0^2 \sqrt{2x + 5}\,dx$.
+
+    <Solution>
+        - $\left[\frac{\sin 2x}{2}\right]_0^{\pi/4} = \frac{1}{2}$.
+        - $\left[-\frac{1}{3(3x + 1)}\right]_0^1 = -\frac{1}{12} + \frac{1}{3} = \frac{1}{4}$.
+        - $(2x + 5)^{1/2}$ a pour primitive $\frac{1}{2}\cdot\frac{(2x+5)^{3/2}}{3/2} = \frac{(2x + 5)^{3/2}}{3}$ ; donc $\frac{9^{3/2} - 5^{3/2}}{3} = \frac{27 - 5\sqrt 5}{3} \approx 5{,}27$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Reconnaître la forme" niveau={2}>
+    Calculer une primitive de :
+
+    $f_1(x) = \frac{2x + 1}{x^2 + x + 3}$, $\quad f_2(x) = x^2(x^3 + 1)^5$, $\quad f_3(x) = \frac{\ln x}{x}$, $\quad f_4(x) = \frac{\cos x}{\sqrt{\sin x}}$ (où $\sin x \gt 0$), $\quad f_5(x) = \frac{x}{\sqrt{1 - x^4}}$.
+
+    <Solution>
+        - $f_1 = \frac{u'}{u}$ avec $u = x^2 + x + 3 \gt 0$ : $\ln(x^2 + x + 3)$.
+        - $u = x^3 + 1$, $u' = 3x^2$ : $f_2 = \frac{1}{3}u'u^5$, primitive $\frac{(x^3 + 1)^6}{18}$.
+        - $u = \ln x$, $u' = \frac{1}{x}$ : $f_3 = u'u$, primitive $\frac{(\ln x)^2}{2}$.
+        - $u = \sin x$ : $f_4 = \frac{u'}{\sqrt u}$, primitive $2\sqrt{\sin x}$.
+        - $u = x^2$, $u' = 2x$, $u^2 = x^4$ : $f_5 = \frac{1}{2}\cdot\frac{u'}{\sqrt{1 - u^2}}$, primitive $\frac{1}{2}\arcsin(x^2)$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Intégrales à calculer" niveau={2}>
+    Calculer $\displaystyle I = \int_0^{\pi/3} \tan x\,dx$, $\displaystyle J = \int_0^1 \frac{e^x}{e^x + 1}\,dx$ et $\displaystyle K = \int_0^{1} \frac{x^3}{x^4 + 1}\,dx$.
+
+    <Solution>
+        - $I = \big[-\ln|\cos x|\big]_0^{\pi/3} = -\ln\frac{1}{2} = \ln 2$.
+        - $J = \big[\ln(e^x + 1)\big]_0^1 = \ln(e + 1) - \ln 2 = \ln\frac{e + 1}{2} \approx 0{,}620$.
+        - $K = \frac{1}{4}\big[\ln(x^4 + 1)\big]_0^1 = \frac{\ln 2}{4}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Transformer avant d’intégrer" niveau={3}>
+    Calculer une primitive de $\displaystyle\frac{x^3}{x^2 + 1}$, puis de $\displaystyle\frac{1}{x^2 - 4x + 13}$, puis de $\displaystyle\frac{1}{e^x + 1}$ (indication : multiplier haut et bas par $e^{-x}$).
+
+    <Solution>
+        - $x^3 = x(x^2 + 1) - x$, donc $\frac{x^3}{x^2 + 1} = x - \frac{x}{x^2 + 1}$ et une primitive est $\frac{x^2}{2} - \frac{1}{2}\ln(x^2 + 1)$.
+        - $x^2 - 4x + 13 = (x - 2)^2 + 9 = 9\left(1 + \left(\frac{x - 2}{3}\right)^2\right)$. Avec $u = \frac{x-2}{3}$, $u' = \frac{1}{3}$ : $\frac{1}{9(1 + u^2)} = \frac{1}{3}\cdot\frac{u'}{1 + u^2}$, primitive $\frac{1}{3}\arctan\frac{x - 2}{3}$.
+        - $\frac{1}{e^x + 1} = \frac{e^{-x}}{1 + e^{-x}}$. Avec $u = 1 + e^{-x}$, $u' = -e^{-x}$ : c’est $-\frac{u'}{u}$, primitive $-\ln(1 + e^{-x})$. Vérification : la dérivée est $\frac{e^{-x}}{1 + e^{-x}}$. ✓
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Primitives usuelles et formes composées" questions={quizDe('usuelles')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Puissances">
+        $$
+        \int x^n\,dx = \frac{x^{n+1}}{n+1} \ (n \ne -1), \qquad \int \frac{dx}{x} = \ln|x|
+        $$
+    </Formula>
+    <Formula label="Exponentielle, trigonométrie">
+        $$
+        \int e^{kx}dx = \frac{e^{kx}}{k}, \quad \int\cos x = \sin x, \quad \int \sin x = -\cos x, \quad \int \frac{dx}{\cos^2 x} = \tan x
+        $$
+    </Formula>
+    <Formula label="Fonctions réciproques">
+        $$
+        \int \frac{dx}{1 + x^2} = \arctan x, \qquad \int \frac{dx}{\sqrt{1 - x^2}} = \arcsin x
+        $$
+    </Formula>
+    <Formula label="Affine à l’intérieur">
+        $$
+        \int f(ax + b)\,dx = \frac{1}{a}F(ax + b)
+        $$
+    </Formula>
+    <Formula label="Formes composées">
+        $$
+        \int u'u^n = \frac{u^{n+1}}{n+1}, \quad \int \frac{u'}{u} = \ln|u|, \quad \int u'e^u = e^u, \quad \int \frac{u'}{1 + u^2} = \arctan u
+        $$
+    </Formula>
+</Formulas>

@@ -7,19 +7,22 @@
  * (nouvelles valeurs) dans le navigateur à chaque affichage.
  */
 import {bonnesDe, empreinte, htmlQuestion, typeQuestion, type Question} from '~/lib/revision';
+import '~/lib/revision-katex';
 
 interface Props {
     questions: Question[];
     titre?: string;
     /** Nombre de questions tirées au hasard (toutes si absent). */
     nombre?: number;
+    /** Formules `$…$` rendues en KaTeX dans les textes (opt-in). */
+    maths?: boolean;
 }
-const {questions, titre = 'Quiz', nombre} = Astro.props;
+const {questions, titre = 'Quiz', nombre, maths = false} = Astro.props;
 const id = 'quiz-' + empreinte(titre + questions.map((q) => q.generateur ?? q.q).join('|'));
 const total = nombre ? Math.min(nombre, questions.length) : questions.length;
 ---
 
-<section class="quiz"data-quiz={id} data-nombre={nombre} aria-label={`Quiz : ${titre}`}
+<section class="quiz" data-quiz={id} data-nombre={nombre} data-maths={maths || undefined} aria-label={`Quiz : ${titre}`}
          data-pagefind-ignore>
     <header class="quiz-tete">
         <span class="etiquette">Quiz</span>
@@ -30,7 +33,7 @@ const total = nombre ? Math.min(nombre, questions.length) : questions.length;
         {questions.map((q) => (
             <li class="quiz-q" data-type={typeQuestion(q)} data-bonnes={bonnesDe(q).join(',')}
                 data-saisie={q.saisie ? JSON.stringify(q.saisie) : undefined}
-                data-generateur={q.generateur} set:html={htmlQuestion(q)}/>
+                data-generateur={q.generateur} set:html={htmlQuestion(q, maths)}/>
         ))}
     </ol>
     <footer class="quiz-pied">

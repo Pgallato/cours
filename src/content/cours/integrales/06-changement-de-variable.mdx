@@ -1,0 +1,226 @@
+---
+titre: Changement de variable
+resume: Simplifier une intégrale en changeant de variable — formule, changement des bornes et de dx, les deux sens d’utilisation, changements classiques (racines, exponentielle, trigonométriques) et lien avec la reconnaissance de forme.
+tags: [changement de variable, substitution, bornes, dx, racine, trigonométrique, quart de disque]
+---
+
+import {quizDe} from './revision/donnees';
+
+## L’idée
+
+Une intégrale peut être compliquée simplement parce qu’elle est écrite « dans la mauvaise variable ». Changer de variable, c’est renommer une partie de l’expression, par exemple $t = x^2 + 1$ ou $x = \sin\theta$, pour faire apparaître une intégrale connue. C’est la version « intégrale » de la dérivation des fonctions composées, comme l’IPP était la version intégrale de la dérivation d’un produit.
+
+## La formule
+
+<Theorem titre="Changement de variable">
+    Soit $\varphi$ de classe $C^1$ sur $[a\,;\,b]$ et $f$ continue sur un intervalle contenant $\varphi([a\,;\,b])$. Alors
+
+    $$
+    \int_a^b f\big(\varphi(x)\big)\,\varphi'(x)\,dx = \int_{\varphi(a)}^{\varphi(b)} f(t)\,dt.
+    $$
+</Theorem>
+
+<Solution titre="Démonstration">
+    Soit $F$ une primitive de $f$. La fonction $x \mapsto F(\varphi(x))$ a pour dérivée $\varphi'(x)f(\varphi(x))$. Donc le membre de gauche vaut $F(\varphi(b)) - F(\varphi(a))$, qui est aussi le membre de droite.
+</Solution>
+
+En pratique, on n’applique pas la formule telle quelle : on suit un mode opératoire qui la fait apparaître naturellement.
+
+<Theorem titre="Mode opératoire" type="Méthode">
+    1. **Poser** $t = \varphi(x)$.
+    2. **Différentier** : $dt = \varphi'(x)\,dx$, et exprimer $dx$ (ou le bloc $\varphi'(x)\,dx$) en fonction de $dt$.
+    3. **Changer les bornes** : quand $x = a$, $t = \varphi(a)$ ; quand $x = b$, $t = \varphi(b)$.
+    4. **Tout réécrire en $t$** : il ne doit plus rester un seul $x$.
+    5. Calculer la nouvelle intégrale.
+</Theorem>
+
+<Example titre="Premier exemple">
+    $I = \displaystyle\int_0^1 x\sqrt{x^2 + 1}\,dx$. On pose $t = x^2 + 1$, d’où $dt = 2x\,dx$, c’est-à-dire $x\,dx = \frac{dt}{2}$. Bornes : $x = 0 \Rightarrow t = 1$, $x = 1 \Rightarrow t = 2$.
+
+    $$
+    I = \int_1^2 \sqrt t\,\frac{dt}{2} = \frac{1}{2}\left[\frac{2}{3}t^{3/2}\right]_1^2 = \frac{2\sqrt 2 - 1}{3} \approx 0{,}609.
+    $$
+</Example>
+
+<Warning titre="Les trois oublis classiques">
+    - **Oublier de changer les bornes** : on intègre en $t$ entre des valeurs de $x$.
+    - **Oublier le $dx$** : remplacer $x$ par $t$ sans transformer $dx$ en $\frac{dt}{\varphi'(x)}$ ou en $\psi'(t)\,dt$.
+    - **Laisser des $x$** dans l’intégrale en $t$ : l’intégrale n’a alors plus de sens.
+</Warning>
+
+<Remark titre="Lien avec la reconnaissance de forme">
+    L’exemple précédent était une forme $u'\sqrt u$ du chapitre 4 : $\frac{1}{2}\int 2x(x^2 + 1)^{1/2}dx = \frac{1}{3}(x^2 + 1)^{3/2}$. Toute reconnaissance de forme est un changement de variable « fait de tête ». Le changement de variable explicite devient indispensable quand la forme n’est pas évidente.
+</Remark>
+
+## Les deux sens
+
+Il y a deux façons de poser le changement :
+
+- **Sens direct** $t = \varphi(x)$ : on repère dans l’intégrande un bloc $\varphi(x)$ accompagné de sa dérivée. C’est le cas de l’exemple précédent.
+- **Sens réciproque** $x = \psi(t)$ : on remplace $x$ par une fonction bien choisie, et $dx = \psi'(t)\,dt$. C’est le sens utilisé pour faire disparaître une racine ($x = \sin\theta$, $x = t^2$…). Il faut alors que $\psi$ soit de classe $C^1$ et que les nouvelles bornes $\alpha$, $\beta$ vérifient $\psi(\alpha) = a$ et $\psi(\beta) = b$.
+
+<Example titre="Sens réciproque : le quart de disque">
+    $I = \displaystyle\int_0^1 \sqrt{1 - x^2}\,dx$. On pose $x = \sin\theta$ avec $\theta \in [0\,;\,\frac{\pi}{2}]$ : $dx = \cos\theta\,d\theta$, et $\sqrt{1 - \sin^2\theta} = \cos\theta$ car $\cos\theta \ge 0$ sur cet intervalle. Bornes : $x = 0 \Leftarrow \theta = 0$, $x = 1 \Leftarrow \theta = \frac{\pi}{2}$.
+
+    $$
+    I = \int_0^{\pi/2} \cos^2\theta\,d\theta = \int_0^{\pi/2} \frac{1 + \cos 2\theta}{2}\,d\theta = \frac{\pi}{4} + \left[\frac{\sin 2\theta}{4}\right]_0^{\pi/2} = \frac{\pi}{4}.
+    $$
+
+    On retrouve l’aire du quart de disque de rayon 1, annoncée au chapitre 1.
+</Example>
+
+<Warning titre="Le signe de la racine">
+    $\sqrt{\cos^2\theta} = |\cos\theta|$, pas $\cos\theta$. On choisit l’intervalle de $\theta$ pour que l’expression sous la valeur absolue soit de signe connu.
+</Warning>
+
+## Changements classiques
+
+| Si l’intégrande contient… | Essayer | Car |
+|---|---|---|
+| $\sqrt{ax + b}$ | $t = \sqrt{ax + b}$ | $x = \frac{t^2 - b}{a}$ : plus de racine |
+| $e^x$ partout | $t = e^x$, $dx = \frac{dt}{t}$ | on obtient une fraction rationnelle en $t$ |
+| $\ln x$ et $\frac{1}{x}$ | $t = \ln x$ | $dt = \frac{dx}{x}$ |
+| $\sqrt{1 - x^2}$ | $x = \sin\theta$ | $1 - \sin^2 = \cos^2$ |
+| $\sqrt{1 + x^2}$ | $x = \operatorname{sh} u$ (ou $x = \tan\theta$) | $1 + \operatorname{sh}^2 = \operatorname{ch}^2$ |
+| $\frac{1}{a^2 + x^2}$ | $x = at$ | on se ramène à $\frac{1}{1 + t^2}$ |
+| $f(\sin x)\cos x$ | $t = \sin x$ | $dt = \cos x\,dx$ |
+
+<Example titre="Une racine à faire disparaître">
+    $I = \displaystyle\int_0^4 \frac{dx}{1 + \sqrt x}$. On pose $t = \sqrt x$, donc $x = t^2$ et $dx = 2t\,dt$ ; bornes $0 \to 0$, $4 \to 2$ :
+
+    $$
+    I = \int_0^2 \frac{2t}{1 + t}\,dt = 2\int_0^2 \left(1 - \frac{1}{1 + t}\right)dt = 2\big[t - \ln(1 + t)\big]_0^2 = 4 - 2\ln 3 \approx 1{,}803.
+    $$
+</Example>
+
+<Example titre="Exponentielle partout">
+    $I = \displaystyle\int_0^{\ln 2} \frac{dx}{e^x + 1}$. Avec $t = e^x$ : $dx = \frac{dt}{t}$, bornes $1 \to 2$ :
+
+    $$
+    I = \int_1^2 \frac{dt}{t(t + 1)} = \int_1^2 \left(\frac{1}{t} - \frac{1}{t + 1}\right)dt = \big[\ln t - \ln(t+1)\big]_1^2 = \ln\frac{2}{3} - \ln\frac{1}{2} = \ln\frac{4}{3}.
+    $$
+
+    La décomposition $\frac{1}{t(t+1)} = \frac{1}{t} - \frac{1}{t+1}$ est un premier exemple d’éléments simples (chapitre 7).
+</Example>
+
+<Example titre="Formule générale de l’arctangente">
+    $\displaystyle\int \frac{dx}{a^2 + x^2}$ avec $a \gt 0$ : on pose $x = at$, $dx = a\,dt$ :
+
+    $$
+    \int \frac{a\,dt}{a^2(1 + t^2)} = \frac{1}{a}\arctan t = \frac{1}{a}\arctan\frac{x}{a} + C.
+    $$
+</Example>
+
+## Changements qui exploitent une symétrie
+
+Un changement de variable affine bien choisi peut transformer une intégrale en elle-même… ou en son opposée.
+
+<Example titre="Le changement x → a + b − x">
+    $I = \displaystyle\int_0^{\pi/2} \frac{\sin x}{\sin x + \cos x}\,dx$. On pose $t = \frac{\pi}{2} - x$ : $dx = -dt$, bornes $0 \to \frac{\pi}{2}$, $\frac{\pi}{2} \to 0$, et $\sin x = \cos t$, $\cos x = \sin t$ :
+
+    $$
+    I = \int_{\pi/2}^{0} \frac{\cos t}{\cos t + \sin t}(-dt) = \int_0^{\pi/2}\frac{\cos t}{\sin t + \cos t}\,dt.
+    $$
+
+    En additionnant les deux écritures de $I$ : $2I = \int_0^{\pi/2} 1\,dx = \frac{\pi}{2}$, donc $I = \frac{\pi}{4}$, sans jamais chercher de primitive.
+</Example>
+
+<Remark titre="Parité, vue comme un changement de variable">
+    Les propriétés de parité du chapitre 3 se démontrent avec $t = -x$ : pour $f$ impaire, $\int_{-a}^0 f(x)\,dx = \int_a^0 f(-t)(-dt) = -\int_0^a f(t)\,dt$.
+</Remark>
+
+## Exercices
+
+<Exercise titre="Sens direct" niveau={1}>
+    Calculer à l’aide d’un changement de variable : $\displaystyle\int_0^1 x^2 (x^3 + 1)^4\,dx$, $\displaystyle\int_1^e \frac{(\ln x)^3}{x}\,dx$, $\displaystyle\int_0^{\pi/2} \cos x\,e^{\sin x}\,dx$.
+
+    <Solution>
+        - $t = x^3 + 1$, $dt = 3x^2dx$, bornes $1 \to 2$ : $\frac{1}{3}\int_1^2 t^4dt = \frac{1}{3}\cdot\frac{32 - 1}{5} = \frac{31}{15}$.
+        - $t = \ln x$, $dt = \frac{dx}{x}$, bornes $0 \to 1$ : $\int_0^1 t^3dt = \frac{1}{4}$.
+        - $t = \sin x$, $dt = \cos x\,dx$, bornes $0 \to 1$ : $\int_0^1 e^t dt = e - 1$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Faire disparaître une racine" niveau={2}>
+    Calculer $\displaystyle\int_0^1 x\sqrt{1 - x}\,dx$ en posant $t = \sqrt{1 - x}$.
+
+    <Solution>
+        $t^2 = 1 - x$ donc $x = 1 - t^2$ et $dx = -2t\,dt$. Bornes : $x = 0 \Rightarrow t = 1$, $x = 1 \Rightarrow t = 0$.
+
+        $$
+        \int_1^0 (1 - t^2)\,t\,(-2t)\,dt = 2\int_0^1 (t^2 - t^4)\,dt = 2\left(\frac{1}{3} - \frac{1}{5}\right) = \frac{4}{15}.
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Changement trigonométrique" niveau={2}>
+    Calculer $\displaystyle\int_0^{1/2} \frac{dx}{\sqrt{1 - x^2}}$ de deux façons : avec le tableau des primitives, puis avec $x = \sin\theta$.
+
+    <Solution>
+        Tableau : $\big[\arcsin x\big]_0^{1/2} = \frac{\pi}{6}$.
+
+        Avec $x = \sin\theta$, $\theta \in [0\,;\,\frac{\pi}{6}]$ : $dx = \cos\theta\,d\theta$ et $\sqrt{1 - x^2} = \cos\theta$ ; l’intégrale devient $\int_0^{\pi/6} 1\,d\theta = \frac{\pi}{6}$. Les deux concordent : c’est d’ailleurs ainsi qu’on démontre la primitive $\arcsin$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exponentielle partout" niveau={2}>
+    Calculer $\displaystyle\int_0^1 \frac{e^{2x}}{e^x + 1}\,dx$.
+
+    <Solution>
+        $t = e^x$, $dx = \frac{dt}{t}$, bornes $1 \to e$ : $\int_1^e \frac{t^2}{t + 1}\cdot\frac{dt}{t} = \int_1^e \frac{t}{t + 1}\,dt = \int_1^e \left(1 - \frac{1}{t + 1}\right)dt$.
+
+        $$
+        = (e - 1) - \ln\frac{e + 1}{2} \approx 1{,}098.
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Symétrie cachée" niveau={3}>
+    Calculer $\displaystyle I = \int_0^{\pi} \frac{x\sin x}{1 + \cos^2 x}\,dx$ (indication : poser $t = \pi - x$, puis utiliser la forme $\frac{u'}{1 + u^2}$).
+
+    <Solution>
+        Avec $t = \pi - x$ : $\sin x = \sin t$, $\cos^2 x = \cos^2 t$, $dx = -dt$, bornes inversées :
+
+        $$
+        I = \int_0^\pi \frac{(\pi - t)\sin t}{1 + \cos^2 t}\,dt = \pi\int_0^\pi \frac{\sin t}{1 + \cos^2 t}\,dt - I.
+        $$
+
+        Donc $2I = \pi\int_0^\pi \frac{\sin t}{1 + \cos^2 t}\,dt$. Avec $u = \cos t$, $u' = -\sin t$, c’est $-\frac{u'}{1 + u^2}$ : $\big[-\arctan(\cos t)\big]_0^\pi = -\arctan(-1) + \arctan 1 = \frac{\pi}{2}$.
+
+        Finalement $2I = \frac{\pi^2}{2}$ et $I = \frac{\pi^2}{4}$.
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Changement de variable" questions={quizDe('changement')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Formule">
+        $$
+        \int_a^b f(\varphi(x))\,\varphi'(x)\,dx = \int_{\varphi(a)}^{\varphi(b)} f(t)\,dt
+        $$
+    </Formula>
+    <Formula label="Mode opératoire">
+        $$
+        t = \varphi(x), \quad dt = \varphi'(x)\,dx, \quad \text{bornes } \varphi(a), \varphi(b), \quad \text{plus aucun } x
+        $$
+    </Formula>
+    <Formula label="Racines">
+        $$
+        \sqrt{1 - x^2} : x = \sin\theta, \qquad \sqrt{ax + b} : t = \sqrt{ax + b}
+        $$
+    </Formula>
+    <Formula label="Arctangente généralisée">
+        $$
+        \int \frac{dx}{a^2 + x^2} = \frac{1}{a}\arctan\frac{x}{a}
+        $$
+    </Formula>
+    <Formula label="Symétrie">
+        $$
+        t = a + b - x : \int_a^b f(x)\,dx = \int_a^b f(a + b - t)\,dt
+        $$
+    </Formula>
+</Formulas>

@@ -82,17 +82,17 @@ export function typeQuestion(q: QuestionTiree): 'qcm' | 'multi' | 'saisie' {
 export const bonnesDe = (q: QuestionTiree) => (q.saisie ? [] : [q.bonne ?? 0].flat());
 
 /** Contenu HTML d'un élément .quiz-q. */
-export function htmlQuestion(q: QuestionTiree): string {
+export function htmlQuestion(q: QuestionTiree, maths = false): string {
     const type = typeQuestion(q);
     const bonnes = bonnesDe(q);
-    let h = `<p class="quiz-enonce">${enLigne(q.q)}</p>`;
+    let h = `<p class="quiz-enonce">${enLigne(q.q, maths)}</p>`;
     if (type === 'multi') h += '<p class="quiz-aide">Plusieurs réponses possibles.</p>';
     if (q.choix) {
         h += '<div class="quiz-choix" role="group" aria-label="Propositions">';
         q.choix.forEach((c, j) => {
             h += `<button type="button" class="quiz-option" data-i="${j}"${bonnes.includes(j) ? ' data-bonne=""' : ''}${
                 type === 'multi' ? ' aria-pressed="false"' : ''
-            }>${enLigne(c)}</button>`;
+            }>${enLigne(c, maths)}</button>`;
         });
         h += '</div>';
     }
@@ -101,8 +101,8 @@ export function htmlQuestion(q: QuestionTiree): string {
     }
     if (type !== 'qcm') h += '<button type="button" class="quiz-bouton quiz-valider">Valider</button>';
     h += '<div class="quiz-expl" hidden><p class="quiz-verdict"></p>';
-    if (q.saisie) h += `<p class="quiz-attendu">Réponse attendue : <strong>${enLigne(q.saisie[0])}</strong></p>`;
-    h += `<p>${enLigne(q.explication)}</p></div>`;
+    if (q.saisie) h += `<p class="quiz-attendu">Réponse attendue : <strong>${enLigne(q.saisie[0], maths)}</strong></p>`;
+    h += `<p>${enLigne(q.explication, maths)}</p></div>`;
     return h;
 }
 
@@ -120,12 +120,33 @@ export interface ElementChecklist {
 
 const ECHAPPE: Record<string, string> = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 
-/** Texte court → HTML sûr : échappe, puis `code` et **gras**. */
-export function enLigne(texte: string): string {
+/** Rendu d'une formule `$…$` (KaTeX) : injecté côté serveur (revision-katex.ts) et, à la demande, dans le navigateur. */
+type RenduMath = (tex: string) => string;
+let renduMath: RenduMath | undefined;
+
+export function definirRenduMath(f: RenduMath) {
+    renduMath = f;
+}
+
+const echapper = (t: string) => t.replace(/[&<>"]/g, (c) => ECHAPPE[c]);
+
+/** Hors `code` : échappe, rend les formules `$…$` (si demandé et si un moteur est défini), puis **gras**. */
+function horsCode(texte: string, maths: boolean): string {
+    const morceaux = maths && renduMath ? texte.split(/\$([^$\n]+)\$/) : [texte];
+    return morceaux
+        .map((m, i) => (i % 2 ? renduMath!(m) : echapper(m).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')))
+        .join('');
+}
+
+/**
+ * Texte court → HTML sûr : `code`, **gras** et, si `maths` (prop `maths` des composants, opt-in car d'autres cours
+ * écrivent `$FFFE` ou `$HOME`), formules `$…$` en KaTeX ; un `$` dans `code` reste toujours littéral.
+ */
+export function enLigne(texte: string, maths = false): string {
     return texte
-        .replace(/[&<>"]/g, (c) => ECHAPPE[c])
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        .split(/`([^`]+)`/)
+        .map((m, i) => (i % 2 ? `<code>${echapper(m)}</code>` : horsCode(m, maths)))
+        .join('');
 }
 
 /** Identifiant stable (clé localStorage) à partir d'un texte. */

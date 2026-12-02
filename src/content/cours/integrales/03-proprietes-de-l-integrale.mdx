@@ -1,0 +1,255 @@
+---
+titre: Propriétés de l’intégrale
+resume: Les règles de calcul et de comparaison — linéarité, relation de Chasles, bornes échangées, positivité et croissance, inégalité triangulaire, encadrements, valeur moyenne, parité et périodicité.
+tags: [linéarité, Chasles, positivité, croissance, encadrement, valeur moyenne, parité, périodicité, inégalité triangulaire]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Pourquoi des propriétés
+
+Les propriétés de ce chapitre servent à deux choses. D’abord à **calculer** : découper une intégrale, la simplifier, voire la trouver nulle sans calcul grâce à une symétrie. Ensuite à **estimer** : beaucoup d’intégrales n’ont pas de primitive explicite, mais on peut toujours les encadrer. Dans toute la suite, $f$ et $g$ sont continues (ou continues par morceaux) sur les intervalles considérés.
+
+## Linéarité
+
+<Property titre="Linéarité">
+    Pour tous réels $\lambda$ et $\mu$ :
+
+    $$
+    \int_a^b \big(\lambda f(x) + \mu g(x)\big)\,dx = \lambda\int_a^b f(x)\,dx + \mu\int_a^b g(x)\,dx.
+    $$
+</Property>
+
+C’est ce qui permet d’intégrer un polynôme terme à terme, ou de sortir une constante de l’intégrale.
+
+<Warning titre="L’intégrale d’un produit n’est pas le produit des intégrales">
+    $\int_0^1 x \cdot x\,dx = \frac{1}{3}$ alors que $\int_0^1 x\,dx \times \int_0^1 x\,dx = \frac{1}{4}$. De même, $\int \frac{f}{g} \ne \frac{\int f}{\int g}$. Pour un produit, il faudra des outils spécifiques : reconnaissance de forme (chapitre 4) ou intégration par parties (chapitre 5).
+</Warning>
+
+## Chasles et bornes échangées
+
+<Definition titre="Conventions">
+    Pour donner un sens à $\int_a^b$ quand $a \ge b$, on pose
+
+    $$
+    \int_a^a f(x)\,dx = 0, \qquad \int_b^a f(x)\,dx = -\int_a^b f(x)\,dx.
+    $$
+
+    Ces conventions sont cohérentes avec la formule $F(b) - F(a)$.
+</Definition>
+
+<Property titre="Relation de Chasles">
+    Pour tous $a$, $b$, $c$ de l’intervalle (dans n’importe quel ordre) :
+
+    $$
+    \int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx.
+    $$
+</Property>
+
+<Example titre="Fonction définie par morceaux">
+    Soit $f(x) = x$ si $x \le 1$ et $f(x) = 2 - x$ si $x > 1$ (une « tente »). Alors
+
+    $$
+    \int_0^3 f(x)\,dx = \int_0^1 x\,dx + \int_1^3 (2 - x)\,dx = \frac{1}{2} + \left[2x - \frac{x^2}{2}\right]_1^3 = \frac{1}{2} + \left(\frac{3}{2} - \frac{3}{2}\right) = \frac{1}{2}.
+    $$
+
+    Sur $[1\,;\,3]$ la partie positive (de 1 à 2) et la partie négative (de 2 à 3) se compensent.
+</Example>
+
+<Example titre="Intégrer une valeur absolue">
+    Pour $\int_{-1}^{2} |x|\,dx$, on coupe là où l’expression dans la valeur absolue change de signe :
+
+    $$
+    \int_{-1}^{2} |x|\,dx = \int_{-1}^{0} (-x)\,dx + \int_0^2 x\,dx = \frac{1}{2} + 2 = \frac{5}{2}.
+    $$
+</Example>
+
+## Positivité et croissance
+
+<Property titre="Positivité">
+    Si $a \le b$ et $f \ge 0$ sur $[a\,;\,b]$, alors $\int_a^b f(x)\,dx \ge 0$.
+
+    Si de plus $f$ est **continue** et $\int_a^b f = 0$, alors $f$ est nulle sur $[a\,;\,b]$.
+</Property>
+
+<Property titre="Croissance">
+    Si $a \le b$ et $f \le g$ sur $[a\,;\,b]$, alors
+
+    $$
+    \int_a^b f(x)\,dx \le \int_a^b g(x)\,dx.
+    $$
+</Property>
+
+<Warning titre="Les bornes doivent être dans le bon ordre">
+    Toutes ces inégalités supposent $a \le b$. Si les bornes sont inversées, les inégalités s’inversent aussi : $\int_1^0 x^2\,dx = -\frac{1}{3} \lt 0$ alors que $x^2 \ge 0$.
+</Warning>
+
+<Property titre="Inégalité triangulaire">
+    Si $a \le b$ :
+
+    $$
+    \left|\int_a^b f(x)\,dx\right| \le \int_a^b |f(x)|\,dx.
+    $$
+
+    Si de plus $|f| \le M$ sur $[a\,;\,b]$, alors $\left|\int_a^b f\right| \le M(b - a)$.
+</Property>
+
+<Example titre="Encadrer une intégrale qu’on ne sait pas calculer">
+    $I = \int_0^1 e^{-x^2}dx$ n’a pas de primitive explicite. Sur $[0\,;\,1]$, $0 \le x^2 \le 1$ donc $e^{-1} \le e^{-x^2} \le 1$, et par croissance
+
+    $$
+    0{,}367 \approx e^{-1} \le I \le 1.
+    $$
+
+    On fait mieux avec $x^2 \le x$ sur $[0\,;\,1]$ : $e^{-x^2} \ge e^{-x}$, donc $I \ge \int_0^1 e^{-x}dx = 1 - e^{-1} \approx 0{,}632$. (La vraie valeur est $0{,}7468$.)
+</Example>
+
+## Valeur moyenne
+
+<Definition titre="Valeur moyenne">
+    La **valeur moyenne** de $f$ sur $[a\,;\,b]$ (avec $a \lt b$) est
+
+    $$
+    \mu = \frac{1}{b - a}\int_a^b f(x)\,dx.
+    $$
+
+    C’est la hauteur du rectangle de base $[a\,;\,b]$ qui a la même aire que le domaine sous la courbe.
+</Definition>
+
+<Theorem titre="Inégalité et égalité de la moyenne">
+    Si $m \le f \le M$ sur $[a\,;\,b]$, alors $m \le \mu \le M$.
+
+    Si $f$ est **continue**, elle atteint sa valeur moyenne : il existe $c \in [a\,;\,b]$ tel que $f(c) = \mu$.
+</Theorem>
+
+<Example titre="Moyenne d’un signal">
+    La valeur moyenne de $\sin$ sur $[0\,;\,\pi]$ est $\frac{1}{\pi}\int_0^\pi \sin x\,dx = \frac{2}{\pi} \approx 0{,}64$. Sur une période entière $[0\,;\,2\pi]$, elle est nulle : c’est pour cela qu’on mesure une tension alternative par sa valeur **efficace** (chapitre 9) et non par sa moyenne.
+</Example>
+
+<Remark titre="Moyenne discrète et moyenne continue">
+    La somme de Riemann $\frac{1}{n}\sum f(x_k)$ est la moyenne de $n$ valeurs de $f$ régulièrement espacées. Quand $n \to +\infty$, elle tend vers $\frac{1}{b-a}\int_a^b f$ : la valeur moyenne d’une fonction est la limite des moyennes de ses valeurs.
+</Remark>
+
+## Parité et périodicité
+
+<Property titre="Fonctions paires et impaires">
+    Sur un intervalle symétrique $[-a\,;\,a]$ :
+
+    - si $f$ est **paire** ($f(-x) = f(x)$) : $\displaystyle\int_{-a}^{a} f(x)\,dx = 2\int_0^a f(x)\,dx$ ;
+    - si $f$ est **impaire** ($f(-x) = -f(x)$) : $\displaystyle\int_{-a}^{a} f(x)\,dx = 0$.
+</Property>
+
+<Figure legende="Une fonction impaire : les aires de part et d’autre de 0 sont opposées.">
+    <svg viewBox="0 0 300 160" role="img" aria-label="Courbe d'une fonction impaire symétrique par rapport à l'origine, avec une aire positive à droite et une aire négative de même taille à gauche">
+        <line x1="20" y1="80" x2="280" y2="80" stroke="currentColor" stroke-opacity="0.5" />
+        <line x1="150" y1="10" x2="150" y2="150" stroke="currentColor" stroke-opacity="0.5" />
+        <path d="M150 80 C 175 30, 215 25, 250 55 L 250 80 Z" fill="var(--accent)" fill-opacity="0.3" />
+        <path d="M150 80 C 125 130, 85 135, 50 105 L 50 80 Z" fill="var(--margin)" fill-opacity="0.3" />
+        <path d="M50 105 C 85 135, 125 130, 150 80 C 175 30, 215 25, 250 55" fill="none" stroke="currentColor" stroke-width="2" />
+        <text x="50" y="72" text-anchor="middle" font-size="11" fill="currentColor">−a</text>
+        <text x="250" y="96" text-anchor="middle" font-size="11" fill="currentColor">a</text>
+    </svg>
+</Figure>
+
+<Example titre="Zéro sans calcul">
+    $\displaystyle\int_{-\pi}^{\pi} x^3\cos x\,dx = 0$ : $x^3$ est impaire, $\cos$ est paire, leur produit est impair.
+
+    $\displaystyle\int_{-1}^{1} (x^5 + 3x^2 - \sin x)\,dx = \int_{-1}^{1} 3x^2\,dx = 2\int_0^1 3x^2\,dx = 2$ : les termes impairs disparaissent.
+</Example>
+
+<Property titre="Fonctions périodiques">
+    Si $f$ est $T$-périodique, l’intégrale sur une période ne dépend pas de l’endroit où elle commence :
+
+    $$
+    \int_a^{a+T} f(x)\,dx = \int_0^T f(x)\,dx \quad \text{pour tout } a.
+    $$
+
+    C’est pour cela qu’en traitement du signal on choisit librement l’intervalle d’intégration $[-\frac{T}{2}\,;\,\frac{T}{2}]$ ou $[0\,;\,T]$ dans les coefficients de Fourier.
+</Property>
+
+## Exercices
+
+<Exercise titre="Chasles et valeur absolue" niveau={1}>
+    Calculer $\displaystyle\int_0^3 |x - 1|\,dx$ et $\displaystyle\int_0^{2\pi} |\sin x|\,dx$.
+
+    <Solution>
+        - On coupe en 1 : $\int_0^1 (1 - x)\,dx + \int_1^3 (x - 1)\,dx = \frac{1}{2} + \left[\frac{(x-1)^2}{2}\right]_1^3 = \frac{1}{2} + 2 = \frac{5}{2}$.
+        - On coupe en $\pi$ : $\int_0^\pi \sin x\,dx - \int_\pi^{2\pi}\sin x\,dx = 2 - (-2) = 4$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Symétries" niveau={1}>
+    Calculer $\displaystyle\int_{-2}^{2} (x^3 - 4x + 1)\,dx$ et $\displaystyle\int_{-\pi/2}^{\pi/2} \frac{x^2 \sin x}{1 + x^4}\,dx$.
+
+    <Solution>
+        - $x^3 - 4x$ est impaire : il reste $\int_{-2}^{2} 1\,dx = 4$.
+        - Le numérateur $x^2\sin x$ est impair (paire × impaire), le dénominateur pair : la fonction est impaire, l’intégrale est **nulle**. Inutile de chercher une primitive.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Encadrement" niveau={2}>
+    Montrer que $\displaystyle\frac{1}{2} \le \int_0^1 \frac{dx}{1 + x^3} \le 1$, puis améliorer la borne inférieure en utilisant $x^3 \le x$ sur $[0\,;\,1]$.
+
+    <Solution>
+        Sur $[0\,;\,1]$, $1 \le 1 + x^3 \le 2$, donc $\frac{1}{2} \le \frac{1}{1 + x^3} \le 1$ et, par croissance, l’intégrale est entre $\frac{1}{2}$ et $1$.
+
+        Avec $x^3 \le x$ : $\frac{1}{1 + x^3} \ge \frac{1}{1 + x}$, donc l’intégrale est $\ge \int_0^1 \frac{dx}{1 + x} = \ln 2 \approx 0{,}693$. (La vraie valeur est environ $0{,}8356$.)
+    </Solution>
+</Exercise>
+
+<Exercise titre="Valeur moyenne" niveau={2}>
+    Calculer la valeur moyenne de $f(x) = x^2$ sur $[0\,;\,3]$, puis trouver le point $c$ où $f(c)$ est égal à cette moyenne.
+
+    <Solution>
+        $\mu = \frac{1}{3}\int_0^3 x^2\,dx = \frac{1}{3}\cdot 9 = 3$. On cherche $c \in [0\,;\,3]$ avec $c^2 = 3$ : $c = \sqrt 3 \approx 1{,}73$, qui est bien dans l’intervalle (égalité de la moyenne).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Une limite par encadrement" niveau={3}>
+    Soit $I_n = \displaystyle\int_0^1 \frac{x^n}{1 + x}\,dx$. Montrer que $0 \le I_n \le \frac{1}{n+1}$ et en déduire la limite de $I_n$. Montrer aussi que $(I_n)$ est décroissante.
+
+    <Solution>
+        Sur $[0\,;\,1]$ : $1 \le 1 + x \le 2$, donc $0 \le \frac{x^n}{1+x} \le x^n$. En intégrant : $0 \le I_n \le \int_0^1 x^n\,dx = \frac{1}{n+1}$. Par le théorème des gendarmes, $I_n \to 0$.
+
+        Décroissance : $I_{n+1} - I_n = \int_0^1 \frac{x^n(x - 1)}{1 + x}\,dx \le 0$, car l’intégrande est négatif sur $[0\,;\,1]$ ($x - 1 \le 0$).
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Propriétés de l’intégrale" questions={quizDe('proprietes')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Linéarité">
+        $$
+        \int_a^b (\lambda f + \mu g) = \lambda\int_a^b f + \mu\int_a^b g
+        $$
+    </Formula>
+    <Formula label="Chasles et bornes">
+        $$
+        \int_a^b f + \int_b^c f = \int_a^c f, \qquad \int_b^a f = -\int_a^b f
+        $$
+    </Formula>
+    <Formula label="Croissance (a ≤ b)">
+        $$
+        f \le g \Rightarrow \int_a^b f \le \int_a^b g, \qquad \left|\int_a^b f\right| \le \int_a^b |f|
+        $$
+    </Formula>
+    <Formula label="Valeur moyenne">
+        $$
+        \mu = \frac{1}{b - a}\int_a^b f(x)\,dx
+        $$
+    </Formula>
+    <Formula label="Parité">
+        $$
+        f \text{ paire} : \int_{-a}^a f = 2\int_0^a f, \qquad f \text{ impaire} : \int_{-a}^a f = 0
+        $$
+    </Formula>
+    <Formula label="Périodicité">
+        $$
+        \int_a^{a+T} f = \int_0^T f
+        $$
+    </Formula>
+</Formulas>

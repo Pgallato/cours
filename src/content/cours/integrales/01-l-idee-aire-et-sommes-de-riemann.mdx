@@ -1,0 +1,252 @@
+---
+titre: "L’idée : une aire, découpée en rectangles"
+resume: D’où vient l’intégrale — mesurer l’aire sous une courbe en la découpant en rectangles de plus en plus fins, sommes de Riemann, définition de l’intégrale et aire algébrique.
+tags: [aire, sommes de Riemann, subdivision, aire algébrique, intégrale définie]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Pourquoi ce cours
+
+On rencontre des intégrales partout en école d’ingénieur : une probabilité est l’aire sous une densité, l’énergie d’un signal est l’intégrale de son carré, un coefficient de Fourier est une intégrale, une distance est l’intégrale d’une vitesse. Ce cours reprend la notion depuis le début pour qu’elle devienne un outil familier : d’abord **comprendre** ce que mesure une intégrale (chapitres 1 à 3), puis **savoir la calculer** avec les bonnes techniques (chapitres 4 à 7), enfin aller plus loin avec les intégrales sur des intervalles infinis et les applications (chapitres 8 et 9).
+
+Chaque chapitre suit le même plan : une idée intuitive, les énoncés précis, des exemples entièrement résolus, les pièges classiques, des exercices corrigés classés par difficulté (●○○ à ●●●), un quiz pour vérifier, et une fiche récapitulative. Le chapitre 10 apprend à choisir la bonne méthode et le chapitre 11 sert d’entraînement final, avec des questions dont les valeurs changent à chaque essai.
+
+<Remark titre="Comment travailler">
+    Essayez **toujours** un exercice avant d’ouvrir la correction, même cinq minutes : c’est en butant qu’on apprend. Une primitive se vérifie en la dérivant ; une intégrale numérique se vérifie avec un ordre de grandeur (signe, encadrement).
+</Remark>
+
+## Le problème de l’aire
+
+Calculer l’aire d’un rectangle, d’un triangle ou d’un trapèze est facile. Mais quelle est l’aire du domaine compris entre la parabole $y = x^2$, l’axe des abscisses et les droites $x = 0$ et $x = 1$ ? Le bord du haut est courbe, aucune formule de géométrie ne s’applique directement.
+
+L’idée, très ancienne (Archimède l’utilisait déjà), consiste à **remplacer la forme courbe par des rectangles**. On découpe l’intervalle $[0\,;\,1]$ en petits morceaux, on pose sur chacun un rectangle dont la hauteur est une valeur de la fonction, et on additionne leurs aires. L’approximation est grossière avec 4 rectangles, mais de plus en plus fine quand on en prend 10, 100, 1000. L’aire cherchée est la **limite** de ces sommes.
+
+<Figure legende="Aire sous y = x² entre 0 et 1, approchée par 4 rectangles à droite (en trop) : la somme vaut 0,46875 alors que l’aire exacte vaut 1/3.">
+    <svg viewBox="0 0 320 200" role="img" aria-label="Parabole y = x carré sur [0 ; 1] et quatre rectangles dont la hauteur est la valeur de la fonction à droite de chaque intervalle">
+        <line x1="30" y1="175" x2="300" y2="175" stroke="currentColor" stroke-opacity="0.5" />
+        <line x1="40" y1="185" x2="40" y2="10" stroke="currentColor" stroke-opacity="0.5" />
+        <rect x="40" y="165" width="60" height="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" />
+        <rect x="100" y="135" width="60" height="40" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" />
+        <rect x="160" y="85" width="60" height="90" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" />
+        <rect x="220" y="15" width="60" height="160" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" />
+        <path d="M40 175 Q 160 175 280 15" fill="none" stroke="currentColor" stroke-width="2" />
+        <text x="40" y="192" text-anchor="middle" font-size="11" fill="currentColor">0</text>
+        <text x="280" y="192" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+        <text x="288" y="30" font-size="12" font-style="italic" fill="currentColor">y = x²</text>
+    </svg>
+</Figure>
+
+## Subdivisions et sommes de Riemann
+
+<Definition titre="Subdivision régulière">
+    Couper $[a\,;\,b]$ en $n$ intervalles de même largeur, c’est poser
+
+    $$
+    h = \frac{b - a}{n}, \qquad x_k = a + k h \quad (k = 0, 1, \dots, n).
+    $$
+
+    On a $x_0 = a$, $x_n = b$, et chaque morceau $[x_k\,;\,x_{k+1}]$ a pour largeur $h$ (le **pas**).
+</Definition>
+
+<Definition titre="Sommes de Riemann">
+    Sur chaque morceau on choisit un point où lire la hauteur. Les choix usuels donnent :
+
+    $$
+    R_n^{\text{gauche}} = h\sum_{k=0}^{n-1} f(x_k), \qquad R_n^{\text{droite}} = h\sum_{k=1}^{n} f(x_k), \qquad R_n^{\text{milieu}} = h\sum_{k=0}^{n-1} f\!\left(\frac{x_k + x_{k+1}}{2}\right).
+    $$
+
+    Chacune est une somme d’aires de rectangles de largeur $h$.
+</Definition>
+
+<Example titre="L’aire sous la parabole, à la main">
+    Calculons $R_n^{\text{droite}}$ pour $f(x) = x^2$ sur $[0\,;\,1]$. Ici $h = \frac{1}{n}$ et $x_k = \frac{k}{n}$ :
+
+    $$
+    R_n = \frac{1}{n}\sum_{k=1}^{n} \frac{k^2}{n^2} = \frac{1}{n^3}\sum_{k=1}^{n} k^2 = \frac{1}{n^3}\cdot\frac{n(n+1)(2n+1)}{6} = \frac{(n+1)(2n+1)}{6n^2}.
+    $$
+
+    Pour $n = 4$ on trouve $\frac{5 \times 9}{96} = 0{,}46875$ ; pour $n = 100$, $0{,}33835$ ; et quand $n \to +\infty$, $\frac{2n^2}{6n^2} \to \frac{1}{3}$. L’aire sous la parabole vaut donc exactement $\frac{1}{3}$.
+
+    <Solution titre="La formule de la somme des carrés">
+        $\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}$ se démontre par récurrence : vraie pour $n = 1$ ($1 = \frac{1 \cdot 2 \cdot 3}{6}$), et si elle est vraie au rang $n$, on ajoute $(n+1)^2$ et on factorise par $(n+1)$ :
+
+        $$
+        \frac{n(n+1)(2n+1)}{6} + (n+1)^2 = \frac{(n+1)\left(2n^2 + 7n + 6\right)}{6} = \frac{(n+1)(n+2)(2n+3)}{6}.
+        $$
+    </Solution>
+</Example>
+
+Ce calcul est instructif mais pénible : il faut connaître une formule de somme pour chaque fonction. Le chapitre 2 donnera un raccourci spectaculaire (les primitives). En attendant, manipulez les sommes de Riemann ci-dessous : changez la fonction, la méthode et le nombre $n$ de rectangles, et regardez l’écart avec la valeur exacte.
+
+<Animation type="riemann" titre="Sommes de Riemann : rectangles et trapèzes" params={{f: 'x2', n: 4, methode: 'droite'}} />
+
+<Remark titre="À observer dans l’animation">
+    - Avec $f(x) = x^2$ (croissante), les rectangles à gauche sont **sous** la courbe et ceux à droite **au-dessus** : la vraie aire est coincée entre les deux.
+    - Doubler $n$ divise environ par 2 l’écart des rectangles à gauche ou à droite, mais par 4 celui du point milieu et des trapèzes : ces méthodes sont bien meilleures (on y reviendra au chapitre 9).
+    - Avec $f(x) = x^3 - 3x$, une partie des rectangles est **sous l’axe** : ils comptent négativement.
+</Remark>
+
+## Définition de l’intégrale
+
+<Definition titre="Intégrale d’une fonction continue">
+    Soit $f$ continue sur $[a\,;\,b]$. Les sommes de Riemann de $f$ ont toutes la même limite quand $n \to +\infty$, quel que soit le point choisi dans chaque morceau. Cette limite s’appelle l’**intégrale de $f$ de $a$ à $b$** :
+
+    $$
+    \int_a^b f(x)\,dx = \lim_{n \to +\infty} \frac{b - a}{n}\sum_{k=0}^{n-1} f\!\left(a + k\frac{b-a}{n}\right).
+    $$
+</Definition>
+
+<Remark titre="Lire la notation">
+    Le signe $\int$ est un « S » allongé, pour **somme**. Le $dx$ rappelle la largeur $h$ des rectangles, devenue infiniment petite : $\int_a^b f(x)\,dx$ se lit comme « la somme des aires $f(x) \times dx$ de $a$ à $b$ ». La variable $x$ est **muette** : $\int_a^b f(x)\,dx = \int_a^b f(t)\,dt = \int_a^b f(u)\,du$.
+</Remark>
+
+<Remark titre="Fonctions non continues">
+    La définition s’étend aux fonctions **continues par morceaux** (un nombre fini de sauts) : on intègre morceau par morceau. C’est ce qu’on fait pour un signal carré ou pour la densité de la loi uniforme.
+</Remark>
+
+## Aire algébrique
+
+Quand $f$ est négative, $f(x_k) < 0$ et le rectangle compte **négativement** dans la somme. L’intégrale mesure donc une **aire algébrique** : les parties au-dessus de l’axe comptent en plus, celles en dessous en moins.
+
+<Figure legende="Aire algébrique : la partie au-dessus de l’axe compte positivement, la partie en dessous négativement.">
+    <svg viewBox="0 0 320 170" role="img" aria-label="Courbe sinus sur une période : arche positive colorée en accent, arche négative colorée en rouge">
+        <line x1="20" y1="85" x2="305" y2="85" stroke="currentColor" stroke-opacity="0.5" />
+        <path d="M30 85 C 60 20, 110 20, 160 85 Z" fill="var(--accent)" fill-opacity="0.3" />
+        <path d="M160 85 C 210 150, 260 150, 290 85 Z" fill="var(--margin)" fill-opacity="0.3" />
+        <path d="M30 85 C 60 20, 110 20, 160 85 C 210 150, 260 150, 290 85" fill="none" stroke="currentColor" stroke-width="2" />
+        <text x="95" y="65" text-anchor="middle" font-size="16" fill="currentColor">+</text>
+        <text x="225" y="115" text-anchor="middle" font-size="16" fill="currentColor">−</text>
+        <text x="30" y="100" text-anchor="middle" font-size="11" fill="currentColor">a</text>
+        <text x="290" y="100" text-anchor="middle" font-size="11" fill="currentColor">b</text>
+    </svg>
+</Figure>
+
+<Property titre="Aire géométrique">
+    L’aire géométrique (toujours positive) du domaine entre la courbe et l’axe vaut $\int_a^b |f(x)|\,dx$. En pratique, on repère où $f$ change de signe et on découpe l’intervalle en ces points.
+</Property>
+
+<Example titre="Le sinus sur une période">
+    L’arche de $\sin$ sur $[0\,;\,\pi]$ a pour aire 2 (on le calculera au chapitre 2). Par symétrie, l’arche sur $[\pi\,;\,2\pi]$ est sous l’axe et vaut $-2$. Donc
+
+    $$
+    \int_0^{2\pi} \sin x\,dx = 2 + (-2) = 0, \qquad \text{mais l’aire géométrique vaut } \int_0^{2\pi} |\sin x|\,dx = 4.
+    $$
+</Example>
+
+<Warning titre="Une intégrale nulle ne veut pas dire « rien »">
+    $\int_a^b f = 0$ ne signifie pas que $f$ est nulle : les aires positives et négatives peuvent se compenser. En revanche, si $f$ est continue et **positive** et que $\int_a^b f = 0$ (avec $a < b$), alors $f$ est nulle sur $[a\,;\,b]$.
+</Warning>
+
+## Premiers calculs par la géométrie
+
+Avant d’avoir des techniques de calcul, on peut déjà évaluer certaines intégrales en reconnaissant une figure.
+
+<Example titre="Fonctions constantes et affines">
+    - $\int_1^4 5\,dx$ : rectangle de largeur $3$ et de hauteur $5$, donc $15$. En général $\int_a^b c\,dx = c(b - a)$.
+    - $\int_0^2 x\,dx$ : triangle de base 2 et de hauteur 2, donc $\frac{2 \times 2}{2} = 2$.
+    - $\int_{-1}^{1} x\,dx = 0$ : deux triangles d’aire $\frac{1}{2}$, l’un au-dessus, l’autre au-dessous de l’axe.
+</Example>
+
+<Example titre="Un quart de disque">
+    La courbe $y = \sqrt{1 - x^2}$ pour $x \in [0\,;\,1]$ est un quart du cercle de rayon 1 (car $x^2 + y^2 = 1$ avec $y \ge 0$). Donc
+
+    $$
+    \int_0^1 \sqrt{1 - x^2}\,dx = \frac{\pi}{4}.
+    $$
+
+    On retrouvera ce résultat par le calcul au chapitre 6.
+</Example>
+
+## Exercices
+
+<Exercise titre="Par la géométrie" niveau={1}>
+    Calculer sans primitive : $\displaystyle I_1 = \int_0^3 (2x + 1)\,dx$, $\displaystyle I_2 = \int_{-2}^{2} |x|\,dx$, $\displaystyle I_3 = \int_{-2}^{2} \sqrt{4 - x^2}\,dx$.
+
+    <Solution>
+        - $I_1$ : trapèze de bases $f(0) = 1$ et $f(3) = 7$ et de hauteur 3, donc $\frac{(1 + 7) \times 3}{2} = 12$.
+        - $I_2$ : deux triangles de base 2 et de hauteur 2, donc $2 \times 2 = 4$.
+        - $I_3$ : demi-disque de rayon 2 (car $x^2 + y^2 = 4$, $y \ge 0$), donc $\frac{\pi \times 2^2}{2} = 2\pi$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Rectangles à la main" niveau={1}>
+    Approcher $\int_0^2 x^3\,dx$ avec 4 rectangles à gauche puis 4 rectangles à droite. Quelle est la vraie valeur, sachant qu’elle est comprise entre les deux ?
+
+    <Solution>
+        $h = 0{,}5$ et les points sont $0$ ; $0{,}5$ ; $1$ ; $1{,}5$ ; $2$, de cubes $0$ ; $0{,}125$ ; $1$ ; $3{,}375$ ; $8$.
+
+        - À gauche : $0{,}5 \times (0 + 0{,}125 + 1 + 3{,}375) = 2{,}25$.
+        - À droite : $0{,}5 \times (0{,}125 + 1 + 3{,}375 + 8) = 6{,}25$.
+
+        La fonction est croissante, donc la vraie valeur est entre $2{,}25$ et $6{,}25$. Elle vaut $4$ (chapitre 2 : $\left[\frac{x^4}{4}\right]_0^2 = 4$). Remarquez que la moyenne des deux, $4{,}25$, est déjà bien meilleure : c’est la méthode des trapèzes.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Reconnaître une somme de Riemann" niveau={2}>
+    Déterminer la limite de $\displaystyle S_n = \frac{1}{n}\sum_{k=1}^{n} \frac{1}{1 + k/n}$ quand $n \to +\infty$ (on admettra que $\int_0^1 \frac{dx}{1 + x} = \ln 2$).
+
+    <Solution>
+        On reconnaît $h = \frac{1}{n}$, $x_k = \frac{k}{n}$ sur $[0\,;\,1]$ et $f(x) = \frac{1}{1 + x}$, continue : $S_n$ est la somme de Riemann à droite de $f$. Donc
+
+        $$
+        \lim_{n \to +\infty} S_n = \int_0^1 \frac{dx}{1 + x} = \ln 2 \approx 0{,}693.
+        $$
+
+        La méthode générale : repérer $\frac{1}{n}$ (le pas), puis l’expression en $\frac{k}{n}$ (le point $x_k$), et en déduire $f$ et l’intervalle.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Une somme de Riemann calculée jusqu’au bout" niveau={3}>
+    En utilisant $\sum_{k=0}^{n-1} k = \frac{n(n-1)}{2}$, calculer la somme de Riemann à gauche de $f(x) = x$ sur $[a\,;\,b]$ et en déduire $\int_a^b x\,dx$.
+
+    <Solution>
+        $h = \frac{b-a}{n}$, $x_k = a + kh$ :
+
+        $$
+        R_n = h\sum_{k=0}^{n-1}(a + kh) = h\left(na + h\frac{n(n-1)}{2}\right) = (b - a)a + \frac{(b - a)^2}{2}\cdot\frac{n - 1}{n}.
+        $$
+
+        Quand $n \to +\infty$, $\frac{n-1}{n} \to 1$ et
+
+        $$
+        \int_a^b x\,dx = (b-a)a + \frac{(b-a)^2}{2} = \frac{(b - a)(2a + b - a)}{2} = \frac{b^2 - a^2}{2}.
+        $$
+
+        C’est bien l’aire du trapèze de bases $a$ et $b$ et de hauteur $b - a$ (si $0 \le a$).
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Aire et sommes de Riemann" questions={quizDe('riemann')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Subdivision régulière">
+        $$
+        h = \frac{b - a}{n}, \qquad x_k = a + kh
+        $$
+    </Formula>
+    <Formula label="Somme de Riemann (à gauche)">
+        $$
+        R_n = \frac{b-a}{n}\sum_{k=0}^{n-1} f(x_k) \xrightarrow[n \to +\infty]{} \int_a^b f(x)\,dx
+        $$
+    </Formula>
+    <Formula label="Cas particulier sur [0 ; 1]">
+        $$
+        \frac{1}{n}\sum_{k=1}^{n} f\!\left(\frac{k}{n}\right) \xrightarrow[n \to +\infty]{} \int_0^1 f(x)\,dx
+        $$
+    </Formula>
+    <Formula label="Constante">
+        $$
+        \int_a^b c\,dx = c\,(b - a)
+        $$
+    </Formula>
+    <Formula label="Aire géométrique">
+        $$
+        \mathcal{A} = \int_a^b |f(x)|\,dx
+        $$
+    </Formula>
+</Formulas>

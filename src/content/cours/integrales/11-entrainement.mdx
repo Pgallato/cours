@@ -1,0 +1,102 @@
+---
+titre: "Entraînement : quiz, flashcards et examen blanc"
+resume: Tout pour s’entraîner jusqu’à la maîtrise — auto-évaluation des savoir-faire, flashcards des primitives et formules, questions de calcul générées à l’infini, examen blanc tiré au hasard et problèmes de synthèse corrigés.
+tags: [entraînement, quiz, flashcards, examen blanc, questions générées, synthèse]
+---
+
+import {cartes, checklist, entrainement, questions, themesCartes} from './revision/donnees';
+
+## Mode d’emploi
+
+Ce chapitre rassemble les outils d’entraînement. Tout ce que vous y faites (cases cochées, cartes sues ou à revoir, meilleurs scores) reste **dans votre navigateur**, même hors ligne une fois le site installé. Un parcours possible :
+
+1. cochez dans la liste ci-dessous les savoir-faire que vous maîtrisez **sans regarder le cours** ;
+2. apprenez les primitives avec les flashcards, jusqu’à ce que le paquet « À revoir » soit vide ;
+3. faites l’entraînement illimité : les valeurs changent à chaque fois, on ne peut pas apprendre les réponses par cœur ;
+4. passez l’examen blanc, puis attaquez les problèmes de synthèse.
+
+## Auto-évaluation
+
+<Checklist maths titre="Ce que je sais faire" items={checklist} />
+
+## Flashcards
+
+Lisez le recto, donnez la réponse dans votre tête, retournez la carte (clic ou Espace), puis soyez honnête : « Je savais » ou « À revoir ». L’option « Réponse d’abord » entraîne dans l’autre sens : retrouver la fonction à partir de sa primitive, ce qui est exactement le réflexe de la dérivation.
+
+<Flashcards maths titre="Primitives et formules" cartes={cartes} themes={themesCartes} />
+
+## Entraînement illimité
+
+Ces questions sont **générées** : à chaque affichage, chaque « Recommencer » et chaque « Refaire mes erreurs », de nouvelles valeurs sont tirées et la réponse est recalculée. Pour les réponses à saisir, une fraction (`7/3`, `-5/2`) ou un décimal (`2,5`, arrondi au centième si besoin) est accepté.
+
+<Quiz maths titre="Calculs à valeurs aléatoires" questions={entrainement} />
+
+## Examen blanc
+
+Vingt-cinq questions tirées au hasard dans tous les chapitres. Visez le sans-faute, puis demandez un nouveau tirage.
+
+<Quiz maths titre="Examen blanc" questions={questions} nombre={25} />
+
+## Problèmes de synthèse
+
+<Exercise titre="Problème 1 : une suite d’intégrales" niveau={3}>
+    Pour $n \ge 0$, on pose $I_n = \displaystyle\int_0^1 \frac{x^n}{1 + x^2}\,dx$.
+
+    1. Calculer $I_0$ et $I_1$.
+    2. Calculer $I_n + I_{n+2}$.
+    3. En déduire $I_2$ et $I_3$.
+    4. Montrer que $0 \le I_n \le \frac{1}{n + 1}$ et donner la limite de $I_n$.
+
+    <Solution>
+        1. $I_0 = \big[\arctan x\big]_0^1 = \frac{\pi}{4}$ et $I_1 = \frac{1}{2}\big[\ln(1 + x^2)\big]_0^1 = \frac{\ln 2}{2}$.
+        2. $I_n + I_{n+2} = \int_0^1 \frac{x^n(1 + x^2)}{1 + x^2}dx = \int_0^1 x^n dx = \frac{1}{n + 1}$.
+        3. $I_2 = 1 - I_0 = 1 - \frac{\pi}{4}$ et $I_3 = \frac{1}{2} - I_1 = \frac{1 - \ln 2}{2}$.
+        4. Sur $[0\,;\,1]$, $0 \le \frac{x^n}{1 + x^2} \le x^n$ ; en intégrant, $0 \le I_n \le \frac{1}{n+1}$, donc $I_n \to 0$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Problème 2 : une primitive par deux méthodes" niveau={3}>
+    On veut calculer $J = \displaystyle\int_0^1 \frac{dx}{(1 + x^2)^2}$.
+
+    1. Par une IPP sur $I_0 = \int_0^1 \frac{dx}{1 + x^2}$ (avec $u = \frac{1}{1 + x^2}$, $v' = 1$), montrer que $I_0 = \frac{1}{2} + 2\int_0^1 \frac{x^2}{(1 + x^2)^2}dx$.
+    2. En écrivant $x^2 = (1 + x^2) - 1$, en déduire $J$.
+    3. Retrouver le résultat avec le changement de variable $x = \tan\theta$.
+
+    <Solution>
+        1. $u' = \frac{-2x}{(1 + x^2)^2}$, $v = x$ : $I_0 = \left[\frac{x}{1 + x^2}\right]_0^1 + \int_0^1 \frac{2x^2}{(1 + x^2)^2}dx = \frac{1}{2} + 2\int_0^1 \frac{x^2}{(1+x^2)^2}dx$.
+        2. $\int_0^1 \frac{x^2}{(1+x^2)^2} = I_0 - J$, donc $I_0 = \frac{1}{2} + 2I_0 - 2J$, soit $J = \frac{1}{4} + \frac{I_0}{2} = \frac{1}{4} + \frac{\pi}{8}$.
+        3. $dx = (1 + \tan^2\theta)\,d\theta$ et $(1 + x^2)^2 = (1 + \tan^2\theta)^2$ : $J = \int_0^{\pi/4}\frac{d\theta}{1 + \tan^2\theta} = \int_0^{\pi/4}\cos^2\theta\,d\theta = \left[\frac{\theta}{2} + \frac{\sin 2\theta}{4}\right]_0^{\pi/4} = \frac{\pi}{8} + \frac{1}{4}$. ✓
+    </Solution>
+</Exercise>
+
+<Exercise titre="Problème 3 : une fonction définie par une intégrale" niveau={3}>
+    Soit $\displaystyle F(x) = \int_x^{2x} \frac{e^{-t}}{t}\,dt$ pour $x \gt 0$.
+
+    1. Montrer que $F$ est dérivable et calculer $F'(x)$.
+    2. Montrer que $e^{-2x}\ln 2 \le F(x) \le e^{-x}\ln 2$.
+    3. En déduire les limites de $F$ en $0^+$ et en $+\infty$.
+
+    <Solution>
+        1. $t \mapsto \frac{e^{-t}}{t}$ est continue sur $]0\,;\,+\infty[$. Avec une primitive $G$ : $F(x) = G(2x) - G(x)$, donc $F'(x) = 2\frac{e^{-2x}}{2x} - \frac{e^{-x}}{x} = \frac{e^{-2x} - e^{-x}}{x} \lt 0$.
+        2. Pour $t \in [x\,;\,2x]$ : $e^{-2x} \le e^{-t} \le e^{-x}$. En multipliant par $\frac{1}{t} \gt 0$ et en intégrant, avec $\int_x^{2x}\frac{dt}{t} = \ln 2$ : $e^{-2x}\ln 2 \le F(x) \le e^{-x}\ln 2$.
+        3. En $0^+$, les deux bornes tendent vers $\ln 2$ : $F(x) \to \ln 2$. En $+\infty$, elles tendent vers 0 : $F(x) \to 0$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Problème 4 : énergie d’un signal amorti" niveau={3}>
+    Un signal vaut $s(t) = e^{-t}\sin t$ pour $t \ge 0$. Son énergie est $E = \int_0^{+\infty} s(t)^2\,dt$.
+
+    1. Justifier la convergence.
+    2. Linéariser $\sin^2 t$ et montrer que $E = \frac{1}{2}\int_0^{+\infty} e^{-2t}dt - \frac{1}{2}\int_0^{+\infty}e^{-2t}\cos 2t\,dt$.
+    3. Calculer $K = \int_0^{+\infty}e^{-2t}\cos 2t\,dt$ (deux IPP en boucle, ou partie réelle de $\int_0^{+\infty} e^{(-2 + 2i)t}dt$) et en déduire $E$.
+
+    <Solution>
+        1. $0 \le s(t)^2 \le e^{-2t}$, dont l’intégrale converge : $E$ converge par comparaison.
+        2. $\sin^2 t = \frac{1 - \cos 2t}{2}$ ; les deux intégrales obtenues convergent (la seconde absolument, car $|e^{-2t}\cos 2t| \le e^{-2t}$), on peut donc séparer.
+        3. $\int_0^{+\infty} e^{(-2 + 2i)t}dt = \frac{1}{2 - 2i} = \frac{2 + 2i}{8} = \frac{1 + i}{4}$, de partie réelle $K = \frac{1}{4}$. Et $\int_0^{+\infty}e^{-2t}dt = \frac{1}{2}$. Donc $E = \frac{1}{4} - \frac{1}{8} = \frac{1}{8}$.
+    </Solution>
+</Exercise>
+
+## Et après ?
+
+Si tout ce chapitre est acquis, vous maîtrisez les intégrales d’une variable. Les suites naturelles sont les **intégrales doubles et triples** (aires, volumes, centres de gravité, moments d’inertie), les **équations différentielles** (où l’on intègre pour trouver une fonction inconnue) et les **transformées** de Fourier et de Laplace, qui sont des intégrales impropres dépendant d’un paramètre — voir le cours de [traitement du signal](/cours/signal/).

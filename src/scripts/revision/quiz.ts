@@ -3,7 +3,7 @@
  * et meilleur score mémorisé dans localStorage (« carnet:quiz:<id> »).
  * Les questions générées (data-generateur) reçoivent de nouvelles valeurs à chaque réinitialisation.
  */
-import {bonnesDe, creerAlea, htmlQuestion, typeQuestion, type Generateur} from '~/lib/revision';
+import {bonnesDe, creerAlea, definirRenduMath, htmlQuestion, typeQuestion, type Generateur} from '~/lib/revision';
 import {chargerGenerateur} from './generateurs';
 import {ecrireStockage, lireStockage, melanger, normaliser} from './outils';
 
@@ -41,6 +41,12 @@ async function monter(quiz: HTMLElement) {
                 if (g) generateurs.set(q, g);
             }),
     );
+    // formules `$…$` (<Quiz maths>) dans les questions générées : KaTeX chargé seulement dans ce cas
+    const maths = quiz.hasAttribute('data-maths');
+    if (maths && generateurs.size > 0) {
+        const {default: katex} = await import('katex');
+        definirRenduMath((tex) => katex.renderToString(tex, {throwOnError: false, output: 'html'}));
+    }
 
     function regenerer(q: HTMLElement, g: Generateur) {
         const nq = g(creerAlea());
@@ -48,7 +54,7 @@ async function monter(quiz: HTMLElement) {
         q.dataset.bonnes = bonnesDe(nq).join(',');
         if (nq.saisie) q.dataset.saisie = JSON.stringify(nq.saisie);
         else delete q.dataset.saisie;
-        q.innerHTML = htmlQuestion(nq);
+        q.innerHTML = htmlQuestion(nq, maths);
     }
 
     function corriger(q: HTMLElement, juste: boolean, choisies: number[] = []) {

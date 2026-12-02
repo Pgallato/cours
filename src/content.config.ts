@@ -27,6 +27,11 @@ const cours = defineCollection({
         teinte: z.number().min(0).max(360).optional(),
         /** Brouillon : le cours n'apparaît pas dans le catalogue. */
         brouillon: z.boolean().default(false),
+        /**
+         * Cours d'approfondissement, non enseigné : rangé à part dans le catalogue
+         * (section « Hors programme »), avec un style distinct (papier millimétré).
+         */
+        horsProgramme: z.boolean().default(false),
     }),
 });
 

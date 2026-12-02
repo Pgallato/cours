@@ -4,12 +4,15 @@
  *   <Checklist titre="À savoir pour l'évaluation" items={[{texte: 'Modèle OSI', lien: '/cours/…/#…'}]} />
  */
 import {empreinte, enLigne, type ElementChecklist} from '~/lib/revision';
+import '~/lib/revision-katex';
 
 interface Props {
+    /** Formules `$…$` rendues en KaTeX (opt-in). */
+    maths?: boolean;
     items: ElementChecklist[];
     titre?: string;
 }
-const {items, titre = 'Ce que je maîtrise'} = Astro.props;
+const {items, titre = 'Ce que je maîtrise', maths = false} = Astro.props;
 const id = 'checklist-' + empreinte(titre);
 ---
 
@@ -25,7 +28,7 @@ const id = 'checklist-' + empreinte(titre);
             <li>
                 <label>
                     <input type="checkbox" data-cle={empreinte(it.texte)}/>
-                    <span set:html={enLigne(it.texte)}/>
+                    <span set:html={enLigne(it.texte, maths)}/>
                 </label>
                 {it.lien && <a class="checklist-lien" href={it.lien}>fiche</a>}
             </li>

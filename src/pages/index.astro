@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icone from '../components/Icone.astro';
+import CarteCours from '../components/CarteCours.astro';
 import {normaliser, tousLesCours} from '../lib/cours';
 
 const cours = await tousLesCours();
-const matieres = [...new Set(cours.map((c) => c.matiere))].sort((a, b) => a.localeCompare(b, 'fr'));
-const semestres = [...new Set(cours.map((c) => c.semestre))].sort((a, b) => a.localeCompare(b, 'fr'));
+// les cours hors programme (approfondissement, non enseignés) ont leur propre section, hors filtres
+const cursus = cours.filter((c) => !c.horsProgramme);
+const horsProgramme = cours.filter((c) => c.horsProgramme);
+const matieres = [...new Set(cursus.map((c) => c.matiere))].sort((a, b) => a.localeCompare(b, 'fr'));
+const semestres = [...new Set(cursus.map((c) => c.semestre))].sort((a, b) => a.localeCompare(b, 'fr'));
 const nbChapitres = cours.reduce((s, c) => s + c.chapitres.length, 0);
 ---
 
@@ -118,64 +122,29 @@ const nbChapitres = cours.reduce((s, c) => s + c.chapitres.length, 0);
 
             <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-grille-cours>
                 {
-                    cours.map((c) => (
-                            <li
-                                    data-matiere={normaliser(c.matiere)}
-                                    data-semestre={normaliser(c.semestre)}
-                                    data-cours={c.id}
-                                    data-cles={JSON.stringify(c.chapitres.map((ch) => ch.cle))}
-                                    style={`--h: ${c.teinte}`}
-                            >
-                                <article
-                                        class="carte group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-[var(--shadow)] transition-[border-color,transform] hover:-translate-y-0.5 hover:border-accent">
-                                    <div class="seyes relative h-24 border-b border-line">
-                  <span class="absolute left-12 top-4 font-display text-5xl font-semibold italic text-accent/80"
-                        aria-hidden="true">
-                    {c.titre.trim().charAt(0)}
-                  </span>
-                                        <span class="absolute right-4 top-4 flex gap-1.5">
-                    <span class="etiquette">{c.matiere}</span>
-                    <span class="etiquette !bg-paper !text-ink-2">{c.semestre}</span>
-                  </span>
-                                    </div>
-                                    <div class="flex flex-1 flex-col p-5">
-                                        <h3 class="text-xl font-semibold">
-                                            <a href={c.url} class="after:absolute after:inset-0 after:content-['']">
-                                                {c.titre}
-                                            </a>
-                                        </h3>
-                                        <p class="mt-2 line-clamp-3 text-[0.95rem] text-ink-2">{c.description}</p>
-                                        <p class="mt-3 flex gap-4 text-sm text-ink-3">
-                    <span class="inline-flex items-center gap-1">
-                      <Icone nom="livre" taille={15}/>
-                        {c.chapitres.length} chapitres
-                    </span>
-                                            <span class="inline-flex items-center gap-1">
-                      <Icone nom="horloge" taille={15}/>
-                                                {c.dureeTotale} min
-                    </span>
-                                        </p>
-                                        <div class="mt-auto pt-5">
-                                            <div class="flex items-center justify-between text-xs text-ink-3">
-                                                <span>Avancement</span>
-                                                <span class="tabular-nums" data-compte>0 / {c.chapitres.length}</span>
-                                            </div>
-                                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-3"
-                                                 role="progressbar" aria-label={`Avancement ${c.titre}`}
-                                                 aria-valuemin="0" aria-valuemax={c.chapitres.length} aria-valuenow="0"
-                                                 data-progression>
-                                                <div class="h-full w-0 rounded-full bg-accent transition-[width]"
-                                                     data-barre/>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </article>
-                            </li>
-                    ))
+                    cursus.map((c) => <CarteCours cours={c}/>)
                 }
             </ul>
             <p class="mt-6 hidden text-ink-3" data-aucun>Aucun cours ne correspond à ces filtres.</p>
         </section>
+
+        {
+            horsProgramme.length > 0 && (
+                <section class="mt-16 rounded-3xl border border-dashed border-line-strong p-5 sm:p-8" aria-labelledby="hp-titre">
+                    <div class="mb-6 max-w-2xl">
+                        <p class="font-display text-lg italic text-ink-3">Pour aller plus loin</p>
+                        <h2 id="hp-titre" class="mt-1 text-3xl font-semibold">Hors programme</h2>
+                        <p class="mt-2 text-ink-2">
+                            Des cours d’approfondissement qui ne correspondent à aucun enseignement : on y apprend une notion
+                            de A à Z, à son rythme, avec beaucoup d’exemples, d’exercices corrigés et de quiz.
+                        </p>
+                    </div>
+                    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-grille-hp>
+                        {horsProgramme.map((c) => <CarteCours cours={c}/>)}
+                    </ul>
+                </section>
+            )
+        }
     </div>
 </Base>
 
@@ -208,7 +177,7 @@ const nbChapitres = cours.reduce((s, c) => s + c.chapitres.length, 0);
     function rafraichir() {
         const etat = lire();
         let total = 0;
-        for (const c of cartes) {
+        for (const c of document.querySelectorAll<HTMLElement>('li[data-cours]')) {
             const cles = JSON.parse(c.dataset.cles!) as string[];
             const n = compterVus(cles);
             total += n;

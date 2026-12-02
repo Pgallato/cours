@@ -6,16 +6,19 @@
  * Clavier (paquet sélectionné) : Espace/Entrée retourne, ← → naviguent, 1 = à revoir, 2 = je savais.
  */
 import {empreinte, enLigne, type Carte} from '~/lib/revision';
+import '~/lib/revision-katex';
 
 interface Props {
     cartes: Carte[];
     titre?: string;
     /** Libellés des thèmes (clé = Carte.theme), dans l'ordre d'affichage du filtre. */
     themes?: Record<string, string>;
+    /** Formules `$…$` rendues en KaTeX (opt-in). */
+    maths?: boolean;
 }
-const {cartes, titre = 'Flashcards', themes = {}} = Astro.props;
+const {cartes, titre = 'Flashcards', themes = {}, maths = false} = Astro.props;
 const id = 'flashcards-' + empreinte(titre);
-const donnees = cartes.map((c) => ({t: c.theme ?? '', r: enLigne(c.recto), v: enLigne(c.verso), k: empreinte(c.recto)}));
+const donnees = cartes.map((c) => ({t: c.theme ?? '', r: `<span>${enLigne(c.recto, maths)}</span>`, v: `<span>${enLigne(c.verso, maths)}</span>`, k: empreinte(c.recto)}));
 const json = JSON.stringify(donnees).replace(/</g, '\\u003c');
 const presents = Object.entries(themes).filter(([t]) => cartes.some((c) => c.theme === t));
 ---
@@ -58,8 +61,8 @@ const presents = Object.entries(themes).filter(([t]) => cartes.some((c) => c.the
     <dl class="fc-liste">
         {cartes.map((c) => (
             <div>
-                <dt set:html={enLigne(c.recto)}/>
-                <dd set:html={enLigne(c.verso)}/>
+                <dt set:html={enLigne(c.recto, maths)}/>
+                <dd set:html={enLigne(c.verso, maths)}/>
             </div>
         ))}
     </dl>

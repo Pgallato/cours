@@ -27,14 +27,22 @@ const premier = cours.chapitres[0];
             </ol>
         </nav>
 
-        <header class="seyes relative overflow-hidden rounded-2xl border border-line py-8 pl-14 pr-6 sm:pl-16"
+        <header class:list={[cours.horsProgramme ? 'quadrille border-dashed border-accent/60' : 'seyes border-line', 'relative overflow-hidden rounded-2xl border py-8 pr-6', cours.horsProgramme ? 'pl-6 sm:pl-8' : 'pl-14 sm:pl-16']}
                 data-pagefind-body>
             <div class="flex flex-wrap gap-2">
                 <span class="etiquette">{cours.matiere}</span>
-                <span class="etiquette bg-paper! text-ink-2!">{cours.semestre}</span>
+                {cours.horsProgramme
+                    ? <span class="etiquette etiquette-hp">Hors programme</span>
+                    : <span class="etiquette bg-paper! text-ink-2!">{cours.semestre}</span>}
             </div>
             <h1 class="mt-3 text-[clamp(2rem,6vw,3.2rem)] font-semibold" data-pagefind-meta="title">{cours.titre}</h1>
             <p class="mt-3 max-w-2xl text-lg text-ink-2">{cours.description}</p>
+            {cours.horsProgramme && (
+                <p class="mt-3 max-w-2xl text-sm italic text-ink-3">
+                    Cours d’approfondissement rédigé pour comprendre et s’entraîner : il ne correspond à aucun enseignement
+                    du cursus.
+                </p>
+            )}
             <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-3">
                 <span>{cours.chapitres.length} chapitres</span>
                 <span>≈ {cours.dureeTotale} min de lecture</span>

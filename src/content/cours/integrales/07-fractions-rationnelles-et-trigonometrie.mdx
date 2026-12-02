@@ -1,0 +1,266 @@
+---
+titre: Fractions rationnelles et trigonométrie
+resume: Deux familles qu’on sait toujours intégrer — fractions rationnelles (division euclidienne, décomposition en éléments simples, pôles simples et doubles, facteur irréductible du second degré) et expressions trigonométriques (linéarisation, puissances de sin et cos, t = tan(x/2), règles de Bioche).
+tags: [fraction rationnelle, éléments simples, pôle, division euclidienne, linéarisation, tan(x/2), Bioche, sin², cos²]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Ce que l’on sait toujours faire
+
+Pour une fonction quelconque, il n’existe pas toujours de primitive explicite. Mais il y a des familles pour lesquelles une **méthode systématique** aboutit à coup sûr. Les plus importantes sont les fractions rationnelles $\frac{P(x)}{Q(x)}$ (quotients de polynômes) et les expressions en $\sin$ et $\cos$. Ce sont aussi celles qui apparaissent le plus souvent en pratique : fonctions de transfert en automatique, transformée de Laplace inverse, calculs de puissance en électricité.
+
+## Les éléments simples à intégrer
+
+Toute fraction rationnelle se ramène à une somme des termes suivants, qu’on sait intégrer :
+
+| Élément simple | Primitive |
+|---|---|
+| $\frac{1}{x - a}$ | $\ln\lvert x - a\rvert$ |
+| $\frac{1}{(x - a)^n}$, $n \ge 2$ | $-\frac{1}{(n-1)(x - a)^{n-1}}$ |
+| $\frac{1}{(x - p)^2 + q^2}$ | $\frac{1}{q}\arctan\frac{x - p}{q}$ |
+| $\frac{2(x - p)}{(x - p)^2 + q^2}$ | $\ln\big((x - p)^2 + q^2\big)$ |
+
+## Décomposer une fraction rationnelle
+
+<Theorem titre="Méthode" type="Méthode">
+    Pour intégrer $\frac{P(x)}{Q(x)}$ :
+
+    1. **Si $\deg P \ge \deg Q$** : division euclidienne, $\frac{P}{Q} = E + \frac{R}{Q}$ avec $E$ polynôme (la partie entière) et $\deg R \lt \deg Q$.
+    2. **Factoriser $Q$** en facteurs $(x - a)^k$ et en trinômes sans racine réelle $x^2 + bx + c$ ($\Delta \lt 0$).
+    3. **Écrire la forme** de la décomposition :
+        - chaque $(x - a)$ simple donne $\frac{A}{x - a}$ ;
+        - chaque $(x - a)^k$ donne $\frac{A_1}{x - a} + \frac{A_2}{(x - a)^2} + \dots + \frac{A_k}{(x - a)^k}$ ;
+        - chaque trinôme irréductible donne $\frac{Bx + C}{x^2 + bx + c}$.
+    4. **Trouver les coefficients** (méthode du cache, valeurs particulières, limite en l’infini, ou identification).
+    5. **Intégrer** chaque terme.
+</Theorem>
+
+### Pôles simples : la méthode du cache
+
+<Example titre="Deux pôles simples">
+    $\displaystyle\frac{x + 5}{(x - 1)(x + 2)} = \frac{A}{x - 1} + \frac{B}{x + 2}$.
+
+    Pour trouver $A$, on multiplie les deux membres par $(x - 1)$ puis on pose $x = 1$ : à gauche il reste $\frac{x + 5}{x + 2}$ évalué en 1, à droite il ne reste que $A$ (le terme en $B$ est multiplié par $x - 1 = 0$).
+
+    $$
+    A = \frac{1 + 5}{1 + 2} = 2, \qquad B = \left.\frac{x + 5}{x - 1}\right|_{x = -2} = \frac{3}{-3} = -1.
+    $$
+
+    Donc $\displaystyle\int \frac{x + 5}{(x - 1)(x + 2)}\,dx = 2\ln|x - 1| - \ln|x + 2| + C$.
+</Example>
+
+<Remark titre="Pourquoi « cache »">
+    En pratique, on **cache** du doigt le facteur $(x - 1)$ dans le dénominateur de la fraction de départ, et on évalue ce qui reste en $x = 1$. C’est rapide et sans calcul de système.
+</Remark>
+
+<Remark titre="Toujours vérifier">
+    On réduit au même dénominateur : $\frac{2(x + 2) - (x - 1)}{(x-1)(x+2)} = \frac{x + 5}{(x-1)(x+2)}$. ✓ Une autre vérification rapide : la limite de $x \cdot \frac{P}{Q}$ en $+\infty$ vaut la somme des coefficients des $\frac{1}{x - a}$ (ici $1 = 2 - 1$). ✓
+</Remark>
+
+### Pôle double
+
+<Example titre="Un pôle double">
+    $\displaystyle\frac{1}{x(x - 1)^2} = \frac{A}{x} + \frac{B}{x - 1} + \frac{C}{(x - 1)^2}$.
+
+    - Cache en $x = 0$ : $A = \frac{1}{(0 - 1)^2} = 1$.
+    - Cache de $(x-1)^2$ en $x = 1$ : $C = \frac{1}{1} = 1$.
+    - Pour $B$, on multiplie par $x$ et on fait tendre $x \to +\infty$ : à gauche $\frac{x}{x(x-1)^2} \to 0$, à droite $A + B$. Donc $B = -A = -1$.
+
+    $$
+    \int \frac{dx}{x(x - 1)^2} = \ln|x| - \ln|x - 1| - \frac{1}{x - 1} + C.
+    $$
+</Example>
+
+### Facteur du second degré irréductible
+
+<Example titre="Un trinôme sans racine réelle">
+    $\displaystyle\int \frac{dx}{x^2 + 2x + 5}$ : $\Delta = 4 - 20 \lt 0$. Forme canonique : $x^2 + 2x + 5 = (x + 1)^2 + 4$.
+
+    $$
+    \int \frac{dx}{(x + 1)^2 + 2^2} = \frac{1}{2}\arctan\frac{x + 1}{2} + C.
+    $$
+</Example>
+
+<Example titre="Numérateur du premier degré">
+    $\displaystyle\int \frac{x + 3}{x^2 + 2x + 5}\,dx$. On fait apparaître la dérivée du dénominateur, $2x + 2$, au numérateur :
+
+    $$
+    x + 3 = \frac{1}{2}(2x + 2) + 2 \quad \Longrightarrow \quad \frac{x + 3}{x^2 + 2x + 5} = \frac{1}{2}\cdot\frac{2x + 2}{x^2 + 2x + 5} + \frac{2}{(x + 1)^2 + 4}.
+    $$
+
+    Le premier terme est un $\frac{u'}{u}$, le second une arctangente :
+
+    $$
+    \int \frac{x + 3}{x^2 + 2x + 5}\,dx = \frac{1}{2}\ln(x^2 + 2x + 5) + \arctan\frac{x + 1}{2} + C.
+    $$
+</Example>
+
+### Avec division euclidienne
+
+<Example titre="Degré du numérateur trop grand">
+    $\displaystyle\frac{x^3 + 1}{x^2 - 1}$ : $\deg P = 3 \ge 2$. La division donne $x^3 + 1 = x(x^2 - 1) + (x + 1)$, donc
+
+    $$
+    \frac{x^3 + 1}{x^2 - 1} = x + \frac{x + 1}{(x - 1)(x + 1)} = x + \frac{1}{x - 1}.
+    $$
+
+    (La simplification par $x + 1$ est un cadeau : il faut toujours regarder si numérateur et dénominateur ont une racine commune.) Une primitive est $\frac{x^2}{2} + \ln|x - 1|$.
+</Example>
+
+## Trigonométrie : linéariser
+
+Pour intégrer un produit ou une puissance de $\sin$ et $\cos$, on les transforme en **somme** de $\cos(kx)$ et $\sin(kx)$, qui s’intègrent directement.
+
+<Property titre="Formules de linéarisation">
+    $$
+    \cos^2 x = \frac{1 + \cos 2x}{2}, \qquad \sin^2 x = \frac{1 - \cos 2x}{2}, \qquad \sin x\cos x = \frac{\sin 2x}{2}
+    $$
+
+    $$
+    \cos a\cos b = \frac{\cos(a - b) + \cos(a + b)}{2}, \quad \sin a\sin b = \frac{\cos(a - b) - \cos(a + b)}{2}, \quad \sin a\cos b = \frac{\sin(a + b) + \sin(a - b)}{2}
+    $$
+</Property>
+
+<Example titre="Énergie d’une sinusoïde">
+    $\displaystyle\int_0^{2\pi} \sin^2 x\,dx = \int_0^{2\pi}\frac{1 - \cos 2x}{2}\,dx = \pi$. La moyenne de $\sin^2$ sur une période vaut donc $\frac{1}{2}$ : c’est l’origine du $\sqrt 2$ dans la valeur efficace.
+</Example>
+
+<Example titre="Orthogonalité">
+    Pour des entiers $m \ne n$ positifs : $\displaystyle\int_0^{2\pi}\cos(mx)\cos(nx)\,dx = \frac{1}{2}\int_0^{2\pi}\big(\cos((m-n)x) + \cos((m+n)x)\big)dx = 0$. Ce résultat est la clé des séries de Fourier : il permet d’isoler chaque coefficient.
+</Example>
+
+### Puissances impaires
+
+Avec une puissance **impaire** de $\sin$ ou de $\cos$, on garde un facteur de côté et on exprime le reste avec $\sin^2 + \cos^2 = 1$, ce qui fait apparaître une forme $u'u^n$.
+
+<Example titre="sin³ x">
+    $\sin^3 x = \sin x\,(1 - \cos^2 x) = \sin x - \sin x\cos^2 x$. Avec $u = \cos x$ :
+
+    $$
+    \int \sin^3 x\,dx = -\cos x + \frac{\cos^3 x}{3} + C.
+    $$
+</Example>
+
+## Le changement t = tan(x/2)
+
+Quand rien d’autre ne marche, le changement $t = \tan\frac{x}{2}$ transforme **toute** fraction rationnelle en $\sin x$ et $\cos x$ en une fraction rationnelle en $t$.
+
+<Property titre="Formules en t = tan(x/2)">
+    $$
+    \cos x = \frac{1 - t^2}{1 + t^2}, \qquad \sin x = \frac{2t}{1 + t^2}, \qquad dx = \frac{2\,dt}{1 + t^2}.
+    $$
+</Property>
+
+<Example titre="1/(2 + cos x)">
+    $\displaystyle\int_0^{\pi/2} \frac{dx}{2 + \cos x}$. Bornes : $t = \tan 0 = 0$ et $t = \tan\frac{\pi}{4} = 1$.
+
+    $$
+    \int_0^1 \frac{1}{2 + \frac{1 - t^2}{1 + t^2}}\cdot\frac{2\,dt}{1 + t^2} = \int_0^1 \frac{2\,dt}{3 + t^2} = \frac{2}{\sqrt 3}\left[\arctan\frac{t}{\sqrt 3}\right]_0^1 = \frac{2}{\sqrt 3}\cdot\frac{\pi}{6} = \frac{\pi}{3\sqrt 3}.
+    $$
+</Example>
+
+<Remark titre="Règles de Bioche (aperçu)">
+    Le changement $\tan\frac{x}{2}$ marche toujours mais donne souvent des calculs lourds. Les règles de Bioche proposent un changement plus simple en regardant l’élément différentiel $\omega = f(x)\,dx$ :
+
+    - si $\omega$ est invariant quand on remplace $x$ par $-x$, poser $t = \cos x$ ;
+    - si $\omega$ est invariant quand on remplace $x$ par $\pi - x$, poser $t = \sin x$ ;
+    - si $\omega$ est invariant quand on remplace $x$ par $\pi + x$, poser $t = \tan x$.
+
+    Exemple : pour $\frac{\sin x}{1 + \cos^2 x}dx$, remplacer $x$ par $-x$ donne $\frac{-\sin x}{1 + \cos^2 x}\cdot(-dx)$, identique : on pose $t = \cos x$.
+</Remark>
+
+## Exercices
+
+<Exercise titre="Éléments simples" niveau={1}>
+    Calculer $\displaystyle\int_2^3 \frac{dx}{x^2 - 1}$.
+
+    <Solution>
+        $\frac{1}{(x-1)(x+1)} = \frac{1/2}{x - 1} - \frac{1/2}{x + 1}$ (caches en 1 et en $-1$).
+
+        $$
+        \int_2^3 = \frac{1}{2}\big[\ln|x - 1| - \ln|x + 1|\big]_2^3 = \frac{1}{2}\left(\ln\frac{2}{4} - \ln\frac{1}{3}\right) = \frac{1}{2}\ln\frac{3}{2}.
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Trois pôles simples" niveau={2}>
+    Donner une primitive de $\displaystyle\frac{2x^2 + 1}{x(x - 1)(x + 1)}$.
+
+    <Solution>
+        $\frac{A}{x} + \frac{B}{x - 1} + \frac{C}{x + 1}$ avec, par la méthode du cache :
+
+        - $A = \frac{1}{(-1)(1)} = -1$ ;
+        - $B = \frac{3}{1 \cdot 2} = \frac{3}{2}$ ;
+        - $C = \frac{3}{(-1)(-2)} = \frac{3}{2}$.
+
+        Vérification par la limite : $A + B + C = 2$, le coefficient dominant du numérateur. ✓ Primitive : $-\ln|x| + \frac{3}{2}\ln|x - 1| + \frac{3}{2}\ln|x + 1| = -\ln|x| + \frac{3}{2}\ln|x^2 - 1|$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Trinôme irréductible" niveau={2}>
+    Calculer $\displaystyle\int_0^1 \frac{2x + 1}{x^2 + 1}\,dx$ et $\displaystyle\int_1^3 \frac{dx}{x^2 - 2x + 5}$.
+
+    <Solution>
+        - $\frac{2x}{x^2 + 1} + \frac{1}{x^2 + 1}$ : $\big[\ln(x^2 + 1) + \arctan x\big]_0^1 = \ln 2 + \frac{\pi}{4}$.
+        - $x^2 - 2x + 5 = (x - 1)^2 + 4$ : $\left[\frac{1}{2}\arctan\frac{x - 1}{2}\right]_1^3 = \frac{1}{2}\cdot\frac{\pi}{4} = \frac{\pi}{8}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Linéarisation" niveau={2}>
+    Calculer $\displaystyle\int_0^{\pi} \cos^4 x\,dx$ (indication : $\cos^4 = (\cos^2)^2$).
+
+    <Solution>
+        $\cos^4 x = \left(\frac{1 + \cos 2x}{2}\right)^2 = \frac{1 + 2\cos 2x + \cos^2 2x}{4} = \frac{1}{4} + \frac{\cos 2x}{2} + \frac{1 + \cos 4x}{8} = \frac{3}{8} + \frac{\cos 2x}{2} + \frac{\cos 4x}{8}$.
+
+        Sur $[0\,;\,\pi]$, les cosinus s’intègrent en 0 : $\int_0^\pi \cos^4 x\,dx = \frac{3\pi}{8}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Pôle double et division" niveau={3}>
+    Calculer $\displaystyle\int_2^3 \frac{x^3}{(x - 1)^2}\,dx$.
+
+    <Solution>
+        Division : $x^3 = (x + 2)(x^2 - 2x + 1) + (3x - 2)$, donc $\frac{x^3}{(x-1)^2} = x + 2 + \frac{3x - 2}{(x - 1)^2}$.
+
+        Avec $3x - 2 = 3(x - 1) + 1$ : $\frac{3x - 2}{(x-1)^2} = \frac{3}{x - 1} + \frac{1}{(x - 1)^2}$.
+
+        $$
+        \int_2^3 = \left[\frac{x^2}{2} + 2x + 3\ln|x - 1| - \frac{1}{x - 1}\right]_2^3 = \frac{5}{2} + 2 + 3\ln 2 - \frac{1}{2} + 1 = 5 + 3\ln 2.
+        $$
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Fractions rationnelles et trigonométrie" questions={quizDe('rationnelles')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Forme de la décomposition">
+        $$
+        (x - a) \to \frac{A}{x - a}, \quad (x - a)^2 \to \frac{A_1}{x - a} + \frac{A_2}{(x - a)^2}, \quad x^2 + bx + c \ (\Delta \lt 0) \to \frac{Bx + C}{x^2 + bx + c}
+        $$
+    </Formula>
+    <Formula label="Méthode du cache">
+        $$
+        A = \left.\frac{P(x)}{Q(x)/(x - a)}\right|_{x = a}
+        $$
+    </Formula>
+    <Formula label="Trinôme irréductible">
+        $$
+        \int \frac{dx}{(x - p)^2 + q^2} = \frac{1}{q}\arctan\frac{x - p}{q}
+        $$
+    </Formula>
+    <Formula label="Linéarisation">
+        $$
+        \cos^2 x = \frac{1 + \cos 2x}{2}, \qquad \sin^2 x = \frac{1 - \cos 2x}{2}
+        $$
+    </Formula>
+    <Formula label="t = tan(x/2)">
+        $$
+        \cos x = \frac{1 - t^2}{1 + t^2}, \quad \sin x = \frac{2t}{1 + t^2}, \quad dx = \frac{2\,dt}{1 + t^2}
+        $$
+    </Formula>
+</Formulas>

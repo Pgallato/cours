@@ -1,0 +1,203 @@
+---
+titre: "Méthode : quelle technique choisir ?"
+resume: Savoir par où commencer face à une intégrale — arbre de décision, signes qui orientent vers une méthode, étapes à remettre dans l’ordre, catalogue des erreurs classiques et série d’intégrales variées à identifier puis calculer.
+tags: [méthode, stratégie, arbre de décision, erreurs classiques, synthèse]
+---
+
+## Le vrai problème
+
+Connaître les techniques ne suffit pas : devant $\int \frac{x}{\sqrt{1 + x^2}}dx$ ou $\int x^2 e^{-x}dx$, la difficulté est de savoir **laquelle** utiliser. Ce chapitre donne une stratégie, puis vous entraîne à reconnaître les situations.
+
+## L’arbre de décision
+
+<Figure legende="Par où commencer : on teste les méthodes de la plus simple à la plus lourde.">
+    <svg viewBox="0 0 640 430" role="img" aria-label="Arbre de décision : symétrie, puis tableau, puis forme composée, puis produit (IPP), puis fraction rationnelle ou trigonométrie, puis changement de variable, sinon méthode numérique">
+        <defs>
+            <marker id="fleche-methode" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
+            </marker>
+        </defs>
+        <g font-size="12" fill="currentColor">
+            <rect x="10" y="10" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="35" text-anchor="middle">1. Symétrie ? (parité, période)</text>
+            <rect x="10" y="70" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="95" text-anchor="middle">2. Dans le tableau, après simplification ?</text>
+            <rect x="10" y="130" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="155" text-anchor="middle">3. Forme u′ × g(u) ?</text>
+            <rect x="10" y="190" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="215" text-anchor="middle">4. Produit de deux familles différentes ?</text>
+            <rect x="10" y="250" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="275" text-anchor="middle">5. Fraction rationnelle ou sin/cos ?</text>
+            <rect x="10" y="310" width="300" height="40" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" />
+            <text x="160" y="335" text-anchor="middle">6. Racine, exponentielle, ln à « déplier » ?</text>
+            <rect x="10" y="370" width="300" height="40" rx="8" fill="none" stroke="currentColor" stroke-dasharray="4 3" />
+            <text x="160" y="395" text-anchor="middle">7. Sinon : encadrer ou calcul numérique</text>
+            <g stroke="currentColor" fill="none" marker-end="url(#fleche-methode)">
+                <line x1="160" y1="50" x2="160" y2="68" />
+                <line x1="160" y1="110" x2="160" y2="128" />
+                <line x1="160" y1="170" x2="160" y2="188" />
+                <line x1="160" y1="230" x2="160" y2="248" />
+                <line x1="160" y1="290" x2="160" y2="308" />
+                <line x1="160" y1="350" x2="160" y2="368" />
+                <line x1="312" y1="30" x2="358" y2="30" />
+                <line x1="312" y1="90" x2="358" y2="90" />
+                <line x1="312" y1="150" x2="358" y2="150" />
+                <line x1="312" y1="210" x2="358" y2="210" />
+                <line x1="312" y1="270" x2="358" y2="270" />
+                <line x1="312" y1="330" x2="358" y2="330" />
+            </g>
+            <text x="335" y="24" text-anchor="middle" font-size="10">oui</text>
+            <text x="335" y="84" text-anchor="middle" font-size="10">oui</text>
+            <text x="335" y="144" text-anchor="middle" font-size="10">oui</text>
+            <text x="335" y="204" text-anchor="middle" font-size="10">oui</text>
+            <text x="335" y="264" text-anchor="middle" font-size="10">oui</text>
+            <text x="335" y="324" text-anchor="middle" font-size="10">oui</text>
+            <text x="172" y="63" font-size="10">non</text>
+            <text x="370" y="35">0 ou 2∫₀ᵃ (chapitre 3)</text>
+            <text x="370" y="95">primitive directe (chapitre 4)</text>
+            <text x="370" y="155">u′uⁿ, u′/u, u′eᵘ… (chapitre 4)</text>
+            <text x="370" y="215">intégration par parties (chapitre 5)</text>
+            <text x="370" y="275">éléments simples, linéariser (chap. 7)</text>
+            <text x="370" y="335">changement de variable (chapitre 6)</text>
+        </g>
+    </svg>
+</Figure>
+
+## Les signes qui orientent
+
+| Ce que l’on voit | Ce que l’on essaie |
+|---|---|
+| Intervalle symétrique $[-a\,;\,a]$ | Tester la parité de l’intégrande |
+| Une fonction et (presque) sa dérivée en facteur | Forme composée $u'\,g(u)$ |
+| Polynôme × $e^{kx}$, $\cos$, $\sin$ | IPP en dérivant le polynôme |
+| $\ln$ ou $\arctan$ (seul ou × polynôme) | IPP en dérivant $\ln$ / $\arctan$ |
+| $e^{ax}\cos(bx)$, $e^{ax}\sin(bx)$ | Deux IPP en boucle, ou exponentielle complexe |
+| $\frac{P(x)}{Q(x)}$ | Division euclidienne puis éléments simples |
+| $\cos^2$, $\sin^2$, produits $\cos \cdot \cos$ | Linéarisation |
+| Puissance impaire de $\sin$ ou $\cos$ | Isoler un facteur, puis $\sin^2 + \cos^2 = 1$ |
+| $\sqrt{ax + b}$ | $t = \sqrt{ax + b}$ |
+| $\sqrt{1 - x^2}$ | $x = \sin\theta$ |
+| Uniquement des $e^x$ | $t = e^x$ |
+| Borne infinie, ou fonction qui explose | Intégrale impropre : limite, ou comparaison si on veut juste la nature |
+| $e^{-x^2}$, $\frac{\sin x}{x}$, $\sqrt{1 + x^3}$ | Pas de primitive explicite : encadrer ou calculer numériquement |
+
+<Warning titre="Les quatre réflexes de contrôle">
+    1. **Signe** : une fonction positive sur $[a\,;\,b]$ avec $a \lt b$ donne une intégrale positive.
+    2. **Ordre de grandeur** : l’intégrale est comprise entre $(b - a)\min f$ et $(b - a)\max f$.
+    3. **Dériver** la primitive trouvée.
+    4. **Unités et cas particuliers** : une formule avec un paramètre doit redonner les cas simples (par exemple $k = 1$).
+</Warning>
+
+## Remettre les étapes dans l’ordre
+
+<Ordonner maths titre="Un changement de variable" etapes={['Poser $t = \\varphi(x)$', 'Calculer $dt = \\varphi\'(x)\\,dx$', 'Calculer les nouvelles bornes $\\varphi(a)$ et $\\varphi(b)$', 'Réécrire tout l’intégrande en fonction de $t$ seulement', 'Calculer l’intégrale en $t$']}>
+    Remettez les étapes d’un changement de variable dans l’ordre.
+</Ordonner>
+
+<Ordonner maths titre="Une intégration par parties" etapes={['Écrire l’intégrande comme un produit $u \\times v\'$', 'Choisir $u$ (règle ALPES) et $v\'$', 'Calculer $u\'$ et une primitive $v$', 'Écrire $[uv]_a^b - \\int_a^b u\'v$', 'Vérifier que l’intégrale restante est plus simple, puis la calculer']}>
+    Remettez les étapes d’une intégration par parties dans l’ordre.
+</Ordonner>
+
+<Ordonner maths titre="Intégrer une fraction rationnelle" etapes={['Comparer les degrés ; si besoin, division euclidienne', 'Factoriser le dénominateur', 'Écrire la forme de la décomposition en éléments simples', 'Calculer les coefficients (cache, limite, valeurs particulières)', 'Intégrer chaque élément simple']}>
+    Remettez les étapes dans l’ordre.
+</Ordonner>
+
+## Catalogue d’erreurs
+
+<Example titre="Erreur 1 : la primitive d’un quotient">
+    ❌ $\int \frac{1}{x^2 + 1}dx = \ln(x^2 + 1)$. La dérivée de $\ln(x^2 + 1)$ est $\frac{2x}{x^2 + 1}$, pas $\frac{1}{x^2 + 1}$.
+
+    ✅ $\int \frac{dx}{x^2 + 1} = \arctan x$. Le logarithme ne s’applique qu’à la forme $\frac{u'}{u}$.
+</Example>
+
+<Example titre="Erreur 2 : ajuster par un x">
+    ❌ $\int e^{x^2}dx = \frac{e^{x^2}}{2x}$. On ne peut pas diviser par une **fonction** de $x$ pour compenser.
+
+    ✅ Cette intégrale n’a pas de primitive explicite. En revanche $\int xe^{x^2}dx = \frac{1}{2}e^{x^2}$.
+</Example>
+
+<Example titre="Erreur 3 : bornes inchangées">
+    ❌ $\int_0^1 2x(x^2 + 1)^3dx = \int_0^1 t^3dt$ avec $t = x^2 + 1$.
+
+    ✅ Les bornes deviennent $t = 1$ et $t = 2$ : $\int_1^2 t^3dt = \frac{15}{4}$.
+</Example>
+
+<Example titre="Erreur 4 : ignorer un point interdit">
+    ❌ $\int_{-1}^{1}\frac{dx}{x^2} = \left[-\frac{1}{x}\right]_{-1}^{1} = -2$. Une fonction positive ne peut pas avoir une intégrale négative !
+
+    ✅ $\frac{1}{x^2}$ n’est pas définie en 0, qui est dans l’intervalle : c’est une intégrale impropre, et elle **diverge** (Riemann en 0 avec $\alpha = 2$).
+</Example>
+
+<Example titre="Erreur 5 : la constante dans une IPP">
+    ❌ Dans $\int x\cos x$, prendre $v = \sin x + C$ et traîner $C$ partout.
+
+    ✅ On prend **une** primitive $v$, sans constante ; la constante n’apparaît qu’à la fin.
+</Example>
+
+<Example titre="Erreur 6 : la valeur absolue du logarithme">
+    ❌ $\int_{-3}^{-2}\frac{dx}{x} = \big[\ln x\big]_{-3}^{-2}$, qui n’a pas de sens.
+
+    ✅ $\big[\ln|x|\big]_{-3}^{-2} = \ln 2 - \ln 3 = \ln\frac{2}{3} \lt 0$ (fonction négative, intégrale négative).
+</Example>
+
+## Série d’entraînement
+
+Pour chaque intégrale, **identifiez d’abord la méthode** (en vous aidant de l’arbre), puis calculez. La correction indique la méthode et le résultat.
+
+<Exercise titre="Série A" niveau={1}>
+    $\displaystyle A_1 = \int_0^1 \frac{x}{\sqrt{1 + x^2}}\,dx, \quad A_2 = \int_{-\pi}^{\pi} x^2\sin x\,dx, \quad A_3 = \int_1^2 \frac{x^2 + 1}{x}\,dx, \quad A_4 = \int_0^{\pi/2}\sin^2 x\,dx$
+
+    <Solution>
+        - $A_1$ : forme $\frac{u'}{2\sqrt u}$ avec $u = 1 + x^2$ ; $\big[\sqrt{1 + x^2}\big]_0^1 = \sqrt 2 - 1$.
+        - $A_2$ : impaire sur un intervalle symétrique ; $0$.
+        - $A_3$ : on sépare, $x + \frac{1}{x}$ ; $\frac{3}{2} + \ln 2$.
+        - $A_4$ : linéarisation ; $\frac{\pi}{4}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Série B" niveau={2}>
+    $\displaystyle B_1 = \int_0^1 x^2e^{-x}\,dx, \quad B_2 = \int_0^1 \frac{dx}{x^2 + 3x + 2}, \quad B_3 = \int_1^{e}\frac{\sqrt{\ln x}}{x}\,dx, \quad B_4 = \int_0^{1}\arctan x\,dx$
+
+    <Solution>
+        - $B_1$ : deux IPP ; une primitive est $-(x^2 + 2x + 2)e^{-x}$, d’où $2 - \frac{5}{e} \approx 0{,}161$.
+        - $B_2$ : $\frac{1}{(x+1)(x+2)} = \frac{1}{x + 1} - \frac{1}{x + 2}$ ; $\left[\ln\frac{x+1}{x+2}\right]_0^1 = \ln\frac{2}{3} - \ln\frac{1}{2} = \ln\frac{4}{3}$.
+        - $B_3$ : $t = \ln x$ ; $\int_0^1 \sqrt t\,dt = \frac{2}{3}$.
+        - $B_4$ : IPP avec le « 1 » caché ; $\left[x\arctan x - \frac{1}{2}\ln(1 + x^2)\right]_0^1 = \frac{\pi}{4} - \frac{\ln 2}{2}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Série C" niveau={3}>
+    $\displaystyle C_1 = \int_0^{\pi/2}\cos^3 x\,dx, \quad C_2 = \int_0^{3}\frac{dx}{\sqrt{x + 1} + 1}, \quad C_3 = \int_0^{+\infty}\frac{dx}{(1 + x)(2 + x)}, \quad C_4 = \int_0^{\pi/4} \frac{dx}{\cos^2 x\,(1 + \tan x)}$
+
+    <Solution>
+        - $C_1$ : puissance impaire ; $\cos^3 = \cos(1 - \sin^2)$, primitive $\sin x - \frac{\sin^3 x}{3}$ ; résultat $\frac{2}{3}$.
+        - $C_2$ : $t = \sqrt{x + 1}$, $x = t^2 - 1$, $dx = 2t\,dt$, bornes $1 \to 2$ ; $\int_1^2 \frac{2t}{t + 1}dt = 2\big[t - \ln(t + 1)\big]_1^2 = 2\left(1 - \ln\frac{3}{2}\right) \approx 1{,}189$.
+        - $C_3$ : impropre, $\sim \frac{1}{x^2}$ donc converge ; éléments simples, $\left[\ln\frac{1 + x}{2 + x}\right]_0^{+\infty} = 0 - \ln\frac{1}{2} = \ln 2$.
+        - $C_4$ : $u = 1 + \tan x$, $u' = \frac{1}{\cos^2 x}$, forme $\frac{u'}{u}$ ; $\big[\ln(1 + \tan x)\big]_0^{\pi/4} = \ln 2$.
+    </Solution>
+</Exercise>
+
+## Fiche récapitulative
+
+<Formulas titre="Ordre de bataille">
+    <Formula label="1. Simplifier">
+        $$
+        \text{parité, période, développer, séparer une fraction}
+        $$
+    </Formula>
+    <Formula label="2. Reconnaître">
+        $$
+        \text{tableau ; } u'u^n,\ \frac{u'}{u},\ u'e^u,\ \frac{u'}{1 + u^2}
+        $$
+    </Formula>
+    <Formula label="3. Transformer">
+        $$
+        \text{IPP (produit) ; éléments simples ; linéarisation ; changement de variable}
+        $$
+    </Formula>
+    <Formula label="4. Contrôler">
+        $$
+        \text{signe, encadrement, dériver la primitive, cas particuliers}
+        $$
+    </Formula>
+</Formulas>

@@ -1,0 +1,220 @@
+---
+titre: Primitives et théorème fondamental
+resume: Le lien entre aire et dérivée — primitives, fonction « aire cumulée », théorème fondamental de l’analyse, calcul d’une intégrale par F(b) − F(a) et dérivée d’une intégrale à bornes variables.
+tags: [primitive, théorème fondamental, aire cumulée, crochet, borne variable, constante d'intégration]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Le raccourci
+
+Au chapitre 1, calculer $\int_0^1 x^2\,dx$ a demandé une formule de somme et un passage à la limite. Ce chapitre montre qu’il suffit en fait de trouver une fonction $F$ telle que $F' = f$, puis de calculer $F(1) - F(0)$. Pour $x^2$, la fonction $F(x) = \frac{x^3}{3}$ convient, et $F(1) - F(0) = \frac{1}{3}$ : le résultat tombe en une ligne.
+
+Ce lien entre **aire** (intégrale) et **pente** (dérivée), deux notions qui semblent sans rapport, est le résultat central de l’analyse. On l’appelle le **théorème fondamental**.
+
+## Primitives
+
+<Definition titre="Primitive">
+    Soit $f$ définie sur un intervalle $I$. Une **primitive** de $f$ sur $I$ est une fonction $F$ dérivable sur $I$ telle que
+
+    $$
+    F'(x) = f(x) \quad \text{pour tout } x \in I.
+    $$
+</Definition>
+
+<Example titre="Retrouver une primitive en « dérivant à l’envers »">
+    - $f(x) = 2x$ : $F(x) = x^2$ convient, mais aussi $x^2 + 7$ ou $x^2 - \pi$.
+    - $f(x) = \cos x$ : $F(x) = \sin x$.
+    - $f(x) = e^{x}$ : $F(x) = e^x$.
+    - $f(x) = x^2$ : on pense à $x^3$, dont la dérivée est $3x^2$ ; il faut donc diviser par 3 : $F(x) = \frac{x^3}{3}$.
+</Example>
+
+<Theorem titre="Toutes les primitives à partir d’une seule">
+    Si $F$ est une primitive de $f$ sur un **intervalle** $I$, les primitives de $f$ sur $I$ sont exactement les fonctions $x \mapsto F(x) + C$, où $C$ est une constante réelle.
+</Theorem>
+
+<Solution titre="Pourquoi ?">
+    Si $G$ est une autre primitive, $(G - F)' = f - f = 0$ sur $I$. Une fonction de dérivée nulle sur un **intervalle** est constante (conséquence du théorème des accroissements finis), donc $G = F + C$.
+</Solution>
+
+<Warning titre="Le mot « intervalle » compte">
+    Sur $\mathbb{R}^*$, qui n’est pas un intervalle, la fonction égale à $\ln|x|$ pour $x < 0$ et à $\ln|x| + 5$ pour $x > 0$ a pour dérivée $\frac{1}{x}$ partout, sans être de la forme $\ln|x| + C$. On travaille donc toujours **sur un intervalle** où la fonction est définie.
+</Warning>
+
+<Example titre="Imposer une condition">
+    Trouver la primitive de $f(x) = 3x^2 - 4x + 1$ qui vaut 2 en $x = 1$.
+
+    Les primitives sont $F(x) = x^3 - 2x^2 + x + C$. La condition $F(1) = 1 - 2 + 1 + C = C = 2$ donne $F(x) = x^3 - 2x^2 + x + 2$.
+</Example>
+
+## L’aire cumulée
+
+Fixons $a$ et regardons l’aire sous $f$ entre $a$ et un point $x$ qui **bouge** :
+
+$$
+F(x) = \int_a^x f(t)\,dt.
+$$
+
+C’est une fonction de $x$ (la variable d’intégration s’appelle $t$ pour ne pas la confondre avec la borne). Quand $x$ avance d’un petit pas $h$, l’aire augmente d’une fine bande de largeur $h$ et de hauteur presque égale à $f(x)$ :
+
+$$
+F(x + h) - F(x) = \int_x^{x+h} f(t)\,dt \approx f(x) \cdot h, \qquad \text{donc} \qquad \frac{F(x+h) - F(x)}{h} \approx f(x).
+$$
+
+Le taux d’accroissement de $F$ tend vers $f(x)$ : **la dérivée de l’aire cumulée est la hauteur de la courbe**. Faites glisser $x$ dans l’animation et observez la pente de $F$ (pointillés) : elle est positive quand $f > 0$, nulle quand $f$ s’annule, négative quand $f < 0$.
+
+<Animation type="aire-cumulee" titre="Aire cumulée et primitive" params={{f: 'cos'}} />
+
+## Le théorème fondamental
+
+<Theorem titre="Théorème fondamental de l’analyse">
+    Soit $f$ continue sur un intervalle $I$ et $a \in I$. La fonction
+
+    $$
+    F(x) = \int_a^x f(t)\,dt
+    $$
+
+    est **la** primitive de $f$ sur $I$ qui s’annule en $a$. En particulier, toute fonction continue sur un intervalle admet des primitives.
+</Theorem>
+
+<Theorem titre="Calcul d’une intégrale" type="À retenir">
+    Si $f$ est continue sur $[a\,;\,b]$ et si $F$ est **n’importe quelle** primitive de $f$, alors
+
+    $$
+    \int_a^b f(x)\,dx = F(b) - F(a), \qquad \text{noté } \big[F(x)\big]_a^b.
+    $$
+</Theorem>
+
+<Solution titre="Pourquoi la primitive choisie n’a pas d’importance">
+    Deux primitives diffèrent d’une constante : $(F(b) + C) - (F(a) + C) = F(b) - F(a)$. La constante disparaît dans la différence, on prend donc la primitive la plus simple ($C = 0$).
+</Solution>
+
+<Example titre="Trois calculs immédiats">
+    $$
+    \int_0^1 x^2\,dx = \left[\frac{x^3}{3}\right]_0^1 = \frac{1}{3} - 0 = \frac{1}{3}
+    $$
+
+    $$
+    \int_0^\pi \sin x\,dx = \big[-\cos x\big]_0^\pi = -\cos\pi - (-\cos 0) = 1 + 1 = 2
+    $$
+
+    $$
+    \int_1^e \frac{dx}{x} = \big[\ln x\big]_1^e = 1 - 0 = 1
+    $$
+
+    Le deuxième calcul confirme l’aire de l’arche de sinus annoncée au chapitre 1.
+</Example>
+
+<Warning titre="Les parenthèses du crochet">
+    $\big[F(x)\big]_a^b = F(b) - F(a)$ : quand $F(a)$ est négatif ou est une somme, on l’écrit **entre parenthèses**. Exemple : $\big[x^2 - 3x\big]_{-1}^{2} = (4 - 6) - (1 + 3) = -2 - 4 = -6$, et non $-2 - 1 + 3$.
+</Warning>
+
+## Dériver une intégrale
+
+Le théorème fondamental se combine avec la dérivation des fonctions composées.
+
+<Property titre="Borne supérieure variable">
+    Si $f$ est continue et $u$ dérivable, alors
+
+    $$
+    G(x) = \int_a^{u(x)} f(t)\,dt \quad \Longrightarrow \quad G'(x) = u'(x)\,f\big(u(x)\big).
+    $$
+
+    Plus généralement, $\displaystyle \frac{d}{dx}\int_{v(x)}^{u(x)} f(t)\,dt = u'(x)f(u(x)) - v'(x)f(v(x))$.
+</Property>
+
+<Solution titre="Démonstration">
+    Avec $F$ primitive de $f$ : $G(x) = F(u(x)) - F(a)$, donc $G'(x) = u'(x)F'(u(x)) = u'(x)f(u(x))$. Pour deux bornes variables, $F(u(x)) - F(v(x))$ se dérive de même.
+</Solution>
+
+<Example titre="Une fonction sans primitive « explicite »">
+    La fonction $t \mapsto e^{-t^2}$ n’a pas de primitive exprimable avec les fonctions usuelles. Pourtant $G(x) = \int_0^{x} e^{-t^2}dt$ existe et $G'(x) = e^{-x^2}$. Avec une borne en $x^2$ :
+
+    $$
+    H(x) = \int_0^{x^2} e^{-t^2}dt \quad \Longrightarrow \quad H'(x) = 2x\,e^{-x^4}.
+    $$
+
+    C’est exactement ainsi qu’est définie la fonction de répartition de la loi normale, qu’on lit dans une table.
+</Example>
+
+<Warning titre="Dériver par rapport à la borne, pas à la variable muette">
+    Dans $\int_0^x \cos(t)\,dt$, on dérive par rapport à $x$ (la borne) : le résultat est $\cos x$, pas $-\sin t$ ni $\cos t$.
+</Warning>
+
+## Exercices
+
+<Exercise titre="Primitives à vue" niveau={1}>
+    Donner une primitive de : $f_1(x) = 4x^3 - 6x + 2$, $f_2(x) = \frac{1}{x^2}$ (sur $]0\,;\,+\infty[$), $f_3(x) = \sqrt{x}$, $f_4(x) = 3e^x - \sin x$.
+
+    <Solution>
+        - $F_1(x) = x^4 - 3x^2 + 2x$.
+        - $\frac{1}{x^2} = x^{-2}$, donc $F_2(x) = \frac{x^{-1}}{-1} = -\frac{1}{x}$.
+        - $\sqrt{x} = x^{1/2}$, donc $F_3(x) = \frac{x^{3/2}}{3/2} = \frac{2}{3}x\sqrt{x}$.
+        - $F_4(x) = 3e^x + \cos x$.
+
+        Vérification : on dérive chaque $F_i$ et on retrouve $f_i$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Calculs d’intégrales" niveau={1}>
+    Calculer $\displaystyle\int_{-1}^{2}(x^2 - 2x)\,dx$, $\displaystyle\int_0^{\pi/2}\cos x\,dx$ et $\displaystyle\int_1^4 \frac{dx}{\sqrt x}$.
+
+    <Solution>
+        - $\left[\frac{x^3}{3} - x^2\right]_{-1}^{2} = \left(\frac{8}{3} - 4\right) - \left(-\frac{1}{3} - 1\right) = -\frac{4}{3} + \frac{4}{3} = 0$. Les aires au-dessus et au-dessous de l’axe se compensent exactement.
+        - $\big[\sin x\big]_0^{\pi/2} = 1$.
+        - $\big[2\sqrt{x}\big]_1^4 = 4 - 2 = 2$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Dériver sans intégrer" niveau={2}>
+    Calculer la dérivée de $G(x) = \displaystyle\int_x^{2x} \frac{dt}{t}$ pour $x > 0$. Que peut-on en conclure ? Retrouver le résultat par un calcul direct.
+
+    <Solution>
+        Avec la formule à deux bornes : $G'(x) = 2 \cdot \frac{1}{2x} - 1 \cdot \frac{1}{x} = 0$. $G$ est donc constante sur $]0\,;\,+\infty[$.
+
+        Calcul direct : $G(x) = \ln(2x) - \ln x = \ln 2$. Pour tout $x > 0$, l’aire sous $\frac{1}{t}$ entre $x$ et $2x$ vaut $\ln 2$ : quand on va plus loin, la courbe est plus basse, mais l’intervalle est plus large, exactement dans les mêmes proportions.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Étude d’une fonction définie par une intégrale" niveau={3}>
+    Soit $\displaystyle F(x) = \int_0^x \frac{dt}{1 + t^4}$ pour $x \in \mathbb{R}$.
+
+    1. Justifier que $F$ est dérivable et donner ses variations.
+    2. Montrer que $F$ est impaire.
+    3. Montrer que $F(x) \le 1 + \int_1^x \frac{dt}{t^4}$ pour $x \ge 1$, et en déduire que $F$ est bornée.
+
+    <Solution>
+        1. $t \mapsto \frac{1}{1 + t^4}$ est continue sur $\mathbb{R}$ : par le théorème fondamental, $F$ est dérivable et $F'(x) = \frac{1}{1 + x^4} > 0$. $F$ est strictement croissante, et $F(0) = 0$.
+        2. Posons $G(x) = F(-x)$. Alors $G'(x) = -F'(-x) = -\frac{1}{1 + x^4} = -F'(x)$, donc $(G + F)' = 0$ et $G + F$ est constante, égale à $G(0) + F(0) = 0$. Ainsi $F(-x) = -F(x)$.
+        3. Pour $x \ge 1$ : $F(x) = \int_0^1 \frac{dt}{1+t^4} + \int_1^x \frac{dt}{1+t^4}$. Le premier morceau est $\le \int_0^1 1\,dt = 1$ et, sur $[1\,;\,x]$, $\frac{1}{1+t^4} \le \frac{1}{t^4}$. D’où $F(x) \le 1 + \left[-\frac{1}{3t^3}\right]_1^x = 1 + \frac{1}{3} - \frac{1}{3x^3} \le \frac{4}{3}$. Avec l’imparité, $|F| \le \frac{4}{3}$ sur $\mathbb{R}$.
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Primitives et théorème fondamental" questions={quizDe('fondamental')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Primitive">
+        $$
+        F' = f \text{ sur } I ; \quad \text{toutes les primitives : } F + C
+        $$
+    </Formula>
+    <Formula label="Théorème fondamental">
+        $$
+        \frac{d}{dx}\int_a^x f(t)\,dt = f(x) \quad (f \text{ continue})
+        $$
+    </Formula>
+    <Formula label="Calcul d’une intégrale">
+        $$
+        \int_a^b f(x)\,dx = \big[F(x)\big]_a^b = F(b) - F(a)
+        $$
+    </Formula>
+    <Formula label="Bornes variables">
+        $$
+        \frac{d}{dx}\int_{v(x)}^{u(x)} f(t)\,dt = u'(x)\,f(u(x)) - v'(x)\,f(v(x))
+        $$
+    </Formula>
+</Formulas>

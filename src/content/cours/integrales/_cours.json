@@ -1,0 +1,9 @@
+{
+  "titre": "Maîtriser les intégrales",
+  "matiere": "Mathématiques",
+  "semestre": "Autonomie",
+  "description": "Comprendre ce qu’est une intégrale puis savoir la calculer : aire et sommes de Riemann, primitives et théorème fondamental, propriétés, primitives usuelles, intégration par parties, changement de variable, fractions rationnelles, intégrales impropres et applications — avec exemples résolus, exercices corrigés, quiz et questions générées.",
+  "teinte": 175,
+  "horsProgramme": true,
+  "brouillon": false
+}

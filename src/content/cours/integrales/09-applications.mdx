@@ -1,0 +1,278 @@
+---
+titre: Applications
+resume: À quoi servent les intégrales — aire entre deux courbes, valeur moyenne et valeur efficace d’un signal, volumes de révolution, longueur d’une courbe, grandeurs physiques (distance, travail, charge), puis calcul approché par rectangles, trapèzes et Simpson avec leurs erreurs.
+tags: [aire entre courbes, valeur efficace, volume de révolution, longueur d'arc, travail, trapèzes, Simpson, intégration numérique]
+---
+
+import {quizDe} from './revision/donnees';
+
+## Le principe commun : découper puis sommer
+
+Toutes les applications reposent sur la même idée qu’au chapitre 1 : on découpe la grandeur cherchée en morceaux infinitésimaux faciles à calculer, puis on les additionne. Une aire, c’est une somme de bandes $f(x)\,dx$ ; un volume, une somme de tranches ; une distance, une somme de petits trajets $v(t)\,dt$. Savoir écrire **l’élément infinitésimal** est la compétence clé.
+
+## Aire entre deux courbes
+
+<Property titre="Aire entre deux courbes">
+    Si $f$ et $g$ sont continues sur $[a\,;\,b]$, l’aire du domaine compris entre leurs courbes est
+
+    $$
+    \mathcal{A} = \int_a^b |f(x) - g(x)|\,dx.
+    $$
+
+    Quand $f \ge g$ sur tout l’intervalle, c’est simplement $\int_a^b (f - g)$ : « celle du haut moins celle du bas ».
+</Property>
+
+<Figure legende="Aire entre y = x et y = x² : en haut la droite, en bas la parabole.">
+    <svg viewBox="0 0 260 200" role="img" aria-label="Domaine compris entre la droite y = x et la parabole y = x carré, entre 0 et 1">
+        <line x1="20" y1="180" x2="250" y2="180" stroke="currentColor" stroke-opacity="0.5" />
+        <line x1="30" y1="190" x2="30" y2="10" stroke="currentColor" stroke-opacity="0.5" />
+        <path d="M30 180 L 230 20 Q 130 180 30 180 Z" fill="var(--accent)" fill-opacity="0.3" />
+        <line x1="30" y1="180" x2="230" y2="20" stroke="currentColor" stroke-width="2" />
+        <path d="M30 180 Q 130 180 230 20" fill="none" stroke="var(--accent)" stroke-width="2" />
+        <text x="140" y="80" font-size="12" font-style="italic" fill="currentColor">y = x</text>
+        <text x="175" y="140" font-size="12" font-style="italic" fill="currentColor">y = x²</text>
+        <text x="230" y="195" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+    </svg>
+</Figure>
+
+<Example titre="Droite et parabole">
+    Les courbes $y = x$ et $y = x^2$ se coupent en $x = 0$ et $x = 1$, et $x \ge x^2$ entre les deux :
+
+    $$
+    \mathcal{A} = \int_0^1 (x - x^2)\,dx = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}.
+    $$
+</Example>
+
+<Theorem titre="Méthode" type="Méthode">
+    1. Trouver les points d’intersection en résolvant $f(x) = g(x)$.
+    2. Sur chaque intervalle entre deux intersections, déterminer laquelle est au-dessus (tester un point).
+    3. Intégrer « haut moins bas » sur chaque intervalle et additionner.
+</Theorem>
+
+## Valeur moyenne et valeur efficace
+
+En électricité et en traitement du signal, on résume un signal périodique $s$ de période $T$ par deux nombres.
+
+<Definition titre="Valeur moyenne et valeur efficace">
+    $$
+    \langle s \rangle = \frac{1}{T}\int_0^T s(t)\,dt, \qquad S_{\text{eff}} = \sqrt{\frac{1}{T}\int_0^T s(t)^2\,dt}.
+    $$
+
+    La valeur efficace est la tension continue qui dissiperait la même puissance moyenne dans une résistance ($P = \frac{U^2}{R}$).
+</Definition>
+
+<Example titre="Tension sinusoïdale">
+    Pour $u(t) = U_m\sin(\omega t)$, $T = \frac{2\pi}{\omega}$ : la moyenne est nulle et, avec $\sin^2 = \frac{1 - \cos 2\omega t}{2}$,
+
+    $$
+    U_{\text{eff}}^2 = \frac{1}{T}\int_0^T U_m^2\sin^2(\omega t)\,dt = \frac{U_m^2}{2}, \qquad U_{\text{eff}} = \frac{U_m}{\sqrt 2}.
+    $$
+
+    Le secteur à 230 V efficaces a donc une amplitude $U_m = 230\sqrt 2 \approx 325$ V.
+</Example>
+
+<Example titre="Signal en dents de scie">
+    $s(t) = t$ sur $[0\,;\,T[$, répété. Moyenne $\frac{1}{T}\cdot\frac{T^2}{2} = \frac{T}{2}$ ; efficace $\sqrt{\frac{1}{T}\cdot\frac{T^3}{3}} = \frac{T}{\sqrt 3}$.
+</Example>
+
+## Volumes de révolution
+
+<Property titre="Volume par tranches">
+    Si la section d’un solide par le plan d’abscisse $x$ a pour aire $S(x)$, son volume est $V = \int_a^b S(x)\,dx$.
+
+    En faisant tourner la courbe $y = f(x)$, $x \in [a\,;\,b]$, autour de l’axe des abscisses, chaque tranche est un disque de rayon $|f(x)|$ :
+
+    $$
+    V = \pi\int_a^b f(x)^2\,dx.
+    $$
+</Property>
+
+<Example titre="Volume de la boule">
+    La boule de rayon $R$ s’obtient en faisant tourner $y = \sqrt{R^2 - x^2}$ pour $x \in [-R\,;\,R]$ :
+
+    $$
+    V = \pi\int_{-R}^{R}(R^2 - x^2)\,dx = \pi\left[R^2x - \frac{x^3}{3}\right]_{-R}^{R} = \pi\left(2R^3 - \frac{2R^3}{3}\right) = \frac{4}{3}\pi R^3.
+    $$
+</Example>
+
+<Example titre="Volume d’un cône">
+    En faisant tourner $y = \frac{R}{h}x$ pour $x \in [0\,;\,h]$ : $V = \pi\frac{R^2}{h^2}\int_0^h x^2\,dx = \frac{\pi R^2 h}{3}$. On retrouve le « tiers du cylindre ».
+</Example>
+
+## Longueur d’une courbe
+
+<Property titre="Longueur d’arc">
+    Un petit morceau de courbe a pour longueur $\sqrt{dx^2 + dy^2} = \sqrt{1 + f'(x)^2}\,dx$ (Pythagore). Pour $f$ de classe $C^1$ :
+
+    $$
+    L = \int_a^b \sqrt{1 + f'(x)^2}\,dx.
+    $$
+</Property>
+
+<Example titre="Un arc de cercle">
+    $f(x) = \sqrt{1 - x^2}$ sur $[0\,;\,\frac{1}{2}]$ : $f'(x) = \frac{-x}{\sqrt{1 - x^2}}$, $1 + f'^2 = \frac{1}{1 - x^2}$, donc $L = \int_0^{1/2}\frac{dx}{\sqrt{1 - x^2}} = \arcsin\frac{1}{2} = \frac{\pi}{6}$ : l’arc d’angle $30°$ du cercle unité.
+</Example>
+
+<Remark titre="Des intégrales souvent difficiles">
+    La racine rend ces intégrales rarement calculables à la main (la longueur d’une ellipse n’a pas d’expression simple). On les calcule alors numériquement, avec les méthodes de la fin de ce chapitre.
+</Remark>
+
+## En physique
+
+| Grandeur | Élément infinitésimal | Intégrale |
+|---|---|---|
+| Distance parcourue | $v(t)\,dt$ | $d = \int_{t_1}^{t_2} v(t)\,dt$ |
+| Travail d’une force variable | $F(x)\,dx$ | $W = \int_{x_1}^{x_2} F(x)\,dx$ |
+| Charge électrique | $i(t)\,dt$ | $q = \int_{t_1}^{t_2} i(t)\,dt$ |
+| Énergie d’un signal | $s(t)^2\,dt$ | $E = \int s(t)^2\,dt$ |
+| Masse d’une tige de densité $\rho(x)$ | $\rho(x)\,dx$ | $m = \int_0^L \rho(x)\,dx$ |
+
+<Example titre="Travail d’un ressort">
+    Pour étirer un ressort de raideur $k$ de $0$ à $x_0$, la force à vaincre est $F(x) = kx$ :
+
+    $$
+    W = \int_0^{x_0} kx\,dx = \frac{1}{2}kx_0^2.
+    $$
+
+    C’est l’énergie potentielle élastique stockée dans le ressort.
+</Example>
+
+<Example titre="Charge d’un condensateur">
+    Un courant $i(t) = I_0 e^{-t/\tau}$ charge un condensateur. La charge totale apportée est $q = \int_0^{+\infty} I_0e^{-t/\tau}dt = I_0\tau$ (intégrale impropre, chapitre 8).
+</Example>
+
+## Calcul approché
+
+Quand on ne trouve pas de primitive, ou quand $f$ n’est connue que par des mesures, on approche l’intégrale numériquement. On découpe $[a\,;\,b]$ en $n$ morceaux de pas $h = \frac{b-a}{n}$ et on note $f_k = f(a + kh)$.
+
+<Property titre="Les trois méthodes">
+    $$
+    \text{Rectangles (gauche)} : \ h\sum_{k=0}^{n-1} f_k, \qquad \text{Trapèzes} : \ h\left(\frac{f_0 + f_n}{2} + \sum_{k=1}^{n-1} f_k\right)
+    $$
+
+    $$
+    \text{Simpson} \ (n \text{ pair}) : \ \frac{h}{3}\big(f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 2f_{n-2} + 4f_{n-1} + f_n\big)
+    $$
+</Property>
+
+| Méthode | Approximation de $f$ sur chaque morceau | Erreur | Exacte pour |
+|---|---|---|---|
+| Rectangles | constante | en $h$ | constantes |
+| Point milieu | constante (au milieu) | en $h^2$ | degré 1 |
+| Trapèzes | segment | en $h^2$ | degré 1 |
+| Simpson | arc de parabole | en $h^4$ | degré 3 |
+
+<Example titre="Comparer les méthodes sur ∫₀¹ eˣ dx = e − 1 ≈ 1,718282">
+    Avec $n = 2$ ($h = 0{,}5$), $f_0 = 1$, $f_1 = e^{0{,}5} \approx 1{,}648721$, $f_2 = e \approx 2{,}718282$ :
+
+    - rectangles à gauche : $0{,}5(1 + 1{,}648721) \approx 1{,}324$ (erreur $0{,}39$) ;
+    - trapèzes : $0{,}5\left(\frac{1 + 2{,}718282}{2} + 1{,}648721\right) \approx 1{,}754$ (erreur $0{,}036$) ;
+    - Simpson : $\frac{0{,}5}{3}(1 + 4 \times 1{,}648721 + 2{,}718282) \approx 1{,}718861$ (erreur $0{,}0006$).
+
+    Avec seulement trois valeurs de $f$, Simpson donne déjà trois chiffres exacts.
+</Example>
+
+Revenez à l’animation du chapitre 1 et comparez les méthodes : multiplier $n$ par 2 divise l’erreur des rectangles par 2, celle des trapèzes par 4.
+
+<Animation type="riemann" titre="Comparer les méthodes d’intégration numérique" params={{f: 'exp', n: 2, methode: 'trapezes'}} />
+
+<Remark titre="Ordre d’une méthode">
+    Une erreur « en $h^p$ » signifie qu’en divisant le pas par 2, l’erreur est divisée par $2^p$ : 2 pour les rectangles, 4 pour les trapèzes, 16 pour Simpson. C’est pourquoi les logiciels (et les calculatrices) utilisent des méthodes d’ordre élevé.
+</Remark>
+
+## Exercices
+
+<Exercise titre="Aire entre deux courbes" niveau={1}>
+    Calculer l’aire du domaine compris entre $y = x^2$ et $y = 2 - x^2$.
+
+    <Solution>
+        Intersections : $x^2 = 2 - x^2 \iff x = \pm 1$. Entre $-1$ et $1$, $2 - x^2 \ge x^2$ :
+
+        $$
+        \mathcal{A} = \int_{-1}^{1}(2 - 2x^2)\,dx = 2\int_0^1 (2 - 2x^2)\,dx = 2\left(2 - \frac{2}{3}\right) = \frac{8}{3}.
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Valeur efficace d’un signal redressé" niveau={2}>
+    Le signal $s(t) = |\sin t|$ est $\pi$-périodique. Calculer sa valeur moyenne et sa valeur efficace.
+
+    <Solution>
+        Moyenne : $\frac{1}{\pi}\int_0^\pi \sin t\,dt = \frac{2}{\pi} \approx 0{,}637$.
+
+        Efficace : $\frac{1}{\pi}\int_0^\pi \sin^2 t\,dt = \frac{1}{\pi}\cdot\frac{\pi}{2} = \frac{1}{2}$, donc $S_{\text{eff}} = \frac{1}{\sqrt 2}$, comme pour le sinus non redressé (le carré efface le signe).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Volume de révolution" niveau={2}>
+    Calculer le volume obtenu en faisant tourner $y = \sqrt x$, $x \in [0\,;\,4]$, autour de l’axe des abscisses, puis celui obtenu avec $y = e^{-x}$ sur $[0\,;\,+\infty[$.
+
+    <Solution>
+        - $V = \pi\int_0^4 x\,dx = 8\pi$ (un paraboloïde).
+        - $V = \pi\int_0^{+\infty} e^{-2x}dx = \frac{\pi}{2}$ : un solide infiniment long de volume fini.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Trapèzes et Simpson" niveau={2}>
+    Approcher $\displaystyle\int_0^1 \frac{dx}{1 + x^2} = \frac{\pi}{4}$ par la méthode des trapèzes avec $n = 2$, puis par Simpson avec $n = 2$. En déduire deux approximations de $\pi$.
+
+    <Solution>
+        $f_0 = 1$, $f_1 = \frac{1}{1{,}25} = 0{,}8$, $f_2 = 0{,}5$, $h = 0{,}5$.
+
+        - Trapèzes : $0{,}5\left(\frac{1 + 0{,}5}{2} + 0{,}8\right) = 0{,}775$, donc $\pi \approx 3{,}1$.
+        - Simpson : $\frac{0{,}5}{3}(1 + 3{,}2 + 0{,}5) = 0{,}78333$, donc $\pi \approx 3{,}1333$.
+
+        La vraie valeur $\frac{\pi}{4} = 0{,}785398$ : Simpson est dix fois plus précis.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Longueur d’une courbe" niveau={3}>
+    Calculer la longueur de la courbe $y = \frac{2}{3}x^{3/2}$ pour $x \in [0\,;\,3]$.
+
+    <Solution>
+        $f'(x) = x^{1/2}$, donc $\sqrt{1 + f'^2} = \sqrt{1 + x}$ :
+
+        $$
+        L = \int_0^3 \sqrt{1 + x}\,dx = \left[\frac{2}{3}(1 + x)^{3/2}\right]_0^3 = \frac{2}{3}(8 - 1) = \frac{14}{3}.
+        $$
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Applications" questions={quizDe('applications')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Aire entre deux courbes">
+        $$
+        \mathcal{A} = \int_a^b |f(x) - g(x)|\,dx
+        $$
+    </Formula>
+    <Formula label="Moyenne et efficace">
+        $$
+        \langle s\rangle = \frac{1}{T}\int_0^T s, \qquad S_{\text{eff}} = \sqrt{\frac{1}{T}\int_0^T s^2}, \qquad \text{sinus} : \frac{U_m}{\sqrt 2}
+        $$
+    </Formula>
+    <Formula label="Volume de révolution">
+        $$
+        V = \pi\int_a^b f(x)^2\,dx
+        $$
+    </Formula>
+    <Formula label="Longueur d’arc">
+        $$
+        L = \int_a^b \sqrt{1 + f'(x)^2}\,dx
+        $$
+    </Formula>
+    <Formula label="Trapèzes">
+        $$
+        h\left(\frac{f_0 + f_n}{2} + f_1 + \dots + f_{n-1}\right), \quad \text{erreur en } h^2
+        $$
+    </Formula>
+    <Formula label="Simpson">
+        $$
+        \frac{h}{3}\left(f_0 + 4f_1 + 2f_2 + \dots + 4f_{n-1} + f_n\right), \quad \text{erreur en } h^4
+        $$
+    </Formula>
+</Formulas>

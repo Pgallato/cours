@@ -28,7 +28,7 @@ const {Content, headings} = await render(chapitre.entry);
 const sections = headings.filter((h) => h.depth === 2);
 const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const matiere = chapitre.entry.data.matiere ?? cours.matiere;
-const semestre = chapitre.entry.data.semestre ?? cours.semestre;
+const semestre = cours.horsProgramme ? 'Hors programme' : chapitre.entry.data.semestre ?? cours.semestre;
 // Version audio facultative (scripts/generer-audio.py, qui tient à jour pistes-audio.json) :
 // le lecteur n'apparaît que pour les chapitres qui ont une piste
 const piste = (ch?: Chapitre) => (ch && (pistesAudio as string[]).includes(`${cours.id}/${ch.slug}`) ? `/audio/${cours.id}/${ch.slug}.mp3` : undefined);
@@ -70,7 +70,7 @@ const ref = {
             <div class="mb-4 flex items-start justify-between gap-2">
                 <a href={cours.url} class="group block">
                     <span class="text-xs font-semibold uppercase tracking-wider text-accent-ink">{cours.matiere}
-                        · {cours.semestre}</span>
+                        · {cours.horsProgramme ? 'Hors programme' : cours.semestre}</span>
                     <span class="mt-0.5 block font-display text-lg font-semibold leading-snug group-hover:underline">{cours.titre}</span>
                 </a>
                 <button type="button" class="bouton p-1.5! lg:hidden!" data-fermer-plan aria-label="Fermer le plan">
@@ -141,7 +141,7 @@ const ref = {
             <header class="mb-10 max-w-176">
                 <div class="mb-3 flex flex-wrap items-center gap-2" data-pagefind-ignore>
                     <span class="etiquette" data-pagefind-filter="matiere">{matiere}</span>
-                    <span class="etiquette bg-paper-3! text-ink-2!" data-pagefind-filter="semestre">{semestre}</span>
+                    <span class:list={['etiquette', cours.horsProgramme ? 'etiquette-hp' : 'bg-paper-3! text-ink-2!']} data-pagefind-filter="semestre">{semestre}</span>
                     <span class="inline-flex items-center gap-1 text-sm text-ink-3">
             <Icone nom="horloge" taille={15}/>
                         {chapitre.duree} min

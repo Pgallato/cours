@@ -26,6 +26,8 @@ export interface CoursComplet {
     semestre: string;
     description: string;
     teinte: number;
+    /** Cours d'approfondissement hors cursus (section à part du catalogue). */
+    horsProgramme: boolean;
     url: string;
     chapitres: Chapitre[];
     dureeTotale: number;
@@ -106,6 +108,7 @@ export async function tousLesCours(): Promise<CoursComplet[]> {
             semestre: c.data.semestre,
             description: c.data.description,
             teinte: c.data.teinte ?? teinteDepuis(c.data.matiere),
+            horsProgramme: c.data.horsProgramme,
             url,
             chapitres,
             dureeTotale: chapitres.reduce((s, ch) => s + ch.duree, 0),

@@ -5,12 +5,15 @@
  *   <Ordonner titre="Acquisition DHCP" etapes={['DHCPDISCOVER', 'DHCPOFFER', 'DHCPREQUEST', 'DHCPACK']}>Consigne…</Ordonner>
  */
 import {enLigne} from '~/lib/revision';
+import '~/lib/revision-katex';
 
 interface Props {
+    /** Formules `$…$` rendues en KaTeX (opt-in). */
+    maths?: boolean;
     etapes: string[];
     titre?: string;
 }
-const {etapes, titre = "Remettre dans l'ordre"} = Astro.props;
+const {etapes, titre = "Remettre dans l'ordre", maths = false} = Astro.props;
 ---
 
 <section class="ordo" data-ordonner aria-label={`Remettre dans l'ordre : ${titre}`} data-pagefind-ignore>
@@ -24,7 +27,7 @@ const {etapes, titre = "Remettre dans l'ordre"} = Astro.props;
     <ol class="ordo-liste">
         {etapes.map((e, i) => (
             <li class="ordo-item" data-rang={i}>
-                <span class="ordo-texte" set:html={enLigne(e)}/>
+                <span class="ordo-texte" set:html={enLigne(e, maths)}/>
                 <span class="ordo-fleches">
                     <button type="button" class="ordo-fleche" data-sens="-1" aria-label="Monter">↑</button>
                     <button type="button" class="ordo-fleche" data-sens="1" aria-label="Descendre">↓</button>

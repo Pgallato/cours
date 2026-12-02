@@ -1,0 +1,281 @@
+---
+titre: Intégration par parties
+resume: Intégrer un produit — formule de l’intégration par parties, choix de u et v′ (règle ALPES), IPP répétées, primitives de ln et arctan, IPP « en boucle » et relations de récurrence (intégrales de Wallis).
+tags: [intégration par parties, IPP, ALPES, produit, récurrence, Wallis, ln, arctan]
+---
+
+import {quizDe} from './revision/donnees';
+
+## L’idée
+
+La dérivée d’un produit est $(uv)' = u'v + uv'$. En intégrant cette égalité, on obtient une formule qui **échange** l’intégrale de $uv'$ contre celle de $u'v$. C’est utile quand $u'v$ est plus simple que $uv'$ : typiquement quand $u$ est un polynôme (sa dérivée baisse de degré) ou un logarithme (sa dérivée $\frac{1}{x}$ est une fraction simple).
+
+## La formule
+
+<Theorem titre="Intégration par parties (IPP)">
+    Soient $u$ et $v$ de classe $C^1$ sur $[a\,;\,b]$ (dérivables à dérivée continue). Alors
+
+    $$
+    \int_a^b u(x)\,v'(x)\,dx = \big[u(x)\,v(x)\big]_a^b - \int_a^b u'(x)\,v(x)\,dx.
+    $$
+
+    En primitives : $\int u v' = uv - \int u'v$.
+</Theorem>
+
+<Solution titre="Démonstration">
+    $uv$ est une primitive de $(uv)' = u'v + uv'$, donc $\big[uv\big]_a^b = \int_a^b u'v + \int_a^b uv'$. On isole $\int_a^b uv'$.
+</Solution>
+
+<Theorem titre="Mise en œuvre" type="Méthode">
+    1. Écrire l’intégrande comme un produit $u \times v'$.
+    2. Poser clairement les quatre fonctions : $u = \dots$, $u' = \dots$, $v' = \dots$, $v = \dots$ (une primitive, sans constante).
+    3. Appliquer la formule, crochet compris.
+    4. Calculer l’intégrale restante, qui doit être **plus simple** que celle de départ. Sinon, on a mal choisi.
+</Theorem>
+
+<Example titre="Le cas d’école : x eˣ">
+    $I = \int_0^1 x e^x\,dx$. On pose
+
+    $$
+    u = x, \quad u' = 1, \qquad v' = e^x, \quad v = e^x.
+    $$
+
+    Alors
+
+    $$
+    I = \big[x e^x\big]_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1.
+    $$
+</Example>
+
+<Example titre="Le mauvais choix">
+    Avec le choix inverse $u = e^x$, $v' = x$, on a $v = \frac{x^2}{2}$ et l’intégrale restante devient $\int \frac{x^2}{2}e^x$ : **plus compliquée** que celle de départ. On revient en arrière et on échange les rôles.
+</Example>
+
+## Choisir u et v′
+
+Le bon choix rend $u'$ plus simple que $u$, tout en gardant $v$ facile à calculer. La règle mnémotechnique **ALPES** classe les fonctions dans l’ordre de priorité pour le rôle de $u$ (celle qu’on dérive) :
+
+| Rang | Famille | Exemples | Pourquoi la dériver |
+|---|---|---|---|
+| A | Arc (fonctions réciproques) | $\arctan x$, $\arcsin x$ | leur dérivée est une fraction algébrique |
+| L | Logarithmes | $\ln x$, $\ln(1 + x)$ | leur dérivée est une fraction simple |
+| P | Polynômes | $x$, $x^2 - 1$ | le degré baisse à chaque dérivation |
+| E | Exponentielles | $e^x$, $e^{-2x}$ | s’intègrent facilement (rôle de $v'$) |
+| S | Sinus, cosinus | $\sin x$, $\cos 3x$ | s’intègrent facilement (rôle de $v'$) |
+
+<Remark titre="Utiliser la règle">
+    Dans le produit, la fonction qui arrive **la première** dans A-L-P-E-S joue le rôle de $u$. Pour $x\cos x$ : P avant S, donc $u = x$. Pour $x^2\ln x$ : L avant P, donc $u = \ln x$. Ce n’est qu’une aide : le vrai critère reste « l’intégrale restante est-elle plus simple ? ».
+</Remark>
+
+<Example titre="Polynôme × cosinus">
+    $\displaystyle\int_0^{\pi} x\cos x\,dx$ avec $u = x$, $u' = 1$, $v' = \cos x$, $v = \sin x$ :
+
+    $$
+    \int_0^\pi x\cos x\,dx = \big[x\sin x\big]_0^\pi - \int_0^\pi \sin x\,dx = 0 - 2 = -2.
+    $$
+</Example>
+
+<Example titre="Logarithme × polynôme">
+    $\displaystyle\int_1^e x^2\ln x\,dx$ avec $u = \ln x$, $u' = \frac{1}{x}$, $v' = x^2$, $v = \frac{x^3}{3}$ :
+
+    $$
+    \int_1^e x^2\ln x\,dx = \left[\frac{x^3}{3}\ln x\right]_1^e - \int_1^e \frac{x^3}{3}\cdot\frac{1}{x}\,dx = \frac{e^3}{3} - \left[\frac{x^3}{9}\right]_1^e = \frac{e^3}{3} - \frac{e^3 - 1}{9} = \frac{2e^3 + 1}{9}.
+    $$
+</Example>
+
+## Le « 1 » caché
+
+Pour intégrer $\ln$ ou $\arctan$ seuls, on les écrit comme un produit par $1$ : $u = \ln x$ et $v' = 1$.
+
+<Example titre="Primitive de ln">
+    $u = \ln x$, $u' = \frac{1}{x}$, $v' = 1$, $v = x$ :
+
+    $$
+    \int \ln x\,dx = x\ln x - \int x\cdot\frac{1}{x}\,dx = x\ln x - x + C.
+    $$
+</Example>
+
+<Example titre="Primitive de arctan">
+    $u = \arctan x$, $u' = \frac{1}{1 + x^2}$, $v' = 1$, $v = x$ :
+
+    $$
+    \int \arctan x\,dx = x\arctan x - \int \frac{x}{1 + x^2}\,dx = x\arctan x - \frac{1}{2}\ln(1 + x^2) + C.
+    $$
+
+    L’intégrale restante est une forme $\frac{u'}{u}$ (chapitre 4).
+</Example>
+
+## IPP répétées
+
+Quand $u$ est un polynôme de degré $n$, il faut $n$ intégrations par parties pour le faire disparaître.
+
+<Example titre="Deux IPP : x² eˣ">
+    Première IPP, $u = x^2$, $v' = e^x$ :
+
+    $$
+    \int x^2 e^x\,dx = x^2 e^x - \int 2x e^x\,dx.
+    $$
+
+    Deuxième IPP sur $\int 2x e^x$, $u = 2x$, $v' = e^x$ : $\int 2x e^x = 2xe^x - \int 2e^x = 2xe^x - 2e^x$. Donc
+
+    $$
+    \int x^2 e^x\,dx = (x^2 - 2x + 2)e^x + C.
+    $$
+
+    Vérification : $\big((x^2 - 2x + 2)e^x\big)' = (2x - 2)e^x + (x^2 - 2x + 2)e^x = x^2 e^x$. ✓
+</Example>
+
+<Remark titre="Raccourci pour polynôme × exponentielle">
+    Pour $\int P(x)e^{x}dx$, on peut chercher directement une primitive de la forme $Q(x)e^x$ avec $Q$ de même degré que $P$, et identifier les coefficients en dérivant : $Q' + Q = P$.
+</Remark>
+
+## L’IPP « en boucle »
+
+Avec $e^{ax}\cos(bx)$ ou $e^{ax}\sin(bx)$, aucune des deux fonctions ne se simplifie en la dérivant. Deux IPP font **réapparaître l’intégrale de départ**, et on la trouve en résolvant une équation.
+
+<Example titre="I = ∫ eˣ cos x dx">
+    Première IPP avec $u = \cos x$, $v' = e^x$ :
+
+    $$
+    I = e^x\cos x + \int e^x\sin x\,dx.
+    $$
+
+    Deuxième IPP sur $\int e^x \sin x$, en gardant **le même rôle** pour l’exponentielle ($u = \sin x$, $v' = e^x$) :
+
+    $$
+    \int e^x\sin x\,dx = e^x\sin x - \int e^x\cos x\,dx = e^x\sin x - I.
+    $$
+
+    En remplaçant : $I = e^x\cos x + e^x\sin x - I$, soit
+
+    $$
+    I = \frac{e^x(\cos x + \sin x)}{2} + C.
+    $$
+</Example>
+
+<Warning titre="Garder les mêmes rôles">
+    Si à la deuxième IPP on choisit cette fois $u = e^x$, on « défait » la première et on retombe sur $I = I$ : vrai, mais inutile.
+</Warning>
+
+<Remark titre="Avec les complexes">
+    On peut aussi écrire $e^x\cos x = \operatorname{Re}\big(e^{(1+i)x}\big)$ et intégrer l’exponentielle complexe : $\int e^{(1+i)x}dx = \frac{e^{(1+i)x}}{1 + i}$, dont la partie réelle redonne le résultat. C’est la méthode préférée en traitement du signal.
+</Remark>
+
+## Relations de récurrence
+
+L’IPP permet de relier une intégrale dépendant d’un entier $n$ à la même intégrale au rang $n - 1$ ou $n - 2$.
+
+<Example titre="Intégrales de Wallis">
+    $W_n = \int_0^{\pi/2} \sin^n x\,dx$. On a $W_0 = \frac{\pi}{2}$ et $W_1 = 1$. Pour $n \ge 2$, on écrit $\sin^n x = \sin^{n-1}x \cdot \sin x$ et on pose $u = \sin^{n-1}x$, $v' = \sin x$, donc $u' = (n-1)\sin^{n-2}x\cos x$, $v = -\cos x$ :
+
+    $$
+    W_n = \big[-\sin^{n-1}x\cos x\big]_0^{\pi/2} + (n-1)\int_0^{\pi/2}\sin^{n-2}x\cos^2 x\,dx.
+    $$
+
+    Le crochet est nul. Avec $\cos^2 x = 1 - \sin^2 x$ : $W_n = (n-1)(W_{n-2} - W_n)$, d’où
+
+    $$
+    W_n = \frac{n - 1}{n}\,W_{n-2}.
+    $$
+
+    Par exemple $W_2 = \frac{1}{2}\cdot\frac{\pi}{2} = \frac{\pi}{4}$, $W_3 = \frac{2}{3}$, $W_4 = \frac{3}{4}\cdot\frac{\pi}{4} = \frac{3\pi}{16}$.
+</Example>
+
+## Exercices
+
+<Exercise titre="Une IPP" niveau={1}>
+    Calculer $\displaystyle\int_0^{\pi/2} x\sin x\,dx$, $\displaystyle\int_1^e \ln x\,dx$ et $\displaystyle\int_0^1 x e^{-x}\,dx$.
+
+    <Solution>
+        - $u = x$, $v = -\cos x$ : $\big[-x\cos x\big]_0^{\pi/2} + \int_0^{\pi/2}\cos x = 0 + 1 = 1$.
+        - $\big[x\ln x - x\big]_1^e = (e - e) - (0 - 1) = 1$.
+        - $u = x$, $v = -e^{-x}$ : $\big[-xe^{-x}\big]_0^1 + \int_0^1 e^{-x} = -e^{-1} + 1 - e^{-1} = 1 - \frac{2}{e} \approx 0{,}264$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Choisir u" niveau={2}>
+    Donner une primitive de $x\ln x$, de $\frac{\ln x}{x^2}$ et de $x\arctan x$.
+
+    <Solution>
+        - $u = \ln x$, $v = \frac{x^2}{2}$ : $\frac{x^2}{2}\ln x - \int \frac{x}{2} = \frac{x^2}{2}\ln x - \frac{x^2}{4}$.
+        - $u = \ln x$, $v' = x^{-2}$, $v = -\frac{1}{x}$ : $-\frac{\ln x}{x} + \int \frac{1}{x^2} = -\frac{\ln x}{x} - \frac{1}{x} = -\frac{1 + \ln x}{x}$.
+        - $u = \arctan x$, $v = \frac{x^2}{2}$ : $\frac{x^2}{2}\arctan x - \frac{1}{2}\int \frac{x^2}{1 + x^2}$. Or $\frac{x^2}{1 + x^2} = 1 - \frac{1}{1 + x^2}$, d’où $\frac{x^2}{2}\arctan x - \frac{x}{2} + \frac{1}{2}\arctan x = \frac{(x^2 + 1)\arctan x - x}{2}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Deux IPP" niveau={2}>
+    Calculer $\displaystyle\int_0^{\pi} x^2\cos x\,dx$.
+
+    <Solution>
+        IPP 1 ($u = x^2$, $v = \sin x$) : $\big[x^2\sin x\big]_0^\pi - \int_0^\pi 2x\sin x = -2\int_0^\pi x\sin x$.
+
+        IPP 2 ($u = x$, $v = -\cos x$) : $\int_0^\pi x\sin x = \big[-x\cos x\big]_0^\pi + \int_0^\pi\cos x = \pi + 0 = \pi$.
+
+        Résultat : $-2\pi$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="En boucle" niveau={3}>
+    Calculer $\displaystyle J = \int_0^{\pi} e^{2x}\sin x\,dx$.
+
+    <Solution>
+        IPP 1 ($u = \sin x$, $v = \frac{e^{2x}}{2}$) : $J = \left[\frac{e^{2x}\sin x}{2}\right]_0^\pi - \frac{1}{2}\int_0^\pi e^{2x}\cos x = -\frac{1}{2}K$ avec $K = \int_0^\pi e^{2x}\cos x$.
+
+        IPP 2 sur $K$ ($u = \cos x$, $v = \frac{e^{2x}}{2}$) : $K = \left[\frac{e^{2x}\cos x}{2}\right]_0^\pi + \frac{1}{2}\int_0^\pi e^{2x}\sin x = \frac{-e^{2\pi} - 1}{2} + \frac{1}{2}J$.
+
+        Donc $J = -\frac{1}{2}\left(-\frac{e^{2\pi} + 1}{2} + \frac{J}{2}\right) = \frac{e^{2\pi} + 1}{4} - \frac{J}{4}$, soit $\frac{5}{4}J = \frac{e^{2\pi} + 1}{4}$ et
+
+        $$
+        J = \frac{e^{2\pi} + 1}{5}.
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Récurrence" niveau={3}>
+    Soit $I_n = \displaystyle\int_0^1 x^n e^x\,dx$. Montrer que $I_n = e - nI_{n-1}$ pour $n \ge 1$, puis calculer $I_3$.
+
+    <Solution>
+        $u = x^n$, $v = e^x$ : $I_n = \big[x^n e^x\big]_0^1 - n\int_0^1 x^{n-1}e^x = e - nI_{n-1}$.
+
+        $I_0 = e - 1$, $I_1 = e - (e - 1) = 1$, $I_2 = e - 2$, $I_3 = e - 3(e - 2) = 6 - 2e \approx 0{,}563$.
+    </Solution>
+</Exercise>
+
+## Vérifier
+
+<Quiz maths titre="Intégration par parties" questions={quizDe('ipp')} />
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="IPP">
+        $$
+        \int_a^b u\,v' = \big[uv\big]_a^b - \int_a^b u'\,v
+        $$
+    </Formula>
+    <Formula label="Choix de u (ALPES)">
+        $$
+        \text{Arc} \succ \text{Log} \succ \text{Polynôme} \succ \text{Exp} \succ \text{Sin/Cos}
+        $$
+    </Formula>
+    <Formula label="Primitives obtenues par IPP">
+        $$
+        \int \ln x = x\ln x - x, \qquad \int \arctan x = x\arctan x - \tfrac{1}{2}\ln(1 + x^2)
+        $$
+    </Formula>
+    <Formula label="Polynôme × exponentielle">
+        $$
+        \int x e^x = (x - 1)e^x, \qquad \int x^2e^x = (x^2 - 2x + 2)e^x
+        $$
+    </Formula>
+    <Formula label="En boucle">
+        $$
+        \int e^x\cos x = \frac{e^x(\cos x + \sin x)}{2}, \qquad \int e^x\sin x = \frac{e^x(\sin x - \cos x)}{2}
+        $$
+    </Formula>
+    <Formula label="Wallis">
+        $$
+        W_n = \int_0^{\pi/2}\sin^n x\,dx = \frac{n-1}{n}W_{n-2}, \quad W_0 = \frac{\pi}{2}, \ W_1 = 1
+        $$
+    </Formula>
+</Formulas>

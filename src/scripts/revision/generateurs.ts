@@ -7,6 +7,7 @@ import type {Generateur} from '~/lib/revision';
 
 const modules: Record<string, () => Promise<{generateurs: Record<string, Generateur>}>> = {
     microprocesseurs: () => import('../../content/cours/microprocesseurs/revision/generateurs'),
+    integrales: () => import('../../content/cours/integrales/revision/generateurs'),
 };
 
 export async function chargerGenerateur(id: string): Promise<Generateur | undefined> {
