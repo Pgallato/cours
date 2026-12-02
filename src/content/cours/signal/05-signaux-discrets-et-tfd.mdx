@@ -2,7 +2,7 @@
 titre: Signaux discrets et transformée de Fourier discrète
 resume: Signal discret et longueur, signaux discrets élémentaires, liens temps continu - temps discret, périodicité d'un signal échantillonné, énergie et puissance, TFTD, TFD et TFD inverse, propriétés, exemple de calcul et FFT.
 tags: [signal discret, échantillonnage, TFTD, TFD, FFT]
-duree: 10
+duree: 21
 sources: ["cours3.pdf p. 2–19"]
 ---
 
@@ -23,6 +23,23 @@ Le signal discret $x[n]$ est une suite de valeurs qui peuvent être issues :
 - d'une **séquence d'information discrète**, par exemple des données statistiques (variable $n$ discrète).
 
 Un signal discret est représenté en fonction du **numéro de l'échantillon** $n$, et non en fonction du temps. On utilise $x[n]$ pour représenter le signal discret au lieu de $x(t)$.
+
+{/* AJOUT : intuition + exemple (échantillonnage) */}
+
+<Remark titre="Intuition">
+    Échantillonner, c'est prendre une « photo » de la valeur du signal toutes les $T_e$ secondes et ne garder que cette liste de nombres. L'ordinateur ne connaît ni le temps ni la courbe : il connaît $x[0], x[1], x[2], \ldots$, numérotés par $n$. Pour revenir au temps réel, il suffit de se rappeler que l'échantillon $n$ a été pris à l'instant $t = nT_e$.
+</Remark>
+
+<Example titre="Échantillonner un cosinus">
+    On échantillonne $x(t) = \cos(2\pi \cdot 5\, t)$ à $F_e = 100\ \text{Hz}$, donc $T_e = 0{,}01\ \text{s}$ :
+
+    $$
+    x[n] = \cos(2\pi \cdot 5 \cdot n \cdot 0{,}01) = \cos(0{,}1\pi\, n)
+    $$
+
+    $x[0] = \cos 0 = 1$ ; $x[1] = \cos(0{,}1\pi) \approx 0{,}951$ ; $x[2] = \cos(0{,}2\pi) \approx 0{,}809$ ; $x[3] = \cos(0{,}3\pi) \approx 0{,}588$… L'échantillon $x[3]$ correspond à l'instant $t = 3 \times 0{,}01 = 0{,}03\ \text{s}$.
+</Example>
+
 
 <Definition titre="Longueur d'un signal discret">
     La longueur du signal indique le nombre d'échantillons du signal discret :
@@ -227,6 +244,19 @@ Un signal discret est représenté en fonction du **numéro de l'échantillon** 
     </svg>
 </Figure>
 
+{/* AJOUT : exemple (combiner échelons et impulsions) */}
+
+<Example titre="Fabriquer une porte avec deux échelons">
+    $u[n] - u[n - 3]$ vaut $1 - 0 = 1$ pour $n = 0, 1, 2$ (le premier échelon a démarré, pas le second) et $1 - 1 = 0$ pour $n \ge 3$ (les deux ont démarré). Pour $n < 0$, les deux sont nuls. Donc :
+
+    $$
+    u[n] - u[n - 3] = \delta[n] + \delta[n - 1] + \delta[n - 2]
+    $$
+
+    C'est une porte de 3 échantillons qui commence en $n = 0$.
+</Example>
+
+
 {/* FOND ? cours3.pdf p. 8 : la condition « a < 1 » ne suffit pas pour une exponentielle décroissante (a = −2 la vérifie) ; on attend 0 < a < 1 (ou |a| < 1 pour une décroissance en module). Signalé, non corrigé. */}
 
 <Definition titre="Exponentielle décroissante causale">
@@ -324,6 +354,13 @@ Un signal numérique est défini par un nombre d'échantillons $N$ prélevés à
     \text{Nombre d'échantillons : } N = t \times F_e = \frac{t}{T_e}
     $$
 </Theorem>
+
+{/* AJOUT : exemple numérique (durée, nombre d'échantillons) */}
+
+<Example titre="Un enregistrement audio">
+    Un CD audio est échantillonné à $F_e = 44{,}1\ \text{kHz}$. Deux secondes de son contiennent $N = t \times F_e = 2 \times 44\,100 = 88\,200$ échantillons, pris toutes les $T_e = \frac{1}{44\,100} \approx 22{,}7\ \mu\text{s}$.
+</Example>
+
 
 <Figure legende="N points prélevés à la période Te = 1/Fe" page="cours3.pdf p. 9">
     <svg viewBox="0 0 300 130" role="img" aria-label="Signal échantillonné : N points espacés de Te = 1/Fe ; la durée du signal est t = N·Te">
@@ -426,6 +463,21 @@ $$
     k = 1, \ \mathbb{N} = 20
     $$
 </Example>
+
+{/* AJOUT : méthode + exemples (période d'un signal échantillonné) */}
+
+<Theorem type="Méthode" titre="Trouver la période N">
+    1. Calculer le rapport $\dfrac{f_0}{F_e}$.
+    2. L'écrire sous forme de **fraction irréductible** $\dfrac{k}{N}$.
+    3. Le dénominateur $N$ est la période (en nombre d'échantillons) ; le numérateur $k$ est le nombre de périodes du signal continu parcourues pendant ces $N$ échantillons.
+    4. Si le rapport n'est **pas un nombre rationnel**, aucun $N$ entier ne convient : $x[n]$ n'est pas périodique.
+</Theorem>
+
+<Example titre="Deux cas moins simples">
+    - $f_0 = 15\ \text{Hz}$, $F_e = 100\ \text{Hz}$ : $\frac{f_0}{F_e} = \frac{15}{100} = \frac{3}{20}$. Donc $N = 20$ et $k = 3$ : le motif de 20 échantillons se répète, et il couvre exactement 3 périodes du cosinus.
+    - $x[n] = \cos(n)$ : on a $2\pi\frac{f_0}{F_e} = 1$, soit $\frac{f_0}{F_e} = \frac{1}{2\pi}$, qui n'est pas une fraction d'entiers ($\pi$ est irrationnel). Ce signal échantillonné **n'est pas périodique**, bien que le cosinus de départ le soit.
+</Example>
+
 
 <Figure legende="Échantillonnage de la fonction cosinus : k = 1, N = 20" page="cours3.pdf p. 10">
     <svg viewBox="0 0 340 130" role="img" aria-label="Échantillonnage de cos(2π·5t) à Fe = 100 Hz entre 0 et 0,5 s : le motif de N = 20 échantillons se répète">
@@ -558,6 +610,19 @@ $$
 
 $N$ : nombre d'échantillons.
 
+{/* AJOUT : exemple résolu (énergie, puissance) */}
+
+<Example titre="Énergie et puissance de x[n] = {1, 2, 1, 0}">
+    On considère les $N = 4$ échantillons $x[0..3] = 1, 2, 1, 0$ :
+
+    $$
+    x_{av} = \frac{1 + 2 + 1 + 0}{4} = 1, \qquad E = 1^2 + 2^2 + 1^2 + 0^2 = 6, \qquad P_{moy} = \frac{6}{4} = 1{,}5
+    $$
+
+    Les formules sont celles du temps continu où l'intégrale devient une somme.
+</Example>
+
+
 ## Transformée de Fourier à temps discret (TFTD)
 
 Signal échantillonné à la période $T_e$ :
@@ -591,6 +656,29 @@ $$
     - On peut montrer que $X(f)$ est périodique de période $F = 1$.
     - L'information fréquentielle est localisée dans l'intervalle de fréquence normalisée $f \in \left[-\frac{1}{2}, \frac{1}{2}\right]$.
 </Definition>
+
+{/* AJOUT : intuition + exemple (TFTD) */}
+
+<Remark titre="Pourquoi une période égale à 1 ?">
+    Avec $T_e = 1$, la fréquence $f$ de la TFTD est une **fréquence normalisée** : $f = \frac{f_{\text{réelle}}}{F_e}$. Une fréquence $f$ et une fréquence $f + 1$ donnent exactement les mêmes échantillons, car $e^{-j2\pi(f + 1)n} = e^{-j2\pi f n}\, e^{-j2\pi n} = e^{-j2\pi f n}$ ($n$ entier). Les échantillons ne permettent donc pas de les distinguer, et $X(f)$ se répète tous les 1. L'intervalle utile $\left[-\frac12, \frac12\right]$ correspond, en hertz, à $\left[-\frac{F_e}{2}, \frac{F_e}{2}\right]$.
+</Remark>
+
+<Example titre="TFTD de deux impulsions">
+    Soit $x[n] = \delta[n] + \delta[n - 1]$ (deux échantillons égaux à 1, en $n = 0$ et $n = 1$). La somme n'a que deux termes :
+
+    $$
+    X(f) = 1 \cdot e^{0} + 1 \cdot e^{-j2\pi f} = 1 + e^{-j2\pi f}
+    $$
+
+    On met en facteur $e^{-j\pi f}$ et on utilise $e^{ju} + e^{-ju} = 2\cos u$ :
+
+    $$
+    X(f) = e^{-j\pi f}\left(e^{j\pi f} + e^{-j\pi f}\right) = 2\cos(\pi f)\, e^{-j\pi f} \quad\Rightarrow\quad |X(f)| = 2|\cos(\pi f)|
+    $$
+
+    $|X(0)| = 2$ et $|X(\tfrac12)| = 0$ : ce signal contient surtout des basses fréquences. On retrouvera ce calcul avec les [filtres numériques](/cours/signal/filtres-numeriques/).
+</Example>
+
 
 <Figure legende="TFTD : x[n] est caractérisé par ce contenu fréquentiel" page="cours3.pdf p. 13">
     <svg viewBox="0 0 300 120" role="img" aria-label="TFTD X(f) : fonction continue et périodique de période 1 ; le contenu fréquentiel est caractérisé sur [−1/2, 1/2]">
@@ -643,6 +731,27 @@ Pour obtenir $L$ valeurs pour la fréquence, on écrit $f_k = \dfrac{k}{L}$, ave
     C'est une suite de $N$ termes $X(0), X(2), \ldots, X(N-1)$.
 </Definition>
 
+{/* AJOUT : intuition + exemple + piège (TFD) */}
+
+<Remark titre="Intuition">
+    La TFD n'est rien d'autre que la TFTD **lue en $N$ points** régulièrement espacés : $X(k) = X(f)$ pour $f = \frac{k}{N}$. Chaque indice $k$ correspond à une fréquence réelle :
+
+    $$
+    f_k = k\,\frac{F_e}{N}
+    $$
+
+    L'écart $\frac{F_e}{N}$ entre deux points est la **résolution** en fréquence : plus on prend d'échantillons, plus le spectre est fin.
+</Remark>
+
+<Example titre="À quelles fréquences correspondent les X(k) ?">
+    $N = 4$ échantillons pris à $F_e = 1000\ \text{Hz}$ : $\frac{F_e}{N} = 250\ \text{Hz}$. $X(0)$, $X(1)$, $X(2)$, $X(3)$ correspondent à $0$, $250$, $500$ et $750\ \text{Hz}$.
+</Example>
+
+<Warning titre="La deuxième moitié des X(k)">
+    Comme la TFTD est périodique de période 1, l'indice $k = 3$ (fréquence $\frac34$) représente aussi la fréquence $\frac34 - 1 = -\frac14$. Dans l'exemple ci-dessus, $X(3)$ correspond donc à $-250\ \text{Hz}$ plutôt qu'à $750\ \text{Hz}$ (au-delà de $\frac{F_e}{2}$). En général, les indices $k > \frac{N}{2}$ sont les **fréquences négatives**.
+</Warning>
+
+
 ## TFD inverse
 
 {/* FOND ? cours3.pdf p. 16 : dans la TFD inverse, la somme doit porter sur k (k = 0 … N − 1) et la formule vaut pour n ∈ [0, …, N − 1] ; la diapo écrit la somme sur n et « k ∈ [0, …, N − 1] ». Signalé, non corrigé. */}
@@ -652,6 +761,19 @@ Pour obtenir $L$ valeurs pour la fréquence, on écrit $f_k = \dfrac{k}{L}$, ave
     x[n] = \frac{1}{N} \sum_{n=0}^{N-1} X(k) \exp\left(j \cdot 2\pi \cdot n \cdot \frac{k}{N}\right), \quad k \in [0, 1, \ldots, N-1]
     $$
 </Definition>
+
+{/* AJOUT : exemple (TFD inverse) */}
+
+<Example titre="Retrouver un échantillon">
+    Avec $X(k) = \{4, -2j, 0, 2j\}$ (TFD calculée plus bas) et $N = 4$, on retrouve $x[1]$ en sommant sur $k$ avec $e^{j2\pi k/4} = j^k$ :
+
+    $$
+    x[1] = \frac{1}{4}\left(4 \cdot 1 + (-2j)\cdot j + 0 \cdot (-1) + 2j \cdot (-j)\right) = \frac{1}{4}(4 + 2 + 0 + 2) = 2
+    $$
+
+    On retrouve bien $x[1] = 2$ (rappel : $j^2 = -1$, donc $-2j \cdot j = 2$ et $2j \cdot (-j) = 2$).
+</Example>
+
 
 ## Propriétés de la TFD et de la TFTD
 
@@ -690,12 +812,105 @@ Pour obtenir $L$ valeurs pour la fréquence, on écrit $f_k = \dfrac{k}{L}$, ave
     $$
 </Example>
 
+{/* AJOUT : méthode + détail du calcul (TFD à la main) */}
+
+<Theorem type="Méthode" titre="Calculer une TFD à la main (N = 4)">
+    Pour $N = 4$, les exponentielles $e^{-j2\pi kn/4} = (-j)^{kn}$ ne prennent que quatre valeurs : $1$, $-j$, $-1$, $j$ (qui se répètent). On les place dans un tableau, puis chaque $X(k)$ est la somme de la ligne $k$ multipliée terme à terme par $x[0], x[1], x[2], x[3]$.
+
+    | | $n = 0$ | $n = 1$ | $n = 2$ | $n = 3$ |
+    |---|---|---|---|---|
+    | $k = 0$ | $1$ | $1$ | $1$ | $1$ |
+    | $k = 1$ | $1$ | $-j$ | $-1$ | $j$ |
+    | $k = 2$ | $1$ | $-1$ | $1$ | $-1$ |
+    | $k = 3$ | $1$ | $j$ | $-1$ | $-j$ |
+</Theorem>
+
+<Example titre="L'exemple précédent, pas à pas">
+    Avec $x = \{1, 2, 1, 0\}$ et le tableau :
+
+    $$
+    \begin{aligned}
+    X[0] &= 1 + 2 + 1 + 0 = 4 \\
+    X[1] &= 1 + 2(-j) + 1(-1) + 0(j) = 1 - 2j - 1 = -2j \\
+    X[2] &= 1 + 2(-1) + 1(1) + 0(-1) = 1 - 2 + 1 = 0 \\
+    X[3] &= 1 + 2(j) + 1(-1) + 0(-j) = 1 + 2j - 1 = 2j
+    \end{aligned}
+    $$
+
+    **Vérifications.** $X[0] = 4$ est la somme des échantillons (toujours vrai). $X[3] = \overline{X[1]}$, comme attendu pour un signal réel (fréquences $\pm\frac14$). Parseval : $\sum |x[n]|^2 = 6$ et $\frac{1}{4}\sum|X[k]|^2 = \frac{16 + 4 + 0 + 4}{4} = 6$.
+</Example>
+
+
 ## Transformée de Fourier rapide (FFT)
 
 <Definition titre="Transformée de Fourier rapide (TFR, ou FFT)">
     - La transformée de Fourier rapide est simplement un **algorithme** permettant de réduire le nombre d'opérations, en particulier le nombre de multiplications, pour calculer la TFD. Ce temps de calcul est en effet primordial pour réaliser des systèmes numériques en « temps réel ».
     - Il existe différents algorithmes de TFR. Le plus connu est l'algorithme de **Cooley-Tukey**.
 </Definition>
+
+{/* AJOUT : ordre de grandeur (FFT) */}
+
+<Remark titre="Pourquoi c'est important">
+    Le calcul direct de la TFD demande environ $N^2$ multiplications complexes ; l'algorithme de Cooley-Tukey (pour $N$ puissance de 2) en demande environ $\frac{N}{2}\log_2 N$. Pour $N = 1024$ : $1\,048\,576$ contre $512 \times 10 = 5\,120$, soit environ **200 fois moins**. Le résultat est exactement le même que la TFD : seule la façon de le calculer change.
+</Remark>
+
+{/* AJOUT : exercices */}
+
+## Exercices d'application
+
+<Exercise titre="Échantillons et périodicité" niveau={1}>
+    Un convertisseur échantillonne à $F_e = 8\ \text{kHz}$.
+
+    1. Quelle durée représentent $4000$ échantillons ?
+    2. Donner la période $N$ (en échantillons) de $\cos(2\pi f_0 t)$ échantillonné, pour $f_0 = 1\ \text{kHz}$, $f_0 = 3\ \text{kHz}$, $f_0 = 1{,}5\ \text{kHz}$.
+
+    <Solution>
+        1. $t = \frac{N}{F_e} = \frac{4000}{8000} = 0{,}5\ \text{s}$.
+        2. On simplifie $\frac{f_0}{F_e}$ :
+            - $\frac{1}{8}$ : $N = 8$ ($k = 1$), huit échantillons par période ;
+            - $\frac{3}{8}$ : $N = 8$ ($k = 3$), le motif de 8 échantillons couvre 3 périodes du cosinus ;
+            - $\frac{1{,}5}{8} = \frac{3}{16}$ : $N = 16$ ($k = 3$).
+    </Solution>
+</Exercise>
+
+<Exercise titre="TFD d'un cosinus échantillonné" niveau={2}>
+    Soit $x = \{1, 0, -1, 0\}$ ($N = 4$).
+
+    1. Calculer $X(k)$ avec le tableau de la méthode.
+    2. Vérifier le théorème de Parseval.
+    3. Sachant que $x[n] = \cos\left(\frac{\pi n}{2}\right)$, interpréter les indices non nuls.
+
+    <Solution>
+        1. Chaque ligne du tableau multipliée par $(1, 0, -1, 0)$ ne garde que les colonnes $n = 0$ et $n = 2$ :
+            - $X[0] = 1 - 1 = 0$ ;
+            - $X[1] = 1 - (-1) = 2$ ;
+            - $X[2] = 1 - 1 = 0$ ;
+            - $X[3] = 1 - (-1) = 2$.
+
+            Donc $X(k) = \{0, 2, 0, 2\}$.
+        2. $\sum|x[n]|^2 = 1 + 0 + 1 + 0 = 2$ et $\frac{1}{4}(0 + 4 + 0 + 4) = 2$.
+        3. $\cos\left(\frac{\pi n}{2}\right) = \cos\left(2\pi \cdot \frac14 \cdot n\right)$ a pour fréquence normalisée $\frac14$. On trouve des raies en $k = 1$ (fréquence $\frac14$) et $k = 3$ (fréquence $\frac34$, c'est-à-dire $-\frac14$) : les deux moitiés du cosinus, comme pour le spectre bilatéral d'une série de Fourier. $X[0] = 0$ car la valeur moyenne est nulle.
+    </Solution>
+</Exercise>
+
+<Exercise titre="TFD, module et phase" niveau={3}>
+    Soit $x = \{1, 1, 0, 0\}$.
+
+    1. Calculer les $X(k)$, puis leurs modules et leurs phases.
+    2. Vérifier Parseval.
+    3. Retrouver $x[0]$ par la TFD inverse.
+
+    <Solution>
+        1. Seules les colonnes $n = 0$ et $n = 1$ comptent :
+            - $X[0] = 1 + 1 = 2$ : module 2, phase 0 ;
+            - $X[1] = 1 + (-j) = 1 - j$ : module $\sqrt{1 + 1} = \sqrt2$, phase $-\frac{\pi}{4}$ ;
+            - $X[2] = 1 + (-1) = 0$ ;
+            - $X[3] = 1 + j$ : module $\sqrt2$, phase $+\frac{\pi}{4}$ (conjugué de $X[1]$).
+        2. $\sum|x[n]|^2 = 2$ et $\frac{1}{4}(4 + 2 + 0 + 2) = 2$.
+        3. Pour $n = 0$, toutes les exponentielles valent 1 : $x[0] = \frac{1}{4}\left(2 + (1 - j) + 0 + (1 + j)\right) = \frac{4}{4} = 1$.
+    </Solution>
+</Exercise>
+
 
 ## Fiche récapitulative
 

@@ -2,7 +2,7 @@
 titre: Transformée en Z et systèmes linéaires discrets
 resume: Transformée en Z, région de convergence, table et propriétés ; systèmes LTI à temps discret, convolution discrète, équation aux différences, fonction de transfert H(z), pôles, zéros, gain statique et stabilité.
 tags: [transformée en Z, région de convergence, convolution, fonction de transfert, pôles, stabilité]
-duree: 11
+duree: 19
 sources: ["cours3.pdf p. 20–32"]
 ---
 
@@ -27,6 +27,23 @@ sources: ["cours3.pdf p. 20–32"]
     TZ\{x[n]\} = X(z) = \sum_{n=0}^{+\infty} x[n] z^{-n}
     $$
 </Definition>
+
+{/* AJOUT : intuition + exemple (transformée en Z) */}
+
+<Remark titre="Intuition : z⁻ⁿ est une étiquette de position">
+    La TZ range chaque échantillon $x[n]$ derrière une puissance $z^{-n}$ qui indique sa position : $z^{0}$ pour l'échantillon $n = 0$, $z^{-1}$ pour $n = 1$, etc. Multiplier par $z^{-1}$ décale donc toutes les étiquettes d'un cran : c'est un **retard d'un échantillon**. Cette écriture transforme les décalages en multiplications et les convolutions en produits, ce qui rend les systèmes discrets beaucoup plus simples à étudier.
+</Remark>
+
+<Example titre="TZ d'un signal de longueur finie">
+    $x[0..3] = 2, 0, -1, 3$ (nul ailleurs). On remplace chaque échantillon par « valeur $\times z^{-n}$ » :
+
+    $$
+    X(z) = 2 + 0 \cdot z^{-1} - 1 \cdot z^{-2} + 3z^{-3} = 2 - z^{-2} + 3z^{-3}
+    $$
+
+    Inversement, on relit directement $x[n]$ sur les coefficients d'un polynôme en $z^{-1}$. La somme est finie : elle converge pour tout $z \ne 0$ (en $z = 0$, $z^{-2}$ et $z^{-3}$ n'existent pas).
+</Example>
+
 
 Applications principales de la TZ :
 
@@ -103,6 +120,14 @@ Applications principales de la TZ :
     - Zéro : $z = 0$ (racine du numérateur).
 </Example>
 
+{/* AJOUT : exemples numériques (aⁿu[n]) */}
+
+<Example titre="Deux cas particuliers">
+    - $a = 0{,}5$ : $x[n] = (0{,}5)^n u[n] = 1, 0{,}5, 0{,}25, \ldots$ a pour TZ $\dfrac{z}{z - 0{,}5}$, avec la RDC $|z| > 0{,}5$.
+    - $a = 1$ : $a^n u[n] = u[n]$, d'où $TZ\{u[n]\} = \dfrac{z}{z - 1}$ pour $|z| > 1$. On retrouve la ligne de l'échelon dans la table ci-dessous.
+</Example>
+
+
 <Figure legende="RDC de aⁿu[n] : extérieur du disque de rayon |a|" page="cours3.pdf p. 22">
     <svg viewBox="0 0 200 170" role="img" aria-label="Pour x[n] = aⁿu[n] : la région de convergence est l’extérieur du disque de rayon |a| ; zéro en 0, pôle en a">
     <defs>
@@ -137,6 +162,21 @@ Applications principales de la TZ :
 | $r^n \cos[\Omega_0 n] u[n]$ | $\frac{1 - r\cos\Omega_0 z^{-1}}{1 - 2r\cos\Omega_0 z^{-1} + r^2 z^{-2}}$ | $\lvert z \rvert > r$ |
 | $r^n \sin[\Omega_0 n] u[n]$ | $\frac{r\sin\Omega_0 z^{-1}}{1 - 2r\cos\Omega_0 z^{-1} + r^2 z^{-2}}$ | $\lvert z \rvert > r$ |
 
+{/* AJOUT : piège + exemple (utiliser la table) */}
+
+<Warning titre="Même formule, signaux différents">
+    $a^n u[n]$ et $-a^n u[-n - 1]$ ont la même expression $\frac{z}{z - a}$ : seule la **région de convergence** les distingue ($|z| > |a|$ pour le premier, $|z| < |a|$ pour le second). Pour les signaux causaux de ce cours, on prend toujours l'extérieur du disque.
+</Warning>
+
+<Example titre="Combiner la table et la linéarité">
+    Soit $x[n] = 2\,(0{,}5)^n u[n] + \delta[n - 1]$. On transforme chaque morceau avec la table, puis on additionne :
+
+    $$
+    X(z) = 2 \cdot \frac{z}{z - 0{,}5} + z^{-1}, \qquad |z| > 0{,}5
+    $$
+</Example>
+
+
 ## Propriétés de la TZ
 
 <Property titre="Propriétés">
@@ -169,6 +209,13 @@ Applications principales de la TZ :
 
     $h[n]$ : réponse impulsionnelle.
 </Definition>
+
+{/* AJOUT : intuition (convolution discrète) */}
+
+<Remark titre="Intuition">
+    La réponse impulsionnelle $h[n]$ est la « signature » du système : c'est ce qu'il produit quand on lui envoie une seule impulsion $\delta[n]$. Un signal d'entrée étant une suite d'impulsions de hauteurs $x[0], x[1], \ldots$, chaque échantillon $x[k]$ déclenche une copie de $h$ **multipliée par $x[k]$ et décalée de $k$**. La sortie est la somme de toutes ces copies : c'est exactement ce qu'écrit la convolution.
+</Remark>
+
 
 La **convolution en temps discret** a les mêmes propriétés qu'en temps continu. Convolution par une impulsion de Dirac : $x(n) * \delta(n - m) = x(n - m)$.
 
@@ -247,6 +294,29 @@ $$
     </svg>
 </Figure>
 
+{/* AJOUT : méthode + vérification (convolution) */}
+
+<Theorem type="Méthode" titre="Calculer une convolution courte">
+    1. Écrire $y_n = h_0 x_n + h_1 x_{n-1} + h_2 x_{n-2} + \cdots$, avec $x_m = 0$ quand $m$ sort du signal.
+    2. Calculer $y_0, y_1, \ldots$ jusqu'à l'indice $\text{taille}(h) + \text{taille}(x) - 2$ ; au-delà, tout est nul.
+    3. **Vérifier** avec la TZ : la convolution devient un produit, donc les coefficients de $Y(z) = H(z)X(z)$ doivent redonner les $y_n$.
+</Theorem>
+
+<Example titre="Vérification de l'exemple précédent par la TZ">
+    $H(z) = 0{,}1 + 0{,}2z^{-1} + 0{,}1z^{-2}$ et $X(z) = 1 + z^{-1}$. On développe le produit en distribuant :
+
+    $$
+    Y(z) = (0{,}1 + 0{,}2z^{-1} + 0{,}1z^{-2})(1 + z^{-1}) = 0{,}1 + (0{,}1 + 0{,}2)z^{-1} + (0{,}2 + 0{,}1)z^{-2} + 0{,}1z^{-3}
+    $$
+
+    $$
+    Y(z) = 0{,}1 + 0{,}3z^{-1} + 0{,}3z^{-2} + 0{,}1z^{-3}
+    $$
+
+    On lit $y = \{0{,}1 ;\ 0{,}3 ;\ 0{,}3 ;\ 0{,}1\}$ : c'est le résultat obtenu échantillon par échantillon.
+</Example>
+
+
 ## Fonction de transfert
 
 {/* FOND ? cours3.pdf p. 28 : « H(z) = TZ{x[n]} » ; la fonction de transfert est la TZ de la réponse impulsionnelle, H(z) = TZ{h[n]} (c'est ce qu'écrit la p. 34). Signalé, non corrigé. */}
@@ -304,6 +374,16 @@ $$
     $$
 </Theorem>
 
+{/* AJOUT : méthode (de l'équation aux différences à H(z)) */}
+
+<Theorem type="Méthode" titre="De l'équation aux différences à H(z)">
+    1. Mettre tous les termes en $y$ à gauche et tous les termes en $x$ à droite.
+    2. Remplacer chaque $x[n - k]$ par $z^{-k}X(z)$ et chaque $y[n - k]$ par $z^{-k}Y(z)$.
+    3. Factoriser $Y(z)$ à gauche et $X(z)$ à droite, puis faire le quotient $\frac{Y(z)}{X(z)}$.
+    4. Pour trouver pôles et zéros, multiplier numérateur et dénominateur par la plus grande puissance de $z$ afin de n'avoir que des puissances positives.
+</Theorem>
+
+
 ## Pôles, zéros et gain statique
 
 $$
@@ -349,6 +429,33 @@ $$
     </svg>
 </Figure>
 
+{/* AJOUT : exemple résolu (système du second ordre) */}
+
+<Example titre="Système du second ordre">
+    $y[n] - 0{,}5\,y[n - 1] + 0{,}06\,y[n - 2] = x[n] + x[n - 1]$. Déterminer $H(z)$, les pôles, les zéros et le gain statique.
+
+    <Solution titre="Détail du calcul">
+        **Étapes 1 à 3.** $Y(z)\left(1 - 0{,}5z^{-1} + 0{,}06z^{-2}\right) = X(z)\left(1 + z^{-1}\right)$, donc
+
+        $$
+        H(z) = \frac{1 + z^{-1}}{1 - 0{,}5z^{-1} + 0{,}06z^{-2}}
+        $$
+
+        **Étape 4.** On multiplie en haut et en bas par $z^2$ :
+
+        $$
+        H(z) = \frac{z^2 + z}{z^2 - 0{,}5z + 0{,}06} = \frac{z(z + 1)}{z^2 - 0{,}5z + 0{,}06}
+        $$
+
+        **Zéros** (numérateur nul) : $z = 0$ et $z = -1$.
+
+        **Pôles** (dénominateur nul) : $\Delta = 0{,}5^2 - 4 \times 0{,}06 = 0{,}25 - 0{,}24 = 0{,}01$, $\sqrt{\Delta} = 0{,}1$, donc $p = \frac{0{,}5 \pm 0{,}1}{2}$, soit $p_1 = 0{,}3$ et $p_2 = 0{,}2$.
+
+        **Gain statique** : $K = H(1) = \dfrac{1 + 1}{1 - 0{,}5 + 0{,}06} = \dfrac{2}{0{,}56} \approx 3{,}57$. Un signal constant en entrée ressort multiplié par environ 3,57.
+    </Solution>
+</Example>
+
+
 ## Stabilité
 
 <Theorem type="À retenir" titre="Stabilité d'un système à temps discret">
@@ -366,6 +473,23 @@ $$
 
     Le pôle $p_1$ est situé à l'intérieur du disque unité : le système est stable.
 </Example>
+
+{/* AJOUT : intuition + exemple (stabilité) */}
+
+<Remark titre="Pourquoi |p| < 1 ?">
+    Un pôle $p$ correspond, dans la réponse impulsionnelle, à un terme en $p^n$ (comme $(0{,}8)^n$ ci-dessus). Si $|p| < 1$, $p^n$ diminue à chaque pas et la réponse s'éteint ; si $|p| > 1$, $p^n$ grandit sans limite et la sortie « explose » ; si $|p| = 1$, elle ne s'éteint jamais.
+</Remark>
+
+<Example titre="Un système instable">
+    $y[n] = 1{,}5\,y[n - 1] + x[n]$, soit $H(z) = \dfrac{z}{z - 1{,}5}$ et un pôle $p = 1{,}5$, hors du disque unité. On calcule la réponse impulsionnelle à la main ($x = \delta$, $y[-1] = 0$) :
+
+    $$
+    h[0] = 1, \quad h[1] = 1{,}5, \quad h[2] = 2{,}25, \quad h[3] = 3{,}375, \quad h[4] \approx 5{,}06, \ \ldots
+    $$
+
+    Une seule impulsion en entrée donne une sortie qui grandit indéfiniment : $h[n] = 1{,}5^n$, le système est instable.
+</Example>
+
 
 <Figure legende="Le pôle est dans le disque unité (rayon 1)" page="cours3.pdf p. 32">
     <svg viewBox="0 0 220 180" role="img" aria-label="Disque unité (rayon 1) : le pôle p1 = 0,8 est à l’intérieur, le système est stable">
@@ -391,6 +515,81 @@ type="poles-stabilite"
 titre="Déplacer le pôle d'un système du premier ordre"
 params={{p: 0.8}}
 />
+
+{/* AJOUT : exercices */}
+
+## Exercices d'application
+
+<Exercise titre="Calculer des transformées en Z" niveau={1}>
+    Donner la TZ (et la RDC) de :
+
+    1. $x_1[0..3] = 3, -1, 0, 2$, nul ailleurs ;
+    2. $x_2[n] = 4\,\delta[n - 2]$ ;
+    3. $x_3[n] = (0{,}9)^n u[n]$.
+
+    <Solution>
+        1. $X_1(z) = 3 - z^{-1} + 2z^{-3}$ (le terme $0 \cdot z^{-2}$ disparaît), pour $z \ne 0$.
+        2. $X_2(z) = 4z^{-2}$, pour $z \ne 0$ : la table donne $z^{-n_0}$ pour $\delta[n - n_0]$, et la linéarité le multiplie par 4.
+        3. $X_3(z) = \dfrac{z}{z - 0{,}9}$, pour $|z| > 0{,}9$ (table, avec $a = 0{,}9$).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Convolution à la main" niveau={2}>
+    Un système a pour réponse impulsionnelle $h = \{1, -1\}$ ($h_0 = 1$, $h_1 = -1$). L'entrée est $x = \{1, 2, 3\}$.
+
+    1. Quelle est la taille de la sortie ?
+    2. Calculer $y_n$.
+    3. Vérifier avec le produit $H(z)X(z)$.
+
+    <Solution>
+        1. $2 + 3 - 1 = 4$ échantillons : $y_0$ à $y_3$.
+        2. $y_n = h_0 x_n + h_1 x_{n-1} = x_n - x_{n-1}$ (le système calcule la différence entre deux échantillons successifs) :
+            - $y_0 = x_0 - x_{-1} = 1 - 0 = 1$ ;
+            - $y_1 = x_1 - x_0 = 2 - 1 = 1$ ;
+            - $y_2 = x_2 - x_1 = 3 - 2 = 1$ ;
+            - $y_3 = x_3 - x_2 = 0 - 3 = -3$.
+        3. $(1 - z^{-1})(1 + 2z^{-1} + 3z^{-2}) = 1 + 2z^{-1} + 3z^{-2} - z^{-1} - 2z^{-2} - 3z^{-3} = 1 + z^{-1} + z^{-2} - 3z^{-3}$. On lit $y = \{1, 1, 1, -3\}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Étude complète d'un système" niveau={2}>
+    $y[n] = 0{,}5\,y[n - 1] + x[n] - x[n - 1]$.
+
+    1. Déterminer $H(z)$, ses pôles et zéros.
+    2. Le système est-il stable ? Que vaut le gain statique ? Interpréter.
+    3. Calculer $h[0]$ à $h[3]$ en appliquant l'équation à $x = \delta$.
+
+    <Solution>
+        1. On passe les $y$ à gauche : $y[n] - 0{,}5y[n - 1] = x[n] - x[n - 1]$. TZ : $Y(z)(1 - 0{,}5z^{-1}) = X(z)(1 - z^{-1})$, donc
+
+            $$
+            H(z) = \frac{1 - z^{-1}}{1 - 0{,}5z^{-1}} = \frac{z - 1}{z - 0{,}5}
+            $$
+
+            Zéro : $z = 1$. Pôle : $z = 0{,}5$.
+        2. $|0{,}5| < 1$ : stable. $K = H(1) = \frac{1 - 1}{1 - 0{,}5} = 0$ : un signal constant est complètement supprimé (le zéro est justement en $z = 1$).
+        3. Avec $x[0] = 1$, $x[n] = 0$ sinon, et $h[-1] = 0$ :
+            - $h[0] = 0{,}5 \times 0 + 1 - 0 = 1$ ;
+            - $h[1] = 0{,}5 \times 1 + 0 - 1 = -0{,}5$ ;
+            - $h[2] = 0{,}5 \times (-0{,}5) + 0 - 0 = -0{,}25$ ;
+            - $h[3] = 0{,}5 \times (-0{,}25) = -0{,}125$.
+
+            La réponse diminue de moitié à chaque pas : c'est l'effet du pôle $0{,}5$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Pôles complexes" niveau={3}>
+    $y[n] = y[n - 1] - 0{,}5\,y[n - 2] + x[n]$.
+
+    1. Montrer que $H(z) = \dfrac{z^2}{z^2 - z + 0{,}5}$.
+    2. Calculer les pôles et conclure sur la stabilité.
+
+    <Solution>
+        1. $Y(z)(1 - z^{-1} + 0{,}5z^{-2}) = X(z)$, donc $H(z) = \frac{1}{1 - z^{-1} + 0{,}5z^{-2}}$, puis on multiplie en haut et en bas par $z^2$.
+        2. $z^2 - z + 0{,}5 = 0$ : $\Delta = 1 - 2 = -1 < 0$, deux racines complexes conjuguées $p = \frac{1 \pm j}{2} = 0{,}5 \pm 0{,}5j$. Leur module est $|p| = \sqrt{0{,}5^2 + 0{,}5^2} = \sqrt{0{,}5} \approx 0{,}707 < 1$. Les deux pôles sont dans le disque unité : le système est **stable**. Pour des pôles complexes, c'est bien le **module** qu'on compare à 1.
+    </Solution>
+</Exercise>
+
 
 ## Fiche récapitulative
 
