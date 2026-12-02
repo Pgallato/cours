@@ -1,0 +1,508 @@
+---
+titre: "TD : statistique descriptive"
+resume: Les six exercices du TD au programme, corrigés — histogrammes, mode, médiane, moyenne et écart type de séries classées, ajustement à une loi normale, droite de Mayer, droites de régression, corrélation et ajustement exponentiel.
+tags: [TD, exercices, histogramme, mode, médiane, moyenne, écart type, loi normale, Mayer, moindres carrés, corrélation]
+sources: ["TD.pdf p. 2", "TD.pdf p. 3"]
+---
+
+{/* AJOUT : corrections des exercices (le sujet n'en donne pas), figures des corrections */}
+
+{/* Exercice VII (moyennes mobiles, TD.pdf p. 3) retiré : hors programme selon l'enseignant. */}
+
+Les énoncés sont ceux de la fiche de TD ; les corrections s'appuient sur les chapitres [paramètres de position](/cours/statistique-descriptive/moyenne-mode-et-mediane/), [dispersion](/cours/statistique-descriptive/variance-et-ecart-type/) et [ajustements linéaires](/cours/statistique-descriptive/ajustements-lineaires/). Pour une série classée, on remplace chaque classe par son centre.
+
+## Exercice I : taxis
+
+<Exercise titre="Distances parcourues par des taxis" niveau={1}>
+    Une entreprise qui exploite un parc de taxis a relevé, pour 100 d'entre eux, les distances qu'ils ont parcourues au moment de leur mise à la réforme.
+
+    | Distance en milliers de km | Nombre de taxis |
+    |---|---|
+    | [80 ; 85[ | 5 |
+    | [85 ; 90[ | 9 |
+    | [90 ; 95[ | 14 |
+    | [95 ; 100[ | 18 |
+    | [100 ; 105[ | 25 |
+    | [105 ; 110[ | 16 |
+    | [110 ; 115[ | 7 |
+    | [115 ; 120[ | 6 |
+
+    1. Tracer l'histogramme de cette série.
+    2. Calculer la distance modale, la distance médiane et la distance moyenne.
+    3. Déterminer l'écart type de cette série.
+
+    <Solution>
+        **1.** Les amplitudes sont toutes égales (5 000 km) : la hauteur des rectangles est directement l'effectif.
+
+        <Figure legende="Histogramme des distances (en milliers de km) ; la classe modale est mise en évidence">
+        <svg viewBox="0 0 360 190" role="img" aria-label="Histogramme de huit classes de 80 à 120 milliers de km, d'effectifs 5, 9, 14, 18, 25, 16, 7 et 6 ; la classe 100 à 105 est la plus haute">
+<defs><marker id="fl-td4-h1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="30" y1="162" x2="348" y2="162" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h1)" />
+<line x1="34" y1="166" x2="34" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h1)" />
+<text x="346" y="178" font-size="11" text-anchor="end" fill="currentColor">milliers de km</text>
+<text x="40" y="18" font-size="11" fill="currentColor"></text>
+<rect x="45.8" y="136.5" width="36.8" height="25.5" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="64.2" y="132.5" font-size="9.5" text-anchor="middle" fill="currentColor">5</text>
+<rect x="82.5" y="116.2" width="36.8" height="45.8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="100.9" y="112.2" font-size="9.5" text-anchor="middle" fill="currentColor">9</text>
+<rect x="119.3" y="90.7" width="36.8" height="71.3" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="137.7" y="86.7" font-size="9.5" text-anchor="middle" fill="currentColor">14</text>
+<rect x="156.1" y="70.4" width="36.8" height="91.6" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="174.5" y="66.4" font-size="9.5" text-anchor="middle" fill="currentColor">18</text>
+<rect x="192.9" y="34.7" width="36.8" height="127.3" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.4" />
+<text x="211.3" y="30.7" font-size="9.5" text-anchor="middle" fill="currentColor">25</text>
+<rect x="229.7" y="80.5" width="36.8" height="81.5" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="248.1" y="76.5" font-size="9.5" text-anchor="middle" fill="currentColor">16</text>
+<rect x="266.4" y="126.4" width="36.8" height="35.6" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="284.8" y="122.4" font-size="9.5" text-anchor="middle" fill="currentColor">7</text>
+<rect x="303.2" y="131.5" width="36.8" height="30.5" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="321.6" y="127.5" font-size="9.5" text-anchor="middle" fill="currentColor">6</text>
+<text x="45.8" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">80</text>
+<text x="82.5" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">85</text>
+<text x="119.3" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">90</text>
+<text x="156.1" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">95</text>
+<text x="192.9" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">100</text>
+<text x="229.7" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">105</text>
+<text x="266.4" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">110</text>
+<text x="303.2" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">115</text>
+<text x="340.0" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">120</text>
+        </svg>
+        </Figure>
+
+        **2.** *Mode.* Amplitudes égales : la classe modale est celle de plus grand effectif, $[100\,;105[$ (25 taxis). Distance modale : $\dfrac{100 + 105}{2} = 102{,}5$ milliers de km.
+
+        *Médiane.* $N = 100$, $N/2 = 50$. Effectifs cumulés croissants : 5, 14, 28, 46, **71**, 87, 94, 100. La médiane est dans $[100\,;105[$ (l'ECC passe de 46 à 71) :
+
+        $$
+        M_e = 100 + 5 \times \frac{50 - 46}{25} = 100{,}8 \text{ milliers de km}
+        $$
+
+        *Moyenne.* Centres : 82,5 ; 87,5 ; … ; 117,5. $\sum n_i c_i = 10\,025$, d'où $\bar{x} = \dfrac{10\,025}{100} = 100{,}25$ milliers de km.
+
+        **3.** $\sum n_i c_i^2 = 1\,012\,825$, d'où (König-Huygens)
+
+        $$
+        V = \frac{1\,012\,825}{100} - 100{,}25^2 = 10\,128{,}25 - 10\,050{,}0625 = 78{,}1875 \qquad \sigma \approx 8{,}84 \text{ milliers de km}
+        $$
+    </Solution>
+</Exercise>
+
+## Exercice II : diamètres et loi normale
+
+<Exercise titre="Diamètre de 100 pièces" niveau={2}>
+    On a contrôlé le diamètre de 100 pièces et on a trouvé les résultats suivants.
+
+    | Diamètre en cm | Nombre de pièces |
+    |---|---|
+    | [39,5 ; 39,6[ | 3 |
+    | [39,6 ; 39,7[ | 3 |
+    | [39,7 ; 39,8[ | 10 |
+    | [39,8 ; 39,9[ | 15 |
+    | [39,9 ; 40,0[ | 21 |
+    | [40,0 ; 40,1[ | 18 |
+    | [40,1 ; 40,2[ | 14 |
+    | [40,2 ; 40,3[ | 11 |
+    | [40,3 ; 40,4[ | 3 |
+    | [40,4 ; 40,5[ | 2 |
+
+    1. Tracer l'histogramme de cette série statistique.
+    2. Calculer le diamètre modal, le diamètre médian et le diamètre moyen.
+    3. Déterminer l'écart type de cette série statistique.
+    4. Cette distribution statistique obéit à une loi normale. Calculer ses paramètres.
+    5. Calculer la probabilité suivante : $P(39{,}75 < X < 40{,}23)$.
+
+    <Solution>
+        **1.**
+
+        <Figure legende="Histogramme des diamètres (en cm), en forme de cloche">
+        <svg viewBox="0 0 380 190" role="img" aria-label="Histogramme de dix classes de 39,5 à 40,5 cm, d'effectifs 3, 3, 10, 15, 21, 18, 14, 11, 3 et 2, en forme de cloche ; la classe 39,9 à 40,0 est la plus haute">
+<defs><marker id="fl-td4-h2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="30" y1="162" x2="368" y2="162" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h2)" />
+<line x1="34" y1="166" x2="34" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h2)" />
+<text x="366" y="178" font-size="11" text-anchor="end" fill="currentColor">cm</text>
+<text x="40" y="18" font-size="11" fill="currentColor"></text>
+<rect x="46.5" y="143.8" width="31.3" height="18.2" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="62.2" y="139.8" font-size="9.5" text-anchor="middle" fill="currentColor">3</text>
+<rect x="77.9" y="143.8" width="31.3" height="18.2" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="93.6" y="139.8" font-size="9.5" text-anchor="middle" fill="currentColor">3</text>
+<rect x="109.2" y="101.4" width="31.3" height="60.6" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="124.9" y="97.4" font-size="9.5" text-anchor="middle" fill="currentColor">10</text>
+<rect x="140.6" y="71.1" width="31.3" height="90.9" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="156.2" y="67.1" font-size="9.5" text-anchor="middle" fill="currentColor">15</text>
+<rect x="171.9" y="34.7" width="31.3" height="127.3" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.4" />
+<text x="187.6" y="30.7" font-size="9.5" text-anchor="middle" fill="currentColor">21</text>
+<rect x="203.3" y="52.9" width="31.3" height="109.1" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="218.9" y="48.9" font-size="9.5" text-anchor="middle" fill="currentColor">18</text>
+<rect x="234.6" y="77.2" width="31.3" height="84.8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="250.3" y="73.2" font-size="9.5" text-anchor="middle" fill="currentColor">14</text>
+<rect x="266.0" y="95.3" width="31.3" height="66.7" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="281.6" y="91.3" font-size="9.5" text-anchor="middle" fill="currentColor">11</text>
+<rect x="297.3" y="143.8" width="31.3" height="18.2" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="313.0" y="139.8" font-size="9.5" text-anchor="middle" fill="currentColor">3</text>
+<rect x="328.7" y="149.9" width="31.3" height="12.1" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="344.3" y="145.9" font-size="9.5" text-anchor="middle" fill="currentColor">2</text>
+<text x="46.5" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">39,5</text>
+<text x="109.2" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">39,7</text>
+<text x="171.9" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">39,9</text>
+<text x="234.6" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">40,1</text>
+<text x="297.3" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">40,3</text>
+<text x="360.0" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">40,5</text>
+        </svg>
+        </Figure>
+
+        **2.** *Mode.* Classe modale $[39{,}9\,;40{,}0[$ (21 pièces), diamètre modal $39{,}95$ cm.
+
+        *Médiane.* ECC : 3, 6, 16, 31, **52**, … ; $N/2 = 50$ est atteint dans $[39{,}9\,;40{,}0[$ :
+
+        $$
+        M_e = 39{,}9 + 0{,}1 \times \frac{50 - 31}{21} \approx 39{,}99 \text{ cm}
+        $$
+
+        *Moyenne.* $\sum n_i c_i = 3\,999{,}5$, donc $\bar{x} = 39{,}995$ cm.
+
+        **3.** $\sum n_i c_i^2 = 159\,963{,}81$, donc $V = 1\,599{,}6381 - 39{,}995^2 \approx 0{,}0381$ et $\sigma \approx 0{,}195$ cm.
+
+        <Warning titre="Garder toutes les décimales">
+            Ici $\sum n_i c_i^2 / N$ et $\bar{x}^2$ valent tous deux environ 1 599,6 : leur différence (0,038) n'apparaît qu'à la 2ᵉ décimale. Arrondir $\bar{x}$ à $40$ donnerait une variance négative ! Faire le calcul en gardant toute la précision de la calculatrice (ou utiliser $V = \frac{1}{N}\sum n_i (c_i - \bar{x})^2$).
+        </Warning>
+
+        **4.** On prend pour paramètres la moyenne et l'écart type de la série : $X \sim \mathcal{N}(m\,;\sigma)$ avec $m = 39{,}995$ et $\sigma \approx 0{,}195$.
+
+        **5.** On centre et on réduit ($T = \frac{X - m}{\sigma} \sim \mathcal{N}(0, 1)$) :
+
+        $$
+        P(39{,}75 < X < 40{,}23) = P\left(\frac{39{,}75 - 39{,}995}{0{,}195} < T < \frac{40{,}23 - 39{,}995}{0{,}195}\right) \approx P(-1{,}26 < T < 1{,}20)
+        $$
+
+        $$
+        = \Phi(1{,}20) - \big(1 - \Phi(1{,}26)\big) = 0{,}8849 - (1 - 0{,}8962) \approx 0{,}781
+        $$
+
+        Environ 78 % des pièces ont un diamètre compris entre 39,75 et 40,23 cm.
+    </Solution>
+</Exercise>
+
+## Exercice III : colis
+
+<Exercise titre="Masse des colis expédiés" niveau={2}>
+    On donne la répartition des colis expédiés en 1 mois par une entreprise.
+
+    | Masse en kg | Nombre de colis |
+    |---|---|
+    | [0 ; 5[ | 126 |
+    | [5 ; 10[ | 342 |
+    | [10 ; 20[ | 729 |
+    | [20 ; 50[ | 185 |
+    | [50 ; 100[ | 118 |
+
+    1. Tracer l'histogramme de cette série.
+    2. Calculer la masse modale, la masse médiane et la masse moyenne.
+    3. Déterminer l'écart type de cette série.
+
+    <Solution>
+        **1.** Les amplitudes sont **inégales** (5, 5, 10, 30, 50 kg) : la hauteur de chaque rectangle est l'effectif rectifié, ramené à l'amplitude de référence 5 kg.
+
+        | Classe | Amplitude | Effectif | Effectif rectifié |
+        |---|---|---|---|
+        | [0 ; 5[ | 5 | 126 | 126 |
+        | [5 ; 10[ | 5 | 342 | 342 |
+        | [10 ; 20[ | 10 | 729 | 729 × 5/10 = 364,5 |
+        | [20 ; 50[ | 30 | 185 | 185 × 5/30 ≈ 30,8 |
+        | [50 ; 100[ | 50 | 118 | 118 × 5/50 = 11,8 |
+
+        <Figure legende="Histogramme à amplitudes inégales : hauteurs = effectifs rectifiés (pour 5 kg)">
+        <svg viewBox="0 0 380 190" role="img" aria-label="Histogramme de cinq classes de largeurs inégales entre 0 et 100 kg ; hauteurs 126, 342, 364,5, 30,8 et 11,8 ; la classe 10 à 20 kg est la plus haute">
+<defs><marker id="fl-td4-h3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="30" y1="162" x2="368" y2="162" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h3)" />
+<line x1="34" y1="166" x2="34" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-h3)" />
+<text x="366" y="178" font-size="11" text-anchor="end" fill="currentColor">kg</text>
+<text x="40" y="18" font-size="11" fill="currentColor"></text>
+<rect x="46.5" y="118.0" width="15.7" height="44.0" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="54.4" y="114.0" font-size="9.5" text-anchor="middle" fill="currentColor">126</text>
+<rect x="62.2" y="42.6" width="15.7" height="119.4" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="70.0" y="38.6" font-size="9.5" text-anchor="middle" fill="currentColor">342</text>
+<rect x="77.9" y="34.7" width="31.3" height="127.3" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.4" />
+<text x="93.6" y="30.7" font-size="9.5" text-anchor="middle" fill="currentColor">364,5</text>
+<rect x="109.2" y="151.2" width="94.0" height="10.8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="156.2" y="147.2" font-size="9.5" text-anchor="middle" fill="currentColor">30,8</text>
+<rect x="203.3" y="157.9" width="156.7" height="4.1" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.4" />
+<text x="281.6" y="153.9" font-size="9.5" text-anchor="middle" fill="currentColor">11,8</text>
+<text x="46.5" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">0</text>
+<text x="77.9" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">10</text>
+<text x="109.2" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">20</text>
+<text x="203.3" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">50</text>
+<text x="360.0" y="175" font-size="9.5" text-anchor="middle" fill="currentColor">100</text>
+        </svg>
+        </Figure>
+
+        **2.** *Mode.* Plus grand effectif rectifié : 364,5, classe modale $[10\,;20[$, masse modale $15$ kg.
+
+        *Médiane.* $N = 1\,500$, $N/2 = 750$. ECC : 126, 468, **1 197**, 1 382, 1 500. La médiane est dans $[10\,;20[$ :
+
+        $$
+        M_e = 10 + 10 \times \frac{750 - 468}{729} \approx 13{,}87 \text{ kg}
+        $$
+
+        *Moyenne.* Centres 2,5 ; 7,5 ; 15 ; 35 ; 75. $\sum n_i c_i = 29\,140$, donc $\bar{x} = \dfrac{29\,140}{1\,500} \approx 19{,}43$ kg.
+
+        **3.** $\sum n_i c_i^2 = 1\,074\,425$, donc $V = \dfrac{1\,074\,425}{1\,500} - 19{,}4267^2 \approx 338{,}9$ et $\sigma \approx 18{,}41$ kg.
+
+        La moyenne (19,4 kg) est nettement plus grande que la médiane (13,9 kg) : quelques colis très lourds tirent la moyenne vers le haut.
+    </Solution>
+</Exercise>
+
+## Exercice IV : publicité et chiffre d'affaires
+
+<Exercise titre="Droite de Mayer" niveau={2}>
+    Le tableau suivant donne l'évolution des frais de publicité $x_i$ et du chiffre d'affaires $y_i$ d'une entreprise entre 1993 et 2000. $x_i$ et $y_i$ sont exprimés en millions d'euros.
+
+    | Année | 1993 | 1994 | 1995 | 1996 | 1997 | 1998 | 1999 | 2000 |
+    |---|---|---|---|---|---|---|---|---|
+    | $x_i$ | 2 | 2,3 | 2,6 | 2,9 | 3,2 | 3,5 | 3,8 | 4,1 |
+    | $y_i$ | 52 | 59 | 60 | 65 | 70 | 72 | 73 | 75 |
+
+    1. Construire le nuage de points représentant cette série dans un repère convenablement choisi.
+    2. On se propose de procéder à un ajustement affine de ce nuage. Déterminer sa droite de Mayer associée.
+    3. a. Vérifier que les valeurs de $x_i$ sont des termes d'une suite arithmétique dont on précisera la raison. En admettant que cette évolution se poursuive, quel sera le montant des frais de publicité en 2002 ?
+
+       b. Estimer graphiquement, au million d'euros près, le chiffre d'affaires prévisible de cette entreprise en 2002, en supposant que l'évolution observée entre 1993 et 2000 se poursuive les années suivantes.
+
+    <Solution>
+        **1 et 2.** On sépare le nuage en deux groupes de 4 points (1993-1996 et 1997-2000).
+
+        $$
+        G_1\left(\frac{2 + 2{,}3 + 2{,}6 + 2{,}9}{4}\,;\ \frac{52 + 59 + 60 + 65}{4}\right) = G_1(2{,}45\,;59)
+        \qquad
+        G_2\left(\frac{3{,}2 + 3{,}5 + 3{,}8 + 4{,}1}{4}\,;\ \frac{70 + 72 + 73 + 75}{4}\right) = G_2(3{,}65\,;72{,}5)
+        $$
+
+        Pente : $a = \dfrac{72{,}5 - 59}{3{,}65 - 2{,}45} = \dfrac{13{,}5}{1{,}2} = 11{,}25$ ; ordonnée à l'origine : $b = 59 - 11{,}25 \times 2{,}45 = 31{,}4375$.
+
+        $$
+        \text{Droite de Mayer : } y = 11{,}25\,x + 31{,}44
+        $$
+
+        <Figure legende="Nuage de points, droite de Mayer et prévision pour 2002">
+        <svg viewBox="0 0 380 220" role="img" aria-label="Nuage de huit points croissant de (2 ; 52) à (4,1 ; 75), droite de Mayer passant par G1 (2,45 ; 59) et G2 (3,65 ; 72,5), prolongée jusqu'au point de 2002 (4,7 ; 84,3)">
+<defs><marker id="fl-td4-n4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="48" y1="192" x2="368" y2="192" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n4)" />
+<line x1="52" y1="196" x2="52" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n4)" />
+<text x="366" y="208" font-size="11" text-anchor="end" fill="currentColor">x</text>
+<text x="58" y="18" font-size="11" fill="currentColor">y</text>
+<text x="71.2" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">2</text>
+<text x="119.4" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">2,5</text>
+<text x="167.5" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">3</text>
+<text x="215.6" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">3,5</text>
+<text x="263.8" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">4</text>
+<text x="311.9" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">4,5</text>
+<text x="48" y="176.1" font-size="9.5" text-anchor="end" fill="currentColor">50</text>
+<line x1="52" y1="173.1" x2="360" y2="173.1" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="138.3" font-size="9.5" text-anchor="end" fill="currentColor">60</text>
+<line x1="52" y1="135.3" x2="360" y2="135.3" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="100.6" font-size="9.5" text-anchor="end" fill="currentColor">70</text>
+<line x1="52" y1="97.6" x2="360" y2="97.6" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="62.8" font-size="9.5" text-anchor="end" fill="currentColor">80</text>
+<line x1="52" y1="59.8" x2="360" y2="59.8" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="25.0" font-size="9.5" text-anchor="end" fill="currentColor">90</text>
+<line x1="52" y1="22.0" x2="360" y2="22.0" stroke="currentColor" stroke-opacity="0.12" />
+<line x1="61.6" y1="162.5" x2="340.8" y2="39.2" stroke="var(--accent)" stroke-width="2"  />
+<circle cx="71.2" cy="165.6" r="3.2" fill="currentColor" />
+<circle cx="100.1" cy="139.1" r="3.2" fill="currentColor" />
+<circle cx="129.0" cy="135.3" r="3.2" fill="currentColor" />
+<circle cx="157.9" cy="116.4" r="3.2" fill="currentColor" />
+<circle cx="186.8" cy="97.6" r="3.2" fill="currentColor" />
+<circle cx="215.6" cy="90.0" r="3.2" fill="currentColor" />
+<circle cx="244.5" cy="86.2" r="3.2" fill="currentColor" />
+<circle cx="273.4" cy="78.7" r="3.2" fill="currentColor" />
+<circle cx="114.6" cy="139.1" r="4.5" fill="none" stroke="var(--accent)" stroke-width="2" />
+<text x="121.6" y="132.1" font-size="10.5" fill="currentColor">G₁</text>
+<circle cx="230.1" cy="88.1" r="4.5" fill="none" stroke="var(--accent)" stroke-width="2" />
+<text x="237.1" y="81.1" font-size="10.5" fill="currentColor">G₂</text>
+<circle cx="331.1" cy="43.5" r="4.5" fill="none" stroke="var(--accent)" stroke-width="2" />
+<text x="338.1" y="36.5" font-size="10.5" fill="currentColor">2002</text>
+        </svg>
+        </Figure>
+
+        **3. a.** Chaque année, $x$ augmente de $0{,}3$ : $x_i$ est une suite arithmétique de premier terme 2 et de **raison 0,3**. 2002 est 9 ans après 1993 : $x = 2 + 9 \times 0{,}3 = 4{,}7$ millions d'euros.
+
+        **b.** On lit sur la droite l'ordonnée du point d'abscisse 4,7 : $y = 11{,}25 \times 4{,}7 + 31{,}44 \approx 84{,}3$, soit **environ 84 millions d'euros**.
+    </Solution>
+</Exercise>
+
+## Exercice V : espérance de vie
+
+<Exercise titre="Deux droites de régression" niveau={3}>
+    Le tableau suivant donne l'évolution de 1955 à 1995 de l'espérance de vie des hommes et des femmes en France :
+
+    | Année | 1955 | 1965 | 1975 | 1985 | 1995 |
+    |---|---|---|---|---|---|
+    | Rang $x_i$ de l'année | 0 | 10 | 20 | 30 | 40 |
+    | Espérance de vie des hommes $h_i$ | 65 | 67,5 | 69 | 71,3 | 73 |
+    | Espérance de vie des femmes $f_i$ | 71,2 | 74,4 | 76,9 | 79,4 | 82 |
+
+    1. Représenter les deux nuages de points associés aux séries $(x_i, h_i)$ et $(x_i, f_i)$ dans le même plan rapporté à un repère orthogonal.
+    2. a. Déterminer le coefficient de corrélation linéaire entre $x$ et $h$.
+
+       b. Déterminer l'équation de la droite de régression $(D)$ de $h$ en $x$ par la méthode des moindres carrés.
+
+       c. Tracer $(D)$ dans le repère précédent.
+    3. a. Déterminer le coefficient de corrélation linéaire entre $x$ et $f$.
+
+       b. Déterminer l'équation de la droite de régression $(D')$ de $f$ en $x$ par la méthode des moindres carrés.
+
+       c. Tracer $(D')$ dans le repère précédent.
+    4. En supposant que les évolutions correspondent durant les années à venir aux équations précédentes, déterminer par le calcul :
+
+       a. l'espérance de vie des hommes et des femmes en l'an 2000 ;
+
+       b. en quelle année l'espérance de vie des femmes deviendrait supérieure de 10 ans à celle des hommes.
+
+    <Solution>
+        *Grandeurs communes.* $\bar{x} = 20$, $\dfrac{\sum x_i^2}{5} = \dfrac{3\,000}{5} = 600$, donc $V(x) = 600 - 20^2 = 200$ et $\sigma_x = \sqrt{200} \approx 14{,}14$.
+
+        **2. Hommes.** $\bar{h} = 69{,}16$ ; $\dfrac{\sum h_i^2}{5} - \bar{h}^2 \approx 7{,}8824$, donc $\sigma_h \approx 2{,}808$ ; $\operatorname{cov}(x, h) = \dfrac{7\,114}{5} - 20 \times 69{,}16 = 39{,}6$.
+
+        $$
+        r_h = \frac{39{,}6}{14{,}14 \times 2{,}808} \approx 0{,}997 \qquad a = \frac{39{,}6}{200} = 0{,}198 \qquad b = 69{,}16 - 0{,}198 \times 20 = 65{,}2
+        $$
+
+        $(D) : h = 0{,}198\,x + 65{,}2$.
+
+        **3. Femmes.** $\bar{f} = 76{,}78$ ; $V(f) \approx 14{,}1856$, donc $\sigma_f \approx 3{,}766$ ; $\operatorname{cov}(x, f) = \dfrac{7\,944}{5} - 20 \times 76{,}78 = 53{,}2$.
+
+        $$
+        r_f = \frac{53{,}2}{14{,}14 \times 3{,}766} \approx 0{,}999 \qquad a' = \frac{53{,}2}{200} = 0{,}266 \qquad b' = 76{,}78 - 0{,}266 \times 20 = 71{,}46
+        $$
+
+        $(D') : f = 0{,}266\,x + 71{,}46$. Les deux coefficients sont très proches de 1 : les ajustements affines sont excellents.
+
+        <Figure legende="Nuages des hommes (en bas) et des femmes (en haut), avec (D) en trait plein et (D') en tirets">
+        <svg viewBox="0 0 380 220" role="img" aria-label="Deux nuages de cinq points pour x = 0 à 40 : hommes de 65 à 73 ans, femmes de 71,2 à 82 ans ; la droite D des hommes en trait plein et la droite D' des femmes en tirets, plus pentue">
+<defs><marker id="fl-td4-n5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="48" y1="192" x2="368" y2="192" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n5)" />
+<line x1="52" y1="196" x2="52" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n5)" />
+<text x="366" y="208" font-size="11" text-anchor="end" fill="currentColor">x</text>
+<text x="58" y="18" font-size="11" fill="currentColor">âge</text>
+<text x="64.3" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">0</text>
+<text x="125.9" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">10</text>
+<text x="187.5" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">20</text>
+<text x="249.1" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">30</text>
+<text x="310.7" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">40</text>
+<text x="48" y="180.8" font-size="9.5" text-anchor="end" fill="currentColor">64</text>
+<line x1="52" y1="177.8" x2="360" y2="177.8" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="152.5" font-size="9.5" text-anchor="end" fill="currentColor">68</text>
+<line x1="52" y1="149.5" x2="360" y2="149.5" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="124.2" font-size="9.5" text-anchor="end" fill="currentColor">72</text>
+<line x1="52" y1="121.2" x2="360" y2="121.2" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="95.8" font-size="9.5" text-anchor="end" fill="currentColor">76</text>
+<line x1="52" y1="92.8" x2="360" y2="92.8" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="67.5" font-size="9.5" text-anchor="end" fill="currentColor">80</text>
+<line x1="52" y1="64.5" x2="360" y2="64.5" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="39.2" font-size="9.5" text-anchor="end" fill="currentColor">84</text>
+<line x1="52" y1="36.2" x2="360" y2="36.2" stroke="currentColor" stroke-opacity="0.12" />
+<line x1="64.3" y1="169.3" x2="341.5" y2="106.2" stroke="var(--accent)" stroke-width="2"  />
+<line x1="64.3" y1="125.0" x2="341.5" y2="40.2" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" />
+<circle cx="64.3" cy="170.8" r="3.2" fill="currentColor" />
+<circle cx="125.9" cy="153.0" r="3.2" fill="currentColor" />
+<circle cx="187.5" cy="142.4" r="3.2" fill="currentColor" />
+<circle cx="249.1" cy="126.1" r="3.2" fill="currentColor" />
+<circle cx="310.7" cy="114.1" r="3.2" fill="currentColor" />
+<circle cx="64.3" cy="126.8" r="3.2" fill="currentColor" />
+<circle cx="125.9" cy="104.2" r="3.2" fill="currentColor" />
+<circle cx="187.5" cy="86.5" r="3.2" fill="currentColor" />
+<circle cx="249.1" cy="68.7" r="3.2" fill="currentColor" />
+<circle cx="310.7" cy="50.3" r="3.2" fill="currentColor" />
+        </svg>
+        </Figure>
+
+        **4. a.** 2000 correspond à $x = 45$ : $h = 0{,}198 \times 45 + 65{,}2 \approx 74{,}1$ ans et $f = 0{,}266 \times 45 + 71{,}46 \approx 83{,}4$ ans.
+
+        **b.** $f - h = (71{,}46 - 65{,}2) + (0{,}266 - 0{,}198)\,x = 6{,}26 + 0{,}068\,x$. On veut $6{,}26 + 0{,}068\,x > 10$, soit $x > \dfrac{3{,}74}{0{,}068} = 55$. L'écart atteint exactement 10 ans pour $x = 55$, c'est-à-dire en **2010**, et le dépasse au-delà.
+    </Solution>
+</Exercise>
+
+## Exercice VI : production automobile
+
+<Exercise titre="Ajustement exponentiel" niveau={3}>
+    On a relevé le nombre d'automobiles produites par une grande firme européenne pendant 8 années consécutives, dans un pays du Moyen-Orient.
+
+    | Rang de l'année $x_i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+    |---|---|---|---|---|---|---|---|---|
+    | Nombre d'automobiles produites $y_i$ | 54 000 | 56 000 | 70 000 | 80 000 | 87 500 | 112 922 | 138 907 | 149 675 |
+
+    1. Représenter le nuage de points $M_i(x_i, y_i)$ dans le plan muni d'un repère orthogonal.
+    2. Un ajustement affine n'étant pas adapté au nuage précédent, on pose $z = \ln y$.
+
+       a. Après l'avoir recopié, compléter le tableau suivant :
+
+       | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+       |---|---|---|---|---|---|---|---|---|
+       | $z$ | 10,897 | … | … | … | … | … | … | … |
+
+       b. Écrire une équation de la droite de régression de $z$ en $x$ : $z = mx + p$. On donnera les valeurs décimales approchées de $m$ et $p$ arrondies à $10^{-3}$.
+
+       c. En déduire qu'il existe deux nombres réels $\alpha$ et $\beta$ tels que $y = \alpha\beta^x$. Donner les valeurs approchées décimales arrondies à $10^{-3}$ de $\alpha$ et $\beta$.
+
+       d. On admet que la tendance observée pendant les 8 années va se poursuivre. Donner une estimation de la production au cours de l'année de rang 11. Donner le rang de l'année au cours de laquelle on peut estimer que la production dépassera 200 000 exemplaires.
+
+    <Solution>
+        **1.** Le nuage monte de plus en plus vite (allure exponentielle) : une droite ne l'ajusterait pas bien.
+
+        <Figure legende="Production (en milliers) : nuage de points et courbe d'ajustement y = αβˣ (tirets)">
+        <svg viewBox="0 0 380 220" role="img" aria-label="Nuage de huit points de 54 000 à 149 675 voitures, de plus en plus pentu, et courbe exponentielle d'ajustement en tirets">
+<defs><marker id="fl-td4-n6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker></defs>
+<line x1="48" y1="192" x2="368" y2="192" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n6)" />
+<line x1="52" y1="196" x2="52" y2="14" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#fl-td4-n6)" />
+<text x="366" y="208" font-size="11" text-anchor="end" fill="currentColor">rang</text>
+<text x="58" y="18" font-size="11" fill="currentColor">milliers</text>
+<text x="86.2" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">1</text>
+<text x="120.4" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">2</text>
+<text x="154.7" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">3</text>
+<text x="188.9" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">4</text>
+<text x="223.1" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">5</text>
+<text x="257.3" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">6</text>
+<text x="291.6" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">7</text>
+<text x="325.8" y="205" font-size="9.5" text-anchor="middle" fill="currentColor">8</text>
+<text x="48" y="180.8" font-size="9.5" text-anchor="end" fill="currentColor">50</text>
+<line x1="52" y1="177.8" x2="360" y2="177.8" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="145.4" font-size="9.5" text-anchor="end" fill="currentColor">75</text>
+<line x1="52" y1="142.4" x2="360" y2="142.4" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="110.0" font-size="9.5" text-anchor="end" fill="currentColor">100</text>
+<line x1="52" y1="107.0" x2="360" y2="107.0" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="74.6" font-size="9.5" text-anchor="end" fill="currentColor">125</text>
+<line x1="52" y1="71.6" x2="360" y2="71.6" stroke="currentColor" stroke-opacity="0.12" />
+<text x="48" y="39.2" font-size="9.5" text-anchor="end" fill="currentColor">150</text>
+<line x1="52" y1="36.2" x2="360" y2="36.2" stroke="currentColor" stroke-opacity="0.12" />
+<circle cx="86.2" cy="172.2" r="3.2" fill="currentColor" />
+<circle cx="120.4" cy="169.3" r="3.2" fill="currentColor" />
+<circle cx="154.7" cy="149.5" r="3.2" fill="currentColor" />
+<circle cx="188.9" cy="135.3" r="3.2" fill="currentColor" />
+<circle cx="223.1" cy="124.7" r="3.2" fill="currentColor" />
+<circle cx="257.3" cy="88.7" r="3.2" fill="currentColor" />
+<circle cx="291.6" cy="51.9" r="3.2" fill="currentColor" />
+<circle cx="325.8" cy="36.6" r="3.2" fill="currentColor" />
+<path d="M69.1 182.4 L72.5 181.4 L76.0 180.3 L79.4 179.2 L82.8 178.2 L86.2 177.0 L89.6 175.9 L93.1 174.7 L96.5 173.6 L99.9 172.4 L103.3 171.2 L106.8 170.0 L110.2 168.7 L113.6 167.4 L117.0 166.2 L120.4 164.9 L123.9 163.5 L127.3 162.2 L130.7 160.8 L134.1 159.4 L137.6 158.0 L141.0 156.6 L144.4 155.1 L147.8 153.6 L151.2 152.1 L154.7 150.6 L158.1 149.1 L161.5 147.5 L164.9 145.9 L168.4 144.3 L171.8 142.6 L175.2 140.9 L178.6 139.2 L182.0 137.5 L185.5 135.7 L188.9 133.9 L192.3 132.1 L195.7 130.3 L199.2 128.4 L202.6 126.5 L206.0 124.6 L209.4 122.6 L212.8 120.6 L216.3 118.6 L219.7 116.5 L223.1 114.4 L226.5 112.3 L230.0 110.2 L233.4 108.0 L236.8 105.7 L240.2 103.5 L243.6 101.2 L247.1 98.8 L250.5 96.5 L253.9 94.1 L257.3 91.6 L260.8 89.1 L264.2 86.6 L267.6 84.0 L271.0 81.4 L274.4 78.8 L277.9 76.1 L281.3 73.4 L284.7 70.6 L288.1 67.8 L291.6 64.9 L295.0 62.0 L298.4 59.1 L301.8 56.1 L305.2 53.0 L308.7 49.9 L312.1 46.8 L315.5 43.6 L318.9 40.3 L322.4 37.0 L325.8 33.7 L329.2 30.3 L332.6 26.8 L336.0 23.3 L339.5 19.7 L342.9 16.1" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" />
+        </svg>
+        </Figure>
+
+        **2. a.**
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | $z = \ln y$ | 10,897 | 10,933 | 11,156 | 11,290 | 11,379 | 11,634 | 11,842 | 11,916 |
+
+        **b.** $\bar{x} = 4{,}5$, $V(x) = \dfrac{204}{8} - 4{,}5^2 = 5{,}25$, $\bar{z} \approx 11{,}381$ et $\operatorname{cov}(x, z) = \dfrac{\sum x_i z_i}{8} - \bar{x}\bar{z} \approx 0{,}825$.
+
+        $$
+        m = \frac{0{,}825}{5{,}25} \approx 0{,}157 \qquad p = \bar{z} - m\bar{x} \approx 10{,}674 \qquad z = 0{,}157\,x + 10{,}674
+        $$
+
+        (Le coefficient de corrélation vaut environ $0{,}991$ : l'ajustement de $z$ est bon.)
+
+        **c.** $y = e^z = e^{mx + p} = e^p \times (e^m)^x$. Donc $y = \alpha\beta^x$ avec $\alpha = e^{10{,}674} \approx 43\,217$ et $\beta = e^{0{,}157} \approx 1{,}170$. La production augmente d'environ 17 % par an.
+
+        **d.** Rang 11 : $y \approx 43\,217 \times 1{,}17^{11} \approx 243\,000$ automobiles.
+
+        $y > 200\,000 \iff z > \ln 200\,000 \approx 12{,}206 \iff x > \dfrac{12{,}206 - 10{,}674}{0{,}157} \approx 9{,}76$. La production dépasserait 200 000 exemplaires au cours de l'année de **rang 10**.
+    </Solution>
+</Exercise>

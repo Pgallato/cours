@@ -59,7 +59,26 @@ const ref = {
         <Icone nom="menu"/>
     </button>
 
-    <div class="layout-chapitre mx-auto grid max-w-360 gap-8 px-4 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_14rem]">
+    <div class="layout-chapitre mx-auto grid max-w-360 gap-8 px-4 sm:px-6">
+        <script is:inline>
+            // Avant le premier rendu : panneaux latéraux masqués par l'utilisateur (grand écran)
+            (function () {
+                var l = document.currentScript.parentElement;
+                try {
+                    var m = (localStorage.getItem('carnet:panneaux') || '').split(',');
+                    l.toggleAttribute('data-sans-plan', m.indexOf('plan') >= 0);
+                    l.toggleAttribute('data-sans-sommaire', m.indexOf('sommaire') >= 0);
+                } catch (e) {
+                }
+            })();
+        </script>
+        <!-- Rails affichés à la place d'un panneau masqué (grand écran) -->
+        <div class="rail rail-plan no-print">
+            <button type="button" class="bouton p-2!" data-basculer-panneau="plan" aria-controls="plan-cours"
+                    aria-expanded="false" aria-label="Afficher le plan du cours" title="Afficher le plan du cours">
+                <Icone nom="panneau-gauche"/>
+            </button>
+        </div>
         <!-- Plan du cours : colonne fixe sur grand écran, tiroir sur mobile -->
         <div class="plan-fond fixed inset-0 z-40 bg-ink/40 lg:hidden" data-fermer-plan hidden></div>
         <nav
@@ -75,6 +94,11 @@ const ref = {
                 </a>
                 <button type="button" class="bouton p-1.5! lg:hidden!" data-fermer-plan aria-label="Fermer le plan">
                     <Icone nom="fermer" taille={16}/>
+                </button>
+                <button type="button" class="bouton p-1.5! hidden! lg:inline-flex!" data-basculer-panneau="plan"
+                        aria-controls="plan-cours" aria-expanded="true" aria-label="Masquer le plan du cours"
+                        title="Masquer le plan du cours">
+                    <Icone nom="panneau-gauche" taille={16}/>
                 </button>
             </div>
             <div class="mb-4 h-1.5 overflow-hidden rounded-full bg-paper-3" aria-hidden="true">
@@ -237,9 +261,16 @@ const ref = {
         </article>
 
         <!-- Sommaire de la page -->
-        <aside class="no-print hidden xl:block" aria-label="Sur cette page">
+        <aside id="sommaire-page" class="sommaire no-print hidden xl:block" aria-label="Sur cette page">
             <div class="sticky top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto py-8">
-                <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-3">Sur cette page</p>
+                <div class="mb-3 flex items-center justify-between gap-2">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-3">Sur cette page</p>
+                    <button type="button" class="bouton p-1.5!" data-basculer-panneau="sommaire"
+                            aria-controls="sommaire-page" aria-expanded="true" aria-label="Masquer le sommaire de la page"
+                            title="Masquer le sommaire de la page">
+                        <Icone nom="panneau-droit" taille={16}/>
+                    </button>
+                </div>
                 <ol class="space-y-1 border-l border-line text-sm">
                     {
                         sommaire.map((h) => (
@@ -257,6 +288,12 @@ const ref = {
                 </ol>
             </div>
         </aside>
+        <div class="rail rail-sommaire no-print">
+            <button type="button" class="bouton p-2!" data-basculer-panneau="sommaire" aria-controls="sommaire-page"
+                    aria-expanded="false" aria-label="Afficher le sommaire de la page" title="Afficher le sommaire de la page">
+                <Icone nom="panneau-droit"/>
+            </button>
+        </div>
     </div>
 
     <script is:inline type="application/json" id="ref-chapitre"
@@ -269,6 +306,68 @@ const ref = {
 </Base>
 
 <style>
+    /* Colonnes : plan | contenu | sommaire ; un panneau masqué laisse un rail étroit avec son bouton */
+    .rail {
+        display: none;
+    }
+
+    @media (min-width: 64rem) {
+        .layout-chapitre {
+            grid-template-columns: 17rem minmax(0, 1fr);
+        }
+
+        .layout-chapitre[data-sans-plan] {
+            grid-template-columns: 2.5rem minmax(0, 1fr);
+        }
+
+        .layout-chapitre[data-sans-plan] > .plan {
+            display: none;
+        }
+
+        .layout-chapitre[data-sans-plan] > .rail-plan {
+            display: block;
+        }
+
+        .rail > .bouton {
+            position: sticky;
+            top: 5.5rem;
+            margin-top: 2rem;
+        }
+
+        /* contenu recentré quand il gagne de la place */
+        .layout-chapitre:is([data-sans-plan], [data-sans-sommaire]) > article {
+            width: 100%;
+            max-width: 46rem;
+            justify-self: center;
+        }
+    }
+
+    @media (min-width: 80rem) {
+        .layout-chapitre {
+            grid-template-columns: 17rem minmax(0, 1fr) 14rem;
+        }
+
+        .layout-chapitre[data-sans-plan] {
+            grid-template-columns: 2.5rem minmax(0, 1fr) 14rem;
+        }
+
+        .layout-chapitre[data-sans-sommaire] {
+            grid-template-columns: 17rem minmax(0, 1fr) 2.5rem;
+        }
+
+        .layout-chapitre[data-sans-plan][data-sans-sommaire] {
+            grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+        }
+
+        .layout-chapitre[data-sans-sommaire] > .sommaire {
+            display: none;
+        }
+
+        .layout-chapitre[data-sans-sommaire] > .rail-sommaire {
+            display: block;
+        }
+    }
+
     .plan[data-ouvert] {
         translate: 0 0; /* annule -translate-x-full (Tailwind v4 utilise la propriété translate) */
     }
@@ -313,6 +412,7 @@ const ref = {
         type RefChapitre
     } from '~/scripts/suivi.ts';
     import {initSuggestions, type RefSuggestion} from '~/scripts/suggestion.ts';
+    import '~/scripts/formules.ts'; // formules trop larges réduites pour tenir sans défilement
 
     const ref = JSON.parse(document.getElementById('ref-chapitre')!.textContent!) as RefChapitre & RefSuggestion & { cles: string[] };
 
@@ -366,6 +466,34 @@ const ref = {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && plan.hasAttribute('data-ouvert')) basculerPlan(false);
     });
+
+    /* --- Panneaux latéraux masquables (grand écran), choix mémorisé --- */
+    const layout = document.querySelector<HTMLElement>('.layout-chapitre')!;
+    const CLE_PANNEAUX = 'carnet:panneaux';
+
+    const boutonsPanneau = [...document.querySelectorAll<HTMLButtonElement>('[data-basculer-panneau]')];
+
+    // aria-expanded = panneau visible (bouton « Masquer » dans le panneau, « Afficher » dans le rail)
+    function majPanneaux() {
+        boutonsPanneau.forEach((b) => b.setAttribute('aria-expanded', String(!layout.hasAttribute(`data-sans-${b.dataset.basculerPanneau}`))));
+    }
+
+    boutonsPanneau.forEach((b) =>
+        b.addEventListener('click', () => {
+            const nom = b.dataset.basculerPanneau!;
+            const masquer = !layout.hasAttribute(`data-sans-${nom}`);
+            layout.toggleAttribute(`data-sans-${nom}`, masquer);
+            try {
+                const masques = ['plan', 'sommaire'].filter((n) => layout.hasAttribute(`data-sans-${n}`));
+                if (masques.length) localStorage.setItem(CLE_PANNEAUX, masques.join(','));
+                else localStorage.removeItem(CLE_PANNEAUX);
+            } catch { /* ignoré */ }
+            majPanneaux();
+            // garder le focus sur le bouton équivalent maintenant visible
+            boutonsPanneau.find((x) => x.dataset.basculerPanneau === nom && !!x.closest('.rail') === masquer)?.focus({preventScroll: true});
+        }),
+    );
+    majPanneaux();
 
     /* --- Section courante : sommaire actif + reprise de lecture --- */
     const titres = [...document.querySelectorAll<HTMLElement>('.prose-cours h2[id], .prose-cours h3[id]')];

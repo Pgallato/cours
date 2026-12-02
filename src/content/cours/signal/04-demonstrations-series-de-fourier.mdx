@@ -1,0 +1,321 @@
+---
+titre: "Séries de Fourier : démonstrations"
+resume: Démonstrations des formes de la série de Fourier. On passe de la série trigonométrique à la série en cosinus (calcul de Aₙ et φₙ), puis, avec les formules d'Euler, à la série complexe et ses coefficients Cₙ. Rappels de trigonométrie et sur la forme exponentielle d'un nombre complexe.
+tags: [série de Fourier, démonstration, formules d'Euler, nombres complexes, trigonométrie]
+duree: 10
+sources: ["notes-forme-cosinus.jpg", "notes-forme-complexe.jpg"]
+---
+
+{/* AJOUT : introduction et remarque de notation */}
+
+Ce chapitre démontre deux résultats admis au [chapitre 3](/cours/signal/series-de-fourier/). Le premier est le passage de la série trigonométrique ($a_n$, $b_n$) à la **série en cosinus** ($A_n$, $\varphi_n$). Le second est le passage à la **série complexe** ($C_n$). Chaque démonstration commence par les rappels dont elle a besoin.
+
+<Remark titre="Notation : i ou j">
+    Ces notes écrivent $i$ l'unité imaginaire ($i^2 = -1$). En traitement du signal, elle est en général notée $j$, comme dans le reste du cours, parce que $i$ désigne déjà le courant électrique. Les deux lettres désignent le même nombre.
+</Remark>
+
+## Rappels de trigonométrie
+
+<Theorem type="Rappel" titre="Formules d'addition">
+    $\forall a, b \in \mathbb{R}$, on a :
+
+    $$
+    \cos(a + b) = \cos(a)\cos(b) - \sin(a)\sin(b)
+    $$
+
+    $$
+    \cos(a - b) = \cos(a)\cos(b) + \sin(a)\sin(b)
+    $$
+
+    $$
+    \sin(a + b) = \sin(a)\cos(b) + \sin(b)\cos(a)
+    $$
+
+    $$
+    \sin(a - b) = \sin(a)\cos(b) - \sin(b)\cos(a)
+    $$
+</Theorem>
+
+## De la série trigonométrique à la série en cosinus
+
+<Remark>
+    On cherche à écrire chaque harmonique comme **une seule** sinusoïde :
+
+    $$
+    a_n \cos(2\pi n f_0 t) + b_n \sin(2\pi n f_0 t) = A_n \cos(2\pi n f_0 t + \varphi_n)
+    $$
+
+    Que valent $A_n$ et $\varphi_n$ ?
+</Remark>
+
+{/* AJOUT : intuition (but du calcul) */}
+
+<Remark titre="Idée de la démonstration">
+    On développe le membre de droite avec la formule de $\cos(a + b)$, puis on compare terme à terme avec le membre de gauche. Les deux expressions sont égales pour tout $t$ : les nombres qui multiplient $\cos(2\pi n f_0 t)$ doivent donc être égaux, et de même pour ceux qui multiplient $\sin(2\pi n f_0 t)$. C'est ce qu'on appelle **identifier** les coefficients.
+</Remark>
+
+On développe avec la formule de $\cos(a + b)$ :
+
+{/* TODO: signe peu lisible devant le second terme (notes, page « forme cosinus ») ; « − » d'après la formule de cos(a + b) et la ligne suivante */}
+
+$$
+A_n \cos(2\pi n f_0 t + \varphi_n) = A_n \big(\cos(2\pi n f_0 t)\cos(\varphi_n) - \sin(2\pi n f_0 t)\sin(\varphi_n)\big)
+$$
+
+Par identification :
+
+$$
+\begin{cases} A_n \cos(\varphi_n) = a_n \\ -A_n \sin(\varphi_n) = b_n \end{cases}
+$$
+
+**Phase.** On divise la deuxième équation par la première :
+
+$$
+\frac{-A_n \sin(\varphi_n)}{A_n \cos(\varphi_n)} = \frac{b_n}{a_n} \Rightarrow \tan(\varphi_n) = \frac{-b_n}{a_n}
+$$
+
+$$
+\Rightarrow \varphi_n = \arctan\left(\frac{-b_n}{a_n}\right)
+$$
+
+{/* AJOUT : piège (arctan) */}
+
+<Warning titre="Quand arctan ne suffit pas">
+    La fonction $\arctan$ renvoie toujours un angle entre $-\frac{\pi}{2}$ et $\frac{\pi}{2}$. Or deux angles qui diffèrent de $\pi$ ont la même tangente. La formule $\varphi_n = \arctan\left(\frac{-b_n}{a_n}\right)$ donne donc le bon angle seulement si $a_n > 0$, c'est-à-dire si $\cos(\varphi_n) > 0$. Si $a_n < 0$, il faut ajouter $\pi$ au résultat. Si $a_n = 0$, la fraction n'existe pas : on prend $\varphi_n = -\frac{\pi}{2}$ si $b_n > 0$, et $\varphi_n = \frac{\pi}{2}$ si $b_n < 0$. C'est le cas du signal carré du chapitre 3.
+</Warning>
+
+**Amplitude.** On élève les deux équations au carré et on les additionne :
+
+$$
+A_n^2 \cos^2(\varphi_n) + (-A_n)^2 \sin^2(\varphi_n) = a_n^2 + b_n^2
+$$
+
+$$
+\Rightarrow A_n^2 \big(\cos^2(\varphi_n) + \sin^2(\varphi_n)\big) = a_n^2 + b_n^2
+$$
+
+$$
+\Rightarrow A_n = \sqrt{a_n^2 + b_n^2}
+$$
+
+{/* AJOUT : explication de l'étape */}
+
+Le passage à la dernière ligne utilise $\cos^2(\varphi_n) + \sin^2(\varphi_n) = 1$, et le fait qu'une amplitude $A_n$ est positive : on garde la racine positive.
+
+<Theorem type="À retenir" titre="Série de Fourier en cosinus">
+    Finalement, $\forall t \in \mathbb{R}$ :
+
+    $$
+    f(t) = \frac{a_0}{2} + \sum_{n=1}^{+\infty} a_n \cos(2\pi n f_0 t) + b_n \sin(2\pi n f_0 t)
+    $$
+
+    $$
+    = A_0 + \sum_{n=1}^{+\infty} A_n \cos(2\pi n f_0 t + \varphi_n)
+    $$
+</Theorem>
+
+{/* AJOUT : exemple résolu */}
+
+<Example titre="Vérifier sur un exemple">
+    Prenons $a_n = 1$ et $b_n = -1$, c'est-à-dire l'harmonique $\cos(\theta) - \sin(\theta)$ avec $\theta = 2\pi n f_0 t$.
+
+    <Solution titre="Détail du calcul">
+        **Amplitude :**
+
+        $$
+        A_n = \sqrt{1^2 + (-1)^2} = \sqrt{2} \approx 1{,}414
+        $$
+
+        **Phase.** Ici $a_n = 1 > 0$, donc la formule s'applique directement :
+
+        $$
+        \varphi_n = \arctan\left(\frac{-(-1)}{1}\right) = \arctan(1) = \frac{\pi}{4}
+        $$
+
+        **Vérification** avec la formule de $\cos(a + b)$ et $\cos\frac{\pi}{4} = \sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}$ :
+
+        $$
+        \sqrt{2}\cos\left(\theta + \frac{\pi}{4}\right) = \sqrt{2}\left(\frac{\sqrt{2}}{2}\cos\theta - \frac{\sqrt{2}}{2}\sin\theta\right) = \cos\theta - \sin\theta
+        $$
+
+        On retrouve bien l'harmonique de départ.
+    </Solution>
+</Example>
+
+## Rappel : forme exponentielle d'un nombre complexe
+
+Soit $z = a + ib$, avec $a, b \in \mathbb{R}^*$.
+
+<Figure legende="Le nombre complexe z = a + ib dans le plan : son module |z| est la longueur de la flèche, son argument arg(z) est l'angle avec l'axe horizontal." page="notes-forme-cosinus.jpg">
+    <svg viewBox="0 0 300 180" role="img" aria-label="Plan complexe : la flèche de l'origine au point z, d'abscisse a et d'ordonnée b. Sa longueur est le module |z| et l'angle qu'elle fait avec l'axe horizontal est l'argument arg(z).">
+        <defs><marker id="dem-fl-complexe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="currentColor" fill-opacity="0.55" /></marker><marker id="dem-fl-z" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)" /></marker></defs>
+        <line x1="40" y1="150" x2="285" y2="150" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#dem-fl-complexe)" />
+        <line x1="50" y1="160" x2="50" y2="15" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" marker-end="url(#dem-fl-complexe)" />
+        <line x1="50" y1="50" x2="230" y2="50" stroke="currentColor" stroke-opacity="0.45" stroke-dasharray="4 3" />
+        <line x1="230" y1="150" x2="230" y2="50" stroke="currentColor" stroke-opacity="0.45" stroke-dasharray="4 3" />
+        <line x1="50" y1="150" x2="228" y2="51" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#dem-fl-z)" />
+        <circle cx="230" cy="50" r="3" fill="var(--accent)" />
+        <path d="M100 150 A50 50 0 0 0 93.7 125.7" fill="none" stroke="currentColor" stroke-width="1.2" />
+        <text x="106" y="140" font-size="11" text-anchor="start" fill="currentColor">arg(z)</text>
+        <text x="132" y="90" font-size="11" text-anchor="middle" fill="var(--accent)">|z|</text>
+        <text x="238" y="44" font-size="12" text-anchor="start" fill="var(--accent)" font-style="italic">z</text>
+        <text x="230" y="166" font-size="11" text-anchor="middle" fill="currentColor">a</text>
+        <text x="42" y="54" font-size="11" text-anchor="end" fill="currentColor">b</text>
+        <text x="42" y="164" font-size="11" text-anchor="end" fill="currentColor">0</text>
+    </svg>
+</Figure>
+
+$$
+z = |z|\, e^{i \arg(z)}
+$$
+
+$$
+\Rightarrow |z| = \sqrt{a^2 + b^2} \quad \text{(Pythagore)}
+$$
+
+$$
+\tan(\arg(z)) = \frac{b}{a} \Rightarrow \arg(z) = \arctan\left(\frac{b}{a}\right)
+$$
+
+{/* FOND ? notes-forme-cosinus.jpg : il manque le facteur i dans l'exposant (z = √(a² + b²) e^{i arctan(b/a)}, puisque z = |z| e^{i arg(z)}) ; de plus arg(z) = arctan(b/a) suppose a > 0 (voir l'avertissement « Quand arctan ne suffit pas »). Signalé, non corrigé. */}
+
+$$
+\Rightarrow z = \sqrt{a^2 + b^2}\, e^{\arctan\left(\frac{b}{a}\right)}
+$$
+
+{/* AJOUT : lien avec la série en cosinus */}
+
+<Remark titre="Le même calcul que pour Aₙ et φₙ">
+    Le module et l'argument se calculent exactement comme $A_n$ et $\varphi_n$ : un théorème de Pythagore et un $\arctan$. Ce n'est pas un hasard. On verra plus bas que $C_n = \frac{a_n}{2} - i\frac{b_n}{2}$, nombre complexe de partie réelle $\frac{a_n}{2}$ et de partie imaginaire $-\frac{b_n}{2}$. Son module vaut donc $\frac{A_n}{2}$ et son argument vaut $\varphi_n$.
+</Remark>
+
+## Formules d'Euler
+
+$$
+e^{ix} = \cos(x) + i\sin(x)
+$$
+
+$$
+e^{-ix} = \cos(-x) + i\sin(-x)
+$$
+
+$$
+= \cos(x) - i\sin(x)
+$$
+
+{/* AJOUT : explication des étapes */}
+
+La dernière ligne vient de la parité : le cosinus est pair, $\cos(-x) = \cos(x)$, et le sinus est impair, $\sin(-x) = -\sin(x)$. En additionnant les deux premières lignes, les sinus s'annulent et il reste $e^{ix} + e^{-ix} = 2\cos(x)$. En les soustrayant, ce sont les cosinus qui s'annulent : $e^{ix} - e^{-ix} = 2i\sin(x)$. On en déduit :
+
+<Theorem type="À retenir" titre="Formules d'Euler">
+    $$
+    \cos(x) = \frac{e^{ix} + e^{-ix}}{2}
+    $$
+
+    De même :
+
+    $$
+    \sin(x) = \frac{e^{ix} - e^{-ix}}{2i}
+    $$
+</Theorem>
+
+## De la série trigonométrique à la série complexe
+
+<Remark>
+    On remplace le cosinus et le sinus de chaque harmonique par leurs formules d'Euler :
+
+    $$
+    \begin{aligned} &a_n \cos(2\pi n f_0 t) + b_n \sin(2\pi n f_0 t) \\ &= a_n \frac{e^{i2\pi n f_0 t} + e^{-i2\pi n f_0 t}}{2} + b_n \frac{e^{i2\pi n f_0 t} - e^{-i2\pi n f_0 t}}{2i} \end{aligned}
+    $$
+</Remark>
+
+On regroupe les termes en $e^{i2\pi n f_0 t}$ et en $e^{-i2\pi n f_0 t}$ :
+
+{/* FOND ? notes-forme-complexe.jpg : dans le second terme, le coefficient de e^{−i2πnf₀t} doit être (aₙ/2 − bₙ/(2i)), car le sinus apporte −e^{−ix}/(2i). Signalé, non corrigé. */}
+
+$$
+= e^{i2\pi n f_0 t}\left(\frac{a_n}{2} + \frac{b_n}{2i}\right) + e^{-i2\pi n f_0 t}\left(\frac{a_n}{2} + \frac{b_n}{2i}\right)
+$$
+
+{/* FOND ? notes-forme-complexe.jpg : le coefficient de e^{−i2πnf₀t} doit être (aₙ/2 + i bₙ/2), comme à la ligne suivante. Avec « − », les sinus ne seraient pas retrouvés. Signalé, non corrigé. */}
+
+$$
+= e^{i2\pi n f_0 t}\left(\frac{a_n}{2} - i\frac{b_n}{2}\right) + e^{-i2\pi n f_0 t}\left(\frac{a_n}{2} - i\frac{b_n}{2}\right)
+$$
+
+{/* AJOUT : explication de l'étape */}
+
+Le passage de $\frac{b_n}{2i}$ à $-i\frac{b_n}{2}$ utilise $\frac{1}{i} = -i$ : en multipliant le numérateur et le dénominateur par $i$, on obtient $\frac{1}{i} = \frac{i}{i^2} = \frac{i}{-1} = -i$. Inversement, $-\frac{b_n}{2i} = +i\frac{b_n}{2}$.
+
+On en déduit pour le signal entier :
+
+$$
+\begin{aligned} \Rightarrow x(t) = \frac{a_0}{2} + \sum_{n=1}^{+\infty} \bigg[ &e^{i2\pi n f_0 t}\left(\frac{a_n}{2} - i\frac{b_n}{2}\right) \\ &+ e^{-i2\pi n f_0 t}\left(\frac{a_n}{2} + i\frac{b_n}{2}\right) \bigg] \end{aligned}
+$$
+
+On sépare en deux sommes, en écrivant $e^{-i2\pi n f_0 t} = e^{i2\pi(-n) f_0 t}$ :
+
+$$
+\begin{aligned} = \frac{a_0}{2} &+ \sum_{n=1}^{+\infty}\left(\frac{a_n}{2} - i\frac{b_n}{2}\right) e^{i2\pi n f_0 t} \\ &+ \sum_{n=1}^{+\infty}\left(\frac{a_n}{2} + i\frac{b_n}{2}\right) e^{i2\pi(-n) f_0 t} \end{aligned}
+$$
+
+Dans la seconde somme, on pose $m = -n$ :
+
+$$
+\begin{aligned} x(t) = \frac{a_0}{2} &+ \sum_{n=1}^{+\infty}\left(\frac{a_n}{2} - i\frac{b_n}{2}\right) e^{i2\pi n f_0 t} \\ &+ \sum_{m=-\infty}^{-1}\left(\frac{a_{-m}}{2} + i\frac{b_{-m}}{2}\right) e^{i2\pi m f_0 t} \end{aligned}
+$$
+
+{/* AJOUT : explication du changement d'indice */}
+
+<Remark titre="Pourquoi poser m = −n ?">
+    Quand $n$ parcourt $1, 2, 3, \ldots$, le nombre $m = -n$ parcourt $-1, -2, -3, \ldots$ C'est pourquoi la seconde somme va de $-\infty$ à $-1$. Comme $n = -m$, les coefficients s'écrivent $a_{-m}$ et $b_{-m}$. L'exponentielle devient $e^{i2\pi m f_0 t}$, avec la **même forme** que dans la première somme. On peut alors réunir le terme constant (fréquence $0$) et les deux sommes en une seule somme sur tous les entiers relatifs.
+</Remark>
+
+{/* FOND ? notes-forme-complexe.jpg : dans le cas n ≤ −1, les coefficients sont notés a_{−m} et b_{−m} alors que la somme est maintenant indexée par n ; il faut lire C_n = a_{−n}/2 + i b_{−n}/2. Signalé, non corrigé. */}
+
+<Theorem type="À retenir" titre="Série de Fourier complexe">
+    $$
+    x(t) = \sum_{n=-\infty}^{+\infty} C_n\, e^{i2\pi n f_0 t}
+    $$
+
+    avec $C_0 = \dfrac{a_0}{2}$ et
+
+    $$
+    C_n = \begin{cases} \dfrac{a_n}{2} - i\dfrac{b_n}{2} & \text{si } n \ge 1 \\[2mm] \dfrac{a_{-m}}{2} + i\dfrac{b_{-m}}{2} & \text{si } n \le -1 \end{cases}
+    $$
+</Theorem>
+
+{/* AJOUT : lien avec le chapitre 3 */}
+
+<Remark titre="On retrouve le chapitre 3">
+    Pour $n \ge 1$, $C_{-n} = \frac{a_n}{2} + i\frac{b_n}{2}$, qui est le **conjugué** de $C_n = \frac{a_n}{2} - i\frac{b_n}{2}$. C'est la relation $C_{-n} = \overline{C_n}$ du [chapitre 3](/cours/signal/series-de-fourier/). Le terme $C_0 = \frac{a_0}{2}$ est la valeur moyenne. Chaque cosinus d'amplitude $A_n$ se partage en deux raies d'amplitude $\frac{A_n}{2}$, en $+nf_0$ et en $-nf_0$ : c'est l'origine du spectre bilatéral.
+</Remark>
+
+## Fiche récapitulative
+
+<Formulas>
+    <Formula label="Formules d'addition">
+        $\cos(a \pm b) = \cos a\cos b \mp \sin a\sin b$, $\quad \sin(a \pm b) = \sin a\cos b \pm \sin b\cos a$
+    </Formula>
+    <Formula label="Série en cosinus">
+        $a_n \cos(2\pi n f_0 t) + b_n \sin(2\pi n f_0 t) = A_n \cos(2\pi n f_0 t + \varphi_n)$
+    </Formula>
+    <Formula label="Amplitude">
+        $A_n = \sqrt{a_n^2 + b_n^2}$
+    </Formula>
+    <Formula label="Phase">
+        $\varphi_n = \arctan\left(\dfrac{-b_n}{a_n}\right)$
+    </Formula>
+    <Formula label="Forme exponentielle">
+        $z = a + ib = |z|\, e^{i \arg(z)}$, $\quad |z| = \sqrt{a^2 + b^2}$, $\quad \arg(z) = \arctan\left(\dfrac{b}{a}\right)$
+    </Formula>
+    <Formula label="Formules d'Euler">
+        $\cos(x) = \dfrac{e^{ix} + e^{-ix}}{2}$, $\quad \sin(x) = \dfrac{e^{ix} - e^{-ix}}{2i}$
+    </Formula>
+    <Formula label="Série complexe">
+        $x(t) = \sum_{n=-\infty}^{+\infty} C_n\, e^{i2\pi n f_0 t}$
+    </Formula>
+    <Formula label="Coefficients complexes">
+        $C_0 = \dfrac{a_0}{2}$, $\quad C_n = \dfrac{a_n}{2} - i\dfrac{b_n}{2}$ ($n \ge 1$)
+    </Formula>
+</Formulas>

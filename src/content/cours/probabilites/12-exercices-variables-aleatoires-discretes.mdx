@@ -1,0 +1,567 @@
+---
+titre: "Exercices : variables aléatoires discrètes et lois de référence"
+resume: Première partie du recueil corrigée — lois de probabilité, espérance, variance et jeux équitables (exercices 1 à 14), puis loi binomiale (15 à 22) et loi de Poisson (23 à 29).
+tags: [exercices, loi de probabilité, espérance, variance, jeu équitable, fonction de répartition, binomiale, Poisson]
+sources: ["exercices VA.pdf p. 1", "exercices VA.pdf p. 2", "exercices VA.pdf p. 3", "exercices VA.pdf p. 4", "exercices VA.pdf p. 5", "exercices VA.pdf p. 6", "exercices VA.pdf p. 7", "exercices VA.pdf p. 8"]
+---
+
+{/* AJOUT : corrections des exercices (le recueil n'en donne pas) */}
+
+Énoncés du recueil « exercices variables aléatoires ». La suite (lois continues et approximations) est au chapitre [exercices : lois continues et approximations](/cours/probabilites/exercices-lois-continues-et-approximations/). Les valeurs de Poisson peuvent se lire dans les [tables](/cours/probabilites/tables-des-lois/).
+
+<Remark titre="Exercices d'introduction">
+    La première page du recueil contient quatre exercices sans numéro, repris plus loin : « e- » (alarmes) est l'exercice 15, avec en plus $P(X = 3) = \binom{10}{3}0{,}15^3\,0{,}85^7 \approx 0{,}1298$ ; « d- » (bouteilles) est l'exercice 28 ; l'exercice des retards est l'exercice 42 et l'exercice « c- » (bus) se trouve avec la loi uniforme, au chapitre suivant.
+</Remark>
+
+## Exercice 1 : loterie et gains
+
+<Exercise titre="Loterie et gains" niveau={2}>
+    À une loterie, les gains sont les suivants : 10 euros avec une probabilité de 0,3 et 20 euros avec une probabilité de 0,1. Un joueur tente sa chance deux fois de suite. Les gains obtenus à chaque partie sont indépendants. Déterminer la loi de probabilité de la variable aléatoire $X$ égale au gain obtenu après les deux parties.
+
+    <Solution>
+        À chaque partie : gain 0 (probabilité $1 - 0{,}3 - 0{,}1 = 0{,}6$), 10 (0,3) ou 20 (0,1). On additionne les deux gains, en multipliant les probabilités (indépendance) et en comptant les deux ordres :
+
+        - $P(X = 0) = 0{,}6^2 = 0{,}36$ ;
+        - $P(X = 10) = 2 \times 0{,}6 \times 0{,}3 = 0{,}36$ ;
+        - $P(X = 20) = 0{,}3^2 + 2 \times 0{,}6 \times 0{,}1 = 0{,}21$ ;
+        - $P(X = 30) = 2 \times 0{,}3 \times 0{,}1 = 0{,}06$ ;
+        - $P(X = 40) = 0{,}1^2 = 0{,}01$.
+
+        Vérification : la somme vaut 1. (En bonus, $E(X) = 10$ € $= 2 \times 5$ €.)
+    </Solution>
+</Exercise>
+
+## Exercice 2 : abonnements spectacles
+
+<Exercise titre="Abonnements spectacles" niveau={1}>
+    Une salle de spectacles propose des abonnements pour 4, 5 ou 6 spectacles dans la saison. Dans la population, 43,5 % des abonnés ont choisi 4 spectacles, 33 % en ont choisi 5 et le reste a choisi 6 spectacles. L'abonnement pour 4 spectacles coûte 50 euros, celui pour 5 spectacles coûte 60 euros et celui pour 6 spectacles 70 euros. On appelle $X$ la variable aléatoire qui, à tout abonné, associe la somme dépensée.
+
+    1. Donner la loi de probabilité de $X$.
+    2. Calculer l'espérance mathématique de $X$.
+
+    <Solution>
+        **1.** $P(X = 50) = 0{,}435$ ; $P(X = 60) = 0{,}33$ ; $P(X = 70) = 1 - 0{,}435 - 0{,}33 = 0{,}235$.
+
+        **2.** $E(X) = 50 \times 0{,}435 + 60 \times 0{,}33 + 70 \times 0{,}235 = 58$ euros.
+    </Solution>
+</Exercise>
+
+## Exercice 3 : tirs au but
+
+<Exercise titre="Tirs au but !" niveau={2}>
+    Une étude statistique a montré que, dans une série de 5 tirs au but, un joueur pris au hasard marque 5 buts avec une probabilité de 0,2 ; 4 buts avec une probabilité de 0,5 ; 3 buts avec une probabilité de 0,3. Chaque joueur, à l'entraînement, effectue deux séries de 5 tirs au but. On admet que les résultats d'un joueur à chacune des deux séries sont indépendants. Déterminer la loi de probabilité de la variable aléatoire $X$ égale au nombre de buts marqués au cours d'un entraînement.
+
+    <Solution>
+        $X$ est la somme des buts des deux séries, de 6 à 10 :
+
+        | $k$ | 6 | 7 | 8 | 9 | 10 |
+        |---|---|---|---|---|---|
+        | Calcul | $0{,}3^2$ | $2 \times 0{,}3 \times 0{,}5$ | $0{,}5^2 + 2 \times 0{,}3 \times 0{,}2$ | $2 \times 0{,}5 \times 0{,}2$ | $0{,}2^2$ |
+        | $P(X = k)$ | 0,09 | 0,30 | 0,37 | 0,20 | 0,04 |
+    </Solution>
+</Exercise>
+
+## Exercice 4 : des jetons dans une urne
+
+<Exercise titre="Gain relatif" niveau={2}>
+    Une urne contient 2 jetons rouges, 3 jetons blancs et 4 jetons noirs, indiscernables au toucher. Le jeu consiste à tirer simultanément 2 jetons de l'urne. Le tirage d'un jeton rouge fait gagner 3 euros, celui d'un jeton blanc fait gagner 2 euros et le tirage d'un jeton noir fait perdre 3 euros. On appelle $X$ la variable aléatoire qui fait correspondre, à chaque tirage, le gain relatif en euros.
+
+    1. Calculer la loi de probabilité de $X$.
+    2. Calculer l'espérance mathématique de $X$ et en donner une interprétation.
+    3. Calculer la variance et l'écart type de $X$.
+
+    <Solution>
+        $\binom{9}{2} = 36$ tirages équiprobables.
+
+        **1.**
+
+        | Tirage | RR | RB | BB | RN | BN | NN |
+        |---|---|---|---|---|---|---|
+        | $X$ | 6 | 5 | 4 | 0 | −1 | −6 |
+        | Nombre | 1 | 6 | 3 | 8 | 12 | 6 |
+        | $P$ | $\frac{1}{36}$ | $\frac{1}{6}$ | $\frac{1}{12}$ | $\frac{2}{9}$ | $\frac{1}{3}$ | $\frac{1}{6}$ |
+
+        **2.** $E(X) = \dfrac{6 + 30 + 12 + 0 - 12 - 36}{36} = 0$ : en moyenne, le joueur ne gagne ni ne perd ; le jeu est **équitable**.
+
+        **3.** $E(X^2) = \dfrac{36 + 150 + 48 + 0 + 12 + 216}{36} = \dfrac{462}{36} = \dfrac{77}{6}$, donc $V(X) = \dfrac{77}{6} \approx 12{,}83$ et $\sigma(X) \approx 3{,}58$ €.
+    </Solution>
+</Exercise>
+
+## Exercice 5 : calculs de probabilités
+
+<Exercise titre="Calculs de probabilités" niveau={1}>
+    Soit $X$ une variable aléatoire discrète définie sur un univers $\Omega$ par la loi de probabilité suivante :
+
+    | $x_i$ | −2 | 0 | 3 | 4 | 6 |
+    |---|---|---|---|---|---|
+    | $P(X = x_i)$ | 0,27 | 0,15 | 0,22 | 0,20 | 0,16 |
+
+    1. Calculer les probabilités $P(X < 3)$, $P(0 \le X < 4)$, $P(X \ge 4)$, $P(1 \le X \le 5)$.
+    2. Déterminer et représenter graphiquement la fonction de répartition.
+    3. Calculer l'espérance mathématique et l'écart type de $X$.
+
+    <Solution>
+        **1.** $P(X < 3) = 0{,}27 + 0{,}15 = 0{,}42$ ; $P(0 \le X < 4) = 0{,}15 + 0{,}22 = 0{,}37$ ; $P(X \ge 4) = 0{,}20 + 0{,}16 = 0{,}36$ ; $P(1 \le X \le 5) = 0{,}22 + 0{,}20 = 0{,}42$.
+
+        **2.** Fonction en escalier : $F(x) = 0$ si $x < -2$ ; $0{,}27$ sur $[-2, 0[$ ; $0{,}42$ sur $[0, 3[$ ; $0{,}64$ sur $[3, 4[$ ; $0{,}84$ sur $[4, 6[$ ; $1$ pour $x \ge 6$.
+
+        **3.** $E(X) = -0{,}54 + 0 + 0{,}66 + 0{,}8 + 0{,}96 = 1{,}88$ ; $E(X^2) = 1{,}08 + 1{,}98 + 3{,}2 + 5{,}76 = 12{,}02$ ; $V(X) = 12{,}02 - 1{,}88^2 = 8{,}4856$ ; $\sigma(X) \approx 2{,}91$.
+    </Solution>
+</Exercise>
+
+## Exercice 6 : calculs de coût
+
+<Exercise titre="Coût de revient" niveau={2}>
+    Un objet produit en série a un coût de production de 140 euros. Il peut présenter, à l'issue de la fabrication, le défaut A ou le défaut B. Des études statistiques ont montré que 4 % des objets présentent uniquement le défaut A, 3 % présentent uniquement le défaut B et 1 % présentent les 2 défauts en même temps. Réparer un objet présentant seulement le défaut A coûte au fabricant 15 euros ; réparer un objet présentant seulement le défaut B coûte 20 euros ; et s'il présente les 2 défauts, cela coûte 30 euros. On note $X$ la variable aléatoire qui, à chaque objet, associe son prix total de revient.
+
+    1. Quelles sont les valeurs prises par $X$ ?
+    2. Déterminer la loi de probabilité de $X$.
+    3. Calculer le coût de revient moyen d'un objet.
+    4. L'entreprise peut-elle faire des bénéfices si elle vend chaque objet 142 euros ?
+
+    <Solution>
+        **1 et 2.** Sans défaut (92 %) : 140 € ; A seul : 155 € ; B seul : 160 € ; les deux : 170 €.
+
+        | $x$ | 140 | 155 | 160 | 170 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | 0,92 | 0,04 | 0,03 | 0,01 |
+
+        **3.** $E(X) = 128{,}8 + 6{,}2 + 4{,}8 + 1{,}7 = 141{,}5$ €.
+
+        **4.** À 142 €, le bénéfice moyen est $142 - 141{,}5 = 0{,}50$ € par objet : oui, mais la marge est très faible.
+    </Solution>
+</Exercise>
+
+## Exercice 7 : boules dans l'urne (I)
+
+<Exercise titre="Somme gagnée" niveau={2}>
+    On place dans une urne 7 boules blanches et 5 boules noires, indiscernables au toucher. On tire simultanément 3 boules de l'urne. Chaque boule blanche tirée rapporte 1 euro et chaque boule noire 2 euros. On appelle $X$ la variable aléatoire qui, à chaque tirage de 3 boules, associe la somme gagnée.
+
+    1. Déterminer les valeurs prises par $X$ et la loi de probabilité de $X$.
+    2. Calculer l'espérance mathématique et l'écart type de $X$.
+
+    <Solution>
+        $\binom{12}{3} = 220$ tirages. $X = 3 + (\text{nombre de noires})$, donc $X \in \{3, 4, 5, 6\}$.
+
+        | $x$ | 3 (3 B) | 4 (2 B, 1 N) | 5 (1 B, 2 N) | 6 (3 N) |
+        |---|---|---|---|---|
+        | Nombre | $\binom{7}{3} = 35$ | $\binom{7}{2} \times 5 = 105$ | $7 \times \binom{5}{2} = 70$ | $\binom{5}{3} = 10$ |
+        | $P$ | $\frac{7}{44}$ | $\frac{21}{44}$ | $\frac{7}{22}$ | $\frac{1}{22}$ |
+
+        **2.**
+
+        $$
+        E(X) = \frac{3 \times 35 + 4 \times 105 + 5 \times 70 + 6 \times 10}{220} = \frac{935}{220} = 4{,}25
+        $$
+
+        Le gain moyen est de 4,25 € ; $V(X) = \dfrac{105}{176} \approx 0{,}597$ ; $\sigma(X) \approx 0{,}77$ €.
+    </Solution>
+</Exercise>
+
+## Exercice 8 : un jeu équitable
+
+<Exercise titre="Un jeu équitable" niveau={3}>
+    On place dans une urne $U_1$ 3 boules blanches et 2 noires, et dans une urne $U_2$ 2 boules blanches et 3 noires. Le jeu consiste à tirer simultanément 2 boules de chaque urne. On note $X$ la variable aléatoire égale au nombre de boules blanches obtenues à chaque tirage.
+
+    1. Déterminer la loi de $X$.
+    2. Déterminer l'espérance mathématique de $X$.
+
+    Le joueur verse 2 euros en début de partie et reçoit $x$ euros à chaque boule blanche tirée. On appelle $Y$ la variable aléatoire égale au bénéfice du joueur.
+
+    3. Déterminer, en fonction de $x$, les valeurs prises par $Y$.
+    4. Donner la loi de probabilité de $Y$.
+    5. Déterminer le réel $x$ pour que le jeu soit équitable.
+
+    Dans cette question, on suppose $x = 1$. On dit qu'une partie est gagnée par le joueur quand son gain est strictement positif.
+
+    6. Déterminer la probabilité pour que le joueur gagne une partie.
+
+    Le joueur fait 10 parties successives, les parties étant indépendantes les unes des autres. On note $Z$ la variable aléatoire égale au nombre de parties gagnées parmi les 10 parties jouées.
+
+    7. Déterminer la loi de $Z$ et préciser ses paramètres.
+    8. Calculer la probabilité pour que le joueur gagne exactement 4 parties sur les 10.
+    9. Calculer la probabilité pour que le joueur gagne au moins 2 parties sur les 10.
+
+    <Solution>
+        Chaque urne : $\binom{5}{2} = 10$ tirages. Dans $U_1$, nombre de blanches $B_1$ : 0 (1 tirage), 1 ($3 \times 2 = 6$), 2 (3). Dans $U_2$, $B_2$ : 0 (3), 1 (6), 2 (1). Les deux urnes sont indépendantes ; $X = B_1 + B_2$, sur 100 couples de tirages.
+
+        **1.**
+
+        | $k$ | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Calcul | $1 \times 3$ | $1 \times 6 + 6 \times 3$ | $1 \times 1 + 6 \times 6 + 3 \times 3$ | $6 \times 1 + 3 \times 6$ | $3 \times 1$ |
+        | $P(X = k)$ | 0,03 | 0,24 | 0,46 | 0,24 | 0,03 |
+
+        **2.** Par symétrie, $E(X) = 2$.
+
+        **3 et 4.** $Y = xX - 2$ prend les valeurs $-2$, $x - 2$, $2x - 2$, $3x - 2$, $4x - 2$ avec les probabilités 0,03 ; 0,24 ; 0,46 ; 0,24 ; 0,03.
+
+        **5.** $E(Y) = xE(X) - 2 = 2x - 2 = 0 \iff x = 1$ €.
+
+        **6.** Avec $x = 1$, $Y = X - 2 > 0 \iff X \ge 3$ : $p = 0{,}24 + 0{,}03 = 0{,}27$.
+
+        **7.** 10 parties indépendantes, succès « partie gagnée » de probabilité 0,27 : $Z \sim \mathcal{B}(10\,;0{,}27)$.
+
+        **8.** $P(Z = 4) = \binom{10}{4}0{,}27^4\,0{,}73^6 \approx 0{,}169$.
+
+        **9.** $P(Z \ge 2) = 1 - 0{,}73^{10} - 10 \times 0{,}27 \times 0{,}73^9 \approx 0{,}798$.
+    </Solution>
+</Exercise>
+
+## Exercice 9 : boules dans l'urne (II)
+
+<Exercise titre="Somme des numéros" niveau={2}>
+    On place dans une urne 6 jetons dont 2 sont numérotés 1, 2 sont numérotés 2, et les autres sont numérotés 3 et 4. On tire simultanément et au hasard 2 jetons de cette urne ; les tirages sont supposés équiprobables. Soit $S$ la variable aléatoire qui, à chaque tirage, associe la somme des numéros des 2 jetons.
+
+    1. Quelles sont les valeurs prises par $S$ ? Déterminer la loi de probabilité de $S$.
+
+    Deux joueurs A et B décident que si la somme des numéros est impaire, A donne 10 euros à B, et que dans le cas contraire, A reçoit $x$ euros de B. On note $X$ la variable aléatoire qui, à chaque tirage, associe le gain algébrique de A.
+
+    2. Déterminer la loi de probabilité de $X$ et calculer son espérance mathématique en fonction de $x$.
+    3. Déterminer $x$ pour que le jeu soit équitable.
+
+    <Solution>
+        Jetons 1, 1, 2, 2, 3, 4 : $\binom{6}{2} = 15$ tirages.
+
+        **1.**
+
+        | $s$ | 2 | 3 | 4 | 5 | 6 | 7 |
+        |---|---|---|---|---|---|---|
+        | Paires | $\{1, 1\}$ | $\{1, 2\}$ ×4 | $\{2, 2\}$, $\{1, 3\}$ ×2 | $\{1, 4\}$ ×2, $\{2, 3\}$ ×2 | $\{2, 4\}$ ×2 | $\{3, 4\}$ |
+        | $P(S = s)$ | $\frac{1}{15}$ | $\frac{4}{15}$ | $\frac{3}{15}$ | $\frac{4}{15}$ | $\frac{2}{15}$ | $\frac{1}{15}$ |
+
+        **2.** Somme impaire (3, 5, 7) : $\frac{9}{15} = \frac{3}{5}$, A perd 10 € ; sinon ($\frac{2}{5}$), A gagne $x$ €. $E(X) = -10 \times \frac{3}{5} + x \times \frac{2}{5} = \frac{2x}{5} - 6$.
+
+        **3.** $E(X) = 0 \iff x = 15$ €.
+    </Solution>
+</Exercise>
+
+## Exercice 10 : tirages simultanés
+
+<Exercise titre="Tirages simultanés" niveau={2}>
+    Une urne contient 10 boules : une rouge, une blanche et huit noires. Un jeu consiste à tirer simultanément deux boules. On suppose l'équiprobabilité des tirages.
+
+    1. Combien y a-t-il de tirages possibles ?
+
+    On considère les événements suivants : $E_1$ : « le tirage contient la boule rouge et la boule blanche » ; $E_2$ : « le tirage contient la boule rouge et une boule noire » ; $E_3$ : « le tirage contient la boule blanche et une boule noire » ; $E_4$ : « le tirage contient deux boules noires ».
+
+    2. Calculer sous forme de fractions irréductibles les probabilités des 4 événements précédents.
+
+    Si le joueur tire la boule rouge, il gagne 15 euros ; s'il tire la boule blanche, il ne gagne rien ; enfin, il perd 2 euros par boule noire tirée. On considère la variable aléatoire $X$ qui, à chaque tirage, associe le gain du joueur.
+
+    3. a. Déterminer les valeurs prises par la variable aléatoire $X$. b. Donner la loi de probabilité de $X$ sous forme de tableau. c. En déduire l'espérance mathématique de la variable aléatoire $X$.
+
+    <Solution>
+        **1.** $\binom{10}{2} = 45$.
+
+        **2.** $P(E_1) = \frac{1}{45}$ ; $P(E_2) = \frac{8}{45}$ ; $P(E_3) = \frac{8}{45}$ ; $P(E_4) = \frac{\binom{8}{2}}{45} = \frac{28}{45}$.
+
+        **3.**
+
+        | Événement | $E_1$ | $E_2$ | $E_3$ | $E_4$ |
+        |---|---|---|---|---|
+        | $X$ | 15 | 13 | −2 | −4 |
+        | $P$ | $\frac{1}{45}$ | $\frac{8}{45}$ | $\frac{8}{45}$ | $\frac{28}{45}$ |
+
+        $E(X) = \dfrac{15 + 104 - 16 - 112}{45} = -\dfrac{9}{45} = -0{,}2$ € : le jeu est défavorable au joueur.
+    </Solution>
+</Exercise>
+
+## Exercice 11 : abonnements téléphoniques
+
+<Exercise titre="Abonnements téléphoniques" niveau={2}>
+    Un magasin de distribution vend deux types de téléphones portables, des standards et des miniatures, et propose deux types d'abonnements mensuels : l'abonnement de 1 heure ou celui de 2 h 30. Le service marketing effectue une enquête sur un échantillon de 2 000 clients ayant acheté dans ce magasin un téléphone et un seul et ayant opté pour un seul des abonnements proposés. Sur les 2 000 clients interrogés, 1 200 ont acheté le modèle standard ; 960 ont choisi l'abonnement de 1 heure. Parmi les clients ayant acheté le modèle standard, 32 % ont pris l'abonnement de 1 heure.
+
+    1. Déterminer la probabilité des événements suivants : $A$ : « le client a acheté le modèle standard et a choisi l'abonnement de 1 heure » ; $B$ : « le client a acheté le modèle standard et a choisi l'abonnement de 2 h 30 » ; $C$ : « le client a acheté le modèle miniature et a choisi l'abonnement de 1 heure ».
+
+    Un téléphone standard coûte à l'achat 150 euros et le miniature 450 euros. L'abonnement de 1 heure revient à 27 euros par mois et celui de 2 h 30 à 60 euros par mois. On appelle $X$ la variable aléatoire correspondant au coût total sur 1 an, comprenant l'achat de l'appareil et l'abonnement, pour un client pris au hasard dans l'échantillon.
+
+    2. a. Déterminer la loi de probabilité de $X$. b. Calculer l'espérance mathématique de $X$ et en donner une interprétation.
+
+    <Solution>
+        **1.** Standard et 1 h : $0{,}32 \times 1\,200 = 384$ clients. Standard et 2 h 30 : $816$. Miniature et 1 h : $960 - 384 = 576$. Miniature et 2 h 30 : $800 - 576 = 224$. D'où $P(A) = 0{,}192$ ; $P(B) = 0{,}408$ ; $P(C) = 0{,}288$ (et $0{,}112$ pour le dernier cas).
+
+        **2. a.** Coût annuel = appareil + 12 mensualités :
+
+        | Cas | standard, 1 h | miniature, 1 h | standard, 2 h 30 | miniature, 2 h 30 |
+        |---|---|---|---|---|
+        | $X$ (€) | 150 + 324 = 474 | 450 + 324 = 774 | 150 + 720 = 870 | 450 + 720 = 1 170 |
+        | $P$ | 0,192 | 0,288 | 0,408 | 0,112 |
+
+        **b.** $E(X) = 799{,}92$ € : un client dépense en moyenne environ 800 € la première année.
+    </Solution>
+</Exercise>
+
+## Exercice 12 : boules dans l'urne (III)
+
+<Exercise titre="Gain, mise et fonction de répartition" niveau={3}>
+    Une urne contient 2 boules blanches et 3 boules rouges. Le jeu consiste à extraire simultanément 2 boules. Une boule blanche extraite rapporte 2 euros et une boule rouge extraite rapporte 1 euro.
+
+    1. Soit $X$ la variable aléatoire « nombre d'euros obtenus ». a. Déterminer son univers-image $X(\Omega)$. b. Déterminer la loi de $X$. c. Représenter graphiquement cette loi. d. Calculer l'espérance mathématique $E(X)$. e. Calculer la variance $V(X)$ et l'écart type $\sigma(X)$.
+    2. Pour jouer, on doit miser 3 euros. On note $Y$ la variable aléatoire « gain réalisé en euros ». a. Exprimer $Y$ en fonction de $X$. b. En déduire l'espérance mathématique $E(Y)$. Conclure. c. Calculer la variance $V(Y)$.
+    3. Pour 2 euros supplémentaires, on vous propose de doubler le montant que chaque boule peut rapporter. On note $Z$ la variable aléatoire « nouveau gain réalisé en euros ». a. Exprimer $Z$ en fonction de $X$. b. En déduire $E(Z)$. Seriez-vous plus tenté de jouer ? c. Calculer $V(Z)$.
+    4. On note $F$ la fonction de répartition de $X$. a. Calculer $F(0)$, $F(2)$, $F(2{,}4)$ et $F(5)$. b. Déterminer entièrement la fonction $F$.
+
+    <Solution>
+        **1.** $\binom{5}{2} = 10$ tirages. a. $X(\Omega) = \{2, 3, 4\}$. b. $P(X = 2) = \frac{\binom{3}{2}}{10} = 0{,}3$ (2 rouges) ; $P(X = 3) = \frac{2 \times 3}{10} = 0{,}6$ ; $P(X = 4) = \frac{1}{10} = 0{,}1$. c. Diagramme en bâtons de hauteurs 0,3 ; 0,6 ; 0,1 en 2, 3, 4. d. $E(X) = 0{,}6 + 1{,}8 + 0{,}4 = 2{,}8$ €. e. $E(X^2) = 1{,}2 + 5{,}4 + 1{,}6 = 8{,}2$, $V(X) = 8{,}2 - 7{,}84 = 0{,}36$, $\sigma(X) = 0{,}6$ €.
+
+        **2.** a. $Y = X - 3$. b. $E(Y) = -0{,}2$ € : le jeu est défavorable. c. $V(Y) = V(X) = 0{,}36$.
+
+        **3.** a. Gains doublés, mise de $3 + 2 = 5$ € : $Z = 2X - 5$. b. $E(Z) = 5{,}6 - 5 = 0{,}6$ € > 0 : le jeu devient favorable, on est plus tenté de jouer. c. $V(Z) = 4V(X) = 1{,}44$ (le risque augmente aussi : $\sigma(Z) = 1{,}2$ €).
+
+        **4.** a. $F(0) = 0$ ; $F(2) = 0{,}3$ ; $F(2{,}4) = 0{,}3$ ; $F(5) = 1$. b. $F(x) = 0$ si $x < 2$ ; $0{,}3$ si $2 \le x < 3$ ; $0{,}9$ si $3 \le x < 4$ ; $1$ si $x \ge 4$.
+    </Solution>
+</Exercise>
+
+## Exercice 13 : boules dans l'urne (IV)
+
+<Exercise titre="Nombre de points" niveau={2}>
+    Une urne contient 3 boules vertes, 3 boules blanches et 4 boules rouges. On extrait simultanément 2 boules. Une boule verte extraite donne 3 points, une boule blanche extraite donne 2 points et une boule rouge extraite donne 1 point. Soit $X$ la variable aléatoire « nombre de points obtenus ».
+
+    1. Déterminer son univers-image $X(\Omega)$.
+    2. Déterminer la loi de $X$.
+    3. Représenter graphiquement cette loi.
+    4. Calculer l'espérance mathématique $E(X)$ et la variance $V(X)$ de $X$.
+    5. Déterminer sa fonction de répartition $F$.
+
+    <Solution>
+        $\binom{10}{2} = 45$ tirages ; $X(\Omega) = \{2, 3, 4, 5, 6\}$.
+
+        | $k$ | 2 (RR) | 3 (RB) | 4 (BB ou RV) | 5 (BV) | 6 (VV) |
+        |---|---|---|---|---|---|
+        | Nombre | 6 | 12 | 3 + 12 = 15 | 9 | 3 |
+        | $P(X = k)$ | $\frac{2}{15}$ | $\frac{4}{15}$ | $\frac{1}{3}$ | $\frac{1}{5}$ | $\frac{1}{15}$ |
+
+        **4.** $E(X) = \dfrac{12 + 36 + 60 + 45 + 18}{45} = 3{,}8$ ; $E(X^2) = \dfrac{24 + 108 + 240 + 225 + 108}{45} = \dfrac{705}{45}$ ; $V(X) = \dfrac{705}{45} - 3{,}8^2 = \dfrac{92}{75} \approx 1{,}227$.
+
+        **5.** $F(x) = 0$ si $x < 2$ ; $\frac{2}{15}$ sur $[2, 3[$ ; $\frac{6}{15}$ sur $[3, 4[$ ; $\frac{11}{15}$ sur $[4, 5[$ ; $\frac{14}{15}$ sur $[5, 6[$ ; $1$ si $x \ge 6$.
+    </Solution>
+</Exercise>
+
+## Exercice 14 : avec une probabilité quelconque
+
+<Exercise titre="P(X = k) = ak(8 − k)" niveau={3}>
+    Soit $X$ la variable aléatoire définie par $P(X = k) = ak(8 - k)$ si $k \in [\![0\,;8]\!]$ et $P(X = k) = 0$ sinon.
+
+    1. Calculer $a$.
+    2. Calculer l'espérance, la variance et l'écart type de cette variable aléatoire.
+
+    Données : si on note $S_k$ la somme $S_k = 1^k + 2^k + 3^k + \dots + n^k$, alors $S_1 = \dfrac{n(n + 1)}{2}$, $S_2 = \dfrac{n(n + 1)(2n + 1)}{6}$, $S_3 = (S_1)^2$, $S_4 = \dfrac{n(n + 1)(2n + 1)(3n^2 + 3n - 1)}{30}$.
+
+    <Solution>
+        Avec $n = 8$ : $S_1 = 36$, $S_2 = 204$, $S_3 = 1\,296$, $S_4 = 8\,772$.
+
+        **1.** $\sum_k ak(8 - k) = a(8S_1 - S_2) = a(288 - 204) = 84a = 1$, donc $a = \dfrac{1}{84}$.
+
+        **2.** $E(X) = a(8S_2 - S_3) = \dfrac{1\,632 - 1\,296}{84} = 4$ (la loi est symétrique autour de 4).
+
+        $E(X^2) = a(8S_3 - S_4) = \dfrac{10\,368 - 8\,772}{84} = 19$, donc $V(X) = 19 - 16 = 3$ et $\sigma(X) = \sqrt{3} \approx 1{,}73$.
+    </Solution>
+</Exercise>
+
+## Loi binomiale
+
+<Exercise titre="Exercice 15 — Alarmes" niveau={1}>
+    Une société de surveillance contrôle des magasins placés sous alarme. Des études statistiques ont montré qu'une alarme se déclenche par erreur dans 15 % des cas. Dix alarmes se sont déclenchées, de manière indépendante, au cours d'une semaine de surveillance. On appelle $X$ la variable aléatoire égale au nombre d'alarmes déclenchées par erreur.
+
+    1. Quelle est la loi de $X$ ?
+    2. Déterminer les probabilités $P(X = 1)$ et $P(X \le 2)$.
+
+    <Solution>
+        **1.** $X \sim \mathcal{B}(10\,;0{,}15)$.
+
+        **2.** $P(X = 1) = 10 \times 0{,}15 \times 0{,}85^9 \approx 0{,}3474$ ; $P(X \le 2) = 0{,}85^{10} + 0{,}3474 + \binom{10}{2}0{,}15^2\,0{,}85^8 \approx 0{,}1969 + 0{,}3474 + 0{,}2759 = 0{,}8202$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 16 — Jeu de boules" niveau={2}>
+    Dans une urne, il y a 10 boules blanches et 18 boules rouges indiscernables au toucher. On considère l'épreuve qui consiste à extraire, au hasard, l'une après l'autre et sans remise, deux boules de l'urne. Tous les tirages sont équiprobables. On donnera, pour chaque résultat, la valeur exacte et une valeur approchée arrondie à $10^{-2}$.
+
+    1. Déterminer la probabilité de l'événement $E$ : « la première boule tirée est blanche ».
+
+    On répète cinq fois de suite l'épreuve précédente. Après chaque épreuve, les deux boules tirées sont remises dans l'urne. Soit $X$ la variable aléatoire qui, à chaque partie de cinq épreuves, associe le nombre de fois que se produit l'événement $E$.
+
+    2. a. Expliquer pourquoi $X$ suit une loi binomiale. Préciser ses paramètres. b. Calculer la probabilité de l'événement $F$ : « $E$ se produit exactement deux fois ».
+
+    <Solution>
+        **1.** $P(E) = \frac{10}{28} = \frac{5}{14} \approx 0{,}36$.
+
+        **2. a.** Les boules étant remises, les 5 épreuves sont identiques et indépendantes, avec deux issues ($E$ ou non) : $X \sim \mathcal{B}(5\,;\frac{5}{14})$.
+
+        **b.** $P(F) = \binom{5}{2}\left(\frac{5}{14}\right)^2\left(\frac{9}{14}\right)^3 = \frac{182\,250}{537\,824} \approx 0{,}34$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 17 — Assurance-vie" niveau={2}>
+    Une compagnie d'assurances vend des polices d'assurance-vie à des personnes de quarante-cinq ans, toutes en bonne santé. Après consultation des statistiques des compagnies d'assurances, on admet que la probabilité de l'événement « une personne de quarante-cinq ans vit encore trente ans » est de 0,7. On prélève au hasard six personnes de quarante-cinq ans en bonne santé parmi la clientèle de la compagnie. On admet que la clientèle est suffisamment importante pour que l'on puisse assimiler ce prélèvement à un tirage avec remise : on a donc une succession de six épreuves indépendantes. Soit $X$ la variable aléatoire qui, à chaque échantillon de six personnes, associe le nombre de personnes encore vivantes trente ans après.
+
+    1. Expliquer pourquoi $X$ suit une loi binomiale dont on donnera les paramètres.
+    2. Trouver à $10^{-4}$ près la probabilité des événements suivants : $A$ : « les six personnes seront vivantes dans trente ans » ; $B$ : « au moins deux personnes seront vivantes dans trente ans » ; $C$ : « au moins une personne sera vivante dans trente ans ».
+
+    <Solution>
+        **1.** Six épreuves indépendantes à deux issues, succès « vivant » de probabilité 0,7 : $X \sim \mathcal{B}(6\,;0{,}7)$.
+
+        **2.** $P(A) = 0{,}7^6 \approx 0{,}1176$ ; $P(B) = 1 - 0{,}3^6 - 6 \times 0{,}7 \times 0{,}3^5 \approx 0{,}9891$ ; $P(C) = 1 - 0{,}3^6 \approx 0{,}9993$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 18 — Plat du jour" niveau={2}>
+    Un restaurateur propose chaque jour un menu à la carte ou le plat du jour. Une observation a montré qu'un client choisit le plat du jour dans 45 % des cas. Le choix d'un client est indépendant de celui des autres. On note $X$ la variable aléatoire égale au nombre de plats du jour servis. Le restaurateur a reçu 25 clients.
+
+    1. Calculer les probabilités suivantes : $P(X = 15)$, $P(X < 4)$ et $P(X \ge 3)$.
+
+    <Solution>
+        $X \sim \mathcal{B}(25\,;0{,}45)$. $P(X = 15) = \binom{25}{15}0{,}45^{15}\,0{,}55^{10} \approx 0{,}0520$ ; $P(X < 4) = \sum_{k=0}^{3} P(X = k) \approx 0{,}0005$ ; $P(X \ge 3) = 1 - P(X \le 2) \approx 0{,}9999$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 19 — Utilisation de la loi binomiale" niveau={2}>
+    $X$ désigne une variable aléatoire qui suit une loi binomiale de paramètres $n$ et 0,01.
+
+    1. Déterminer $n$ pour que $P(X = 0) \le 0{,}01$.
+    2. Déterminer $n$ pour que $P(X \ge 1) \ge 0{,}9$.
+
+    <Solution>
+        **1.** $0{,}99^n \le 0{,}01 \iff n \ln 0{,}99 \le \ln 0{,}01 \iff n \ge \dfrac{\ln 0{,}01}{\ln 0{,}99} \approx 458{,}2$ (on divise par $\ln 0{,}99 < 0$ : le sens change). Donc $n \ge 459$.
+
+        **2.** $1 - 0{,}99^n \ge 0{,}9 \iff 0{,}99^n \le 0{,}1 \iff n \ge \dfrac{\ln 0{,}1}{\ln 0{,}99} \approx 229{,}1$, donc $n \ge 230$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 20 — Un cas d'école" niveau={2}>
+    On considère une épreuve aléatoire débouchant sur deux éventualités : succès et échec, de probabilités respectives 0,7 et 0,3. On désigne par $X$ la variable aléatoire qui associe à $n$ épreuves aléatoires indépendantes le nombre $k$ de succès, et par $Y$ celle qui associe le nombre $k$ d'échecs.
+
+    1. a. Quelles sont les lois suivies par $X$ et $Y$ ? b. Donner en fonction de $n$ : $P(X = k)$ ; $P(Y = k)$ ; $P(X = 0)$ ; $P(X \ge 1)$ ; $P(Y = n)$.
+    2. On suppose que $n = 10$. Calculer : a. $P(X = 0)$ ; $P(X = 2)$ ; $P(X \le 2)$ ; $P(X > 2)$. b. L'espérance $E(X)$ et l'écart type $\sigma(X)$. Tous les résultats seront arrondis à $10^{-6}$.
+
+    <Solution>
+        **1. a.** $X \sim \mathcal{B}(n\,;0{,}7)$ et $Y \sim \mathcal{B}(n\,;0{,}3)$, avec $Y = n - X$.
+
+        **b.** $P(X = k) = \binom{n}{k}0{,}7^k\,0{,}3^{n-k}$ ; $P(Y = k) = \binom{n}{k}0{,}3^k\,0{,}7^{n-k}$ ; $P(X = 0) = 0{,}3^n$ ; $P(X \ge 1) = 1 - 0{,}3^n$ ; $P(Y = n) = 0{,}3^n$ (n échecs, c'est zéro succès).
+
+        **2. a.** $P(X = 0) = 0{,}3^{10} \approx 0{,}000006$ ; $P(X = 2) = 45 \times 0{,}49 \times 0{,}3^8 \approx 0{,}001447$ ; $P(X \le 2) \approx 0{,}001590$ ; $P(X > 2) \approx 0{,}998410$.
+
+        **b.** $E(X) = 7$ ; $\sigma(X) = \sqrt{10 \times 0{,}7 \times 0{,}3} = \sqrt{2{,}1} \approx 1{,}449138$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 21 — Production de montres" niveau={2}>
+    Une usine d'horlogerie fabrique une série de montres. La fabrication comporte deux phases : la première fait apparaître un défaut a dans 2 % des cas ; la seconde, un défaut b dans 10 % des cas. Une montre est tirée au hasard. On définit les événements $A$ : « la montre tirée présente le défaut a » et $B$ : « la montre tirée présente le défaut b ». On suppose que les événements $A$ et $B$ sont indépendants.
+
+    1. Calculer la probabilité des événements suivants : $C$ : « la montre tirée présente les deux défauts » ; $D$ : « la montre tirée ne présente aucun des deux défauts » ; $E$ : « la montre tirée présente un et un seul des deux défauts ».
+
+    Au cours de la fabrication, on prélève au hasard successivement cinq montres. On considère que le nombre de montres fabriquées est assez grand pour que l'on puisse supposer que les tirages sont indépendants. On admet que la probabilité qu'une montre choisie au hasard dans la production ne présente aucun des deux défauts a et b est 0,882. Soit $X$ la variable aléatoire qui associe à chaque prélèvement de cinq montres le nombre de montres sans aucun des deux défauts.
+
+    2. a. Expliquer pourquoi $X$ suit une loi binomiale. Donner ses paramètres. b. Déterminer la probabilité de l'événement $F$ : « 4 montres au moins n'ont aucun défaut ».
+
+    <Solution>
+        **1.** $P(C) = 0{,}02 \times 0{,}1 = 0{,}002$ ; $P(D) = 0{,}98 \times 0{,}9 = 0{,}882$ ; $P(E) = 1 - 0{,}002 - 0{,}882 = 0{,}116$.
+
+        **2. a.** Cinq épreuves indépendantes, succès « sans défaut » de probabilité 0,882 : $X \sim \mathcal{B}(5\,;0{,}882)$.
+
+        **b.** $P(X \ge 4) = 5 \times 0{,}882^4 \times 0{,}118 + 0{,}882^5 \approx 0{,}3572 + 0{,}5336 \approx 0{,}891$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 22 — Tirages de boules et loi binomiale" niveau={2}>
+    Une boîte contient quatre boules rouges, trois boules vertes et sept boules jaunes. On tire simultanément deux boules de la boîte et on suppose que les tirages sont équiprobables. On considère les événements $A$ : « obtenir deux boules de même couleur » et $B$ : « obtenir deux boules de couleur différente ».
+
+    1. Calculer, sous forme de fractions irréductibles, les probabilités $P(A)$ et $P(B)$.
+
+    On répète dix fois l'épreuve précédente en remettant les deux boules tirées dans la boîte après chaque tirage. On note $X$ la variable aléatoire qui, à chaque partie de dix épreuves, associe le nombre de fois où l'événement $A$ est réalisé.
+
+    2. a. Donner la loi de probabilité de $X$. b. Calculer l'espérance mathématique $E(X)$. Que représente $E(X)$ ?
+
+    <Solution>
+        **1.** $\binom{14}{2} = 91$. $P(A) = \dfrac{\binom{4}{2} + \binom{3}{2} + \binom{7}{2}}{91} = \dfrac{6 + 3 + 21}{91} = \dfrac{30}{91}$ ; $P(B) = \dfrac{61}{91}$.
+
+        **2. a.** $X \sim \mathcal{B}(10\,;\frac{30}{91})$.
+
+        **b.** $E(X) = \frac{300}{91} \approx 3{,}3$ : sur un grand nombre de parties de dix épreuves, on obtient en moyenne environ 3,3 fois deux boules de même couleur.
+    </Solution>
+</Exercise>
+
+## Loi de Poisson
+
+<Exercise titre="Exercice 23 — Utilisation d'une loi de Poisson (I)" niveau={1}>
+    $X$ est une variable aléatoire qui suit la loi de Poisson de paramètre 4.
+
+    1. Calculer $P(X = 6)$.
+    2. Calculer $P(3 \le X \le 5)$ et $P(7 \le X < 9)$.
+
+    <Solution>
+        Table, colonne $\lambda = 4$ : **1.** $P(X = 6) = 0{,}1042$. **2.** $P(3 \le X \le 5) = 0{,}1954 + 0{,}1954 + 0{,}1563 = 0{,}5471$ ; $P(7 \le X < 9) = P(X = 7) + P(X = 8) = 0{,}0595 + 0{,}0298 = 0{,}0893$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 24 — Utilisation d'une loi de Poisson (II)" niveau={2}>
+    $X$ est une variable aléatoire qui suit la loi de Poisson de paramètre $\lambda$.
+
+    a. Déterminer le paramètre $\lambda$ sachant que $P(X = 3) = 0{,}1404$.
+
+    b. Déterminer le paramètre $\lambda$ sachant que $P(X = 0) = 0{,}1353$.
+
+    c. Déterminer le paramètre $\lambda$ à $10^{-2}$ près sachant que $P(X = 0) = 0{,}5746$.
+
+    <Solution>
+        **a.** Dans la ligne $k = 3$ de la table, 0,1404 est dans la colonne $\lambda = 5$.
+
+        **b.** $P(X = 0) = e^{-\lambda} = 0{,}1353$ : $\lambda = 2$ (ligne $k = 0$ de la table, ou $\lambda = -\ln 0{,}1353$).
+
+        **c.** $\lambda = -\ln 0{,}5746 \approx 0{,}55$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 25 — Lecture inverse de la table" niveau={2}>
+    Soit $X$ une variable aléatoire qui suit la loi de Poisson de paramètre 7. Déterminer la plus petite valeur de $k$ vérifiant $P(X \le k) \ge 0{,}80$.
+
+    <Solution>
+        On cumule la colonne $\lambda = 7$ : $P(X \le 7) \approx 0{,}599$, $P(X \le 8) \approx 0{,}729$, $P(X \le 9) \approx 0{,}830$. Donc $k = 9$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 26 — Détermination du paramètre" niveau={1}>
+    Soit $X$ une variable aléatoire qui suit la loi de Poisson. Déterminer à $10^{-2}$ près le paramètre $\lambda$ sachant que $P(X = 0) = 0{,}3$.
+
+    <Solution>
+        $e^{-\lambda} = 0{,}3 \iff \lambda = -\ln 0{,}3 \approx 1{,}20$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 27 — Supermarché et clientèle" niveau={1}>
+    Le gérant d'un supermarché a observé que la variable aléatoire $X$ égale au nombre de clients entrant dans son magasin et faisant un achat inférieur à 15 euros sur une période d'une demi-heure suit la loi de Poisson de paramètre 10.
+
+    1. Déterminer la probabilité que, sur une période d'une demi-heure, 7 personnes fassent chacune des achats pour un montant inférieur à 15 euros.
+    2. Déterminer la probabilité $P(X < 10)$.
+
+    <Solution>
+        **1.** $P(X = 7) = 0{,}0901$ (table, $\lambda = 10$).
+
+        **2.** $P(X < 10) = \sum_{k=0}^{9} P(X = k) \approx 0{,}4579$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 28 — Il faut… éliminer !" niveau={1}>
+    3 % des bouteilles d'eau fabriquées par une usine sont défectueuses. On appelle $X$ la variable aléatoire qui, à tout lot de 100 bouteilles prises au hasard, associe le nombre de bouteilles défectueuses. On admet que $X$ suit la loi de Poisson de paramètre 3.
+
+    1. Trouver la probabilité de chacun des 3 événements suivants : $A$ : « un tel lot n'a aucune bouteille défectueuse » ; $B$ : « un tel lot a exactement deux bouteilles défectueuses » ; $C$ : « un tel lot a au plus deux bouteilles défectueuses ».
+
+    <Solution>
+        Table, $\lambda = 3$ ($= 100 \times 0{,}03$) : $P(A) = 0{,}0498$ ; $P(B) = 0{,}224$ ; $P(C) = 0{,}0498 + 0{,}1494 + 0{,}224 = 0{,}4232$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 29 — Bons de commande" niveau={2}>
+    Dans une entreprise de vente par correspondance, une étude statistique a montré qu'il y avait 5 % de bons de commande comportant au moins une erreur. On constitue au hasard un échantillon de 100 bons de commande parmi ceux traités un jour donné. Le nombre de bons traités dans cette journée est assez important pour qu'on puisse assimiler ce prélèvement à un tirage avec remise de 100 bons. On désigne par $X$ la variable aléatoire qui associe, à tout échantillon de 100 bons, le nombre de bons erronés. On admet que $X$ suit la loi de Poisson de paramètre 5.
+
+    1. Déterminer la probabilité des événements suivants : a. $E_1$ : « il y a exactement 5 bons erronés parmi les 100 » ; b. $E_2$ : « il y a moins de 5 bons erronés parmi les 100 » ; c. $E_3$ : « il y a au moins 5 bons erronés parmi les 100 ».
+    2. Déterminer le plus petit entier $k$ tel que la probabilité d'avoir moins de $k$ erreurs soit supérieure à 0,9.
+
+    <Solution>
+        Table, $\lambda = 5$.
+
+        **1.** a. $P(X = 5) = 0{,}1755$. b. $P(X < 5) = P(X \le 4) = 0{,}0067 + 0{,}0337 + 0{,}0842 + 0{,}1404 + 0{,}1755 = 0{,}4405$. c. $P(X \ge 5) = 1 - 0{,}4405 = 0{,}5595$.
+
+        **2.** On cherche $P(X < k) = P(X \le k - 1) > 0{,}9$ : $P(X \le 8) \approx 0{,}867$ et $P(X \le 9) \approx 0{,}932$. Donc $k - 1 = 9$, soit $k = 10$.
+    </Solution>
+</Exercise>

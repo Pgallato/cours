@@ -1,0 +1,161 @@
+---
+titre: Théorème central limite et approximations
+resume: Le théorème central limite, la correction de continuité, puis l'approximation de la loi binomiale par la loi de Poisson et par la loi normale, avec leurs conditions d'emploi.
+tags: [théorème central limite, TCL, convergence en loi, correction de continuité, approximation, binomiale, Poisson, loi normale]
+sources: ["VA-continues.pdf p. 12", "VA-continues.pdf p. 13", "VA-continues.pdf p. 14", "VA-continues.pdf p. 15"]
+---
+
+<HorsAudio>
+
+Ce chapitre reprend la fin du cours sur diapositives « Variables aléatoires continues ».
+
+</HorsAudio>
+
+## Théorème central limite
+
+<Theorem titre="Théorème central limite">
+    Soit $(X_n)_{n \in \mathbb{N}}$ une suite de variables aléatoires continues mutuellement indépendantes et ayant la même loi de probabilité. On pose $S_n = \sum_{k=1}^{n} X_k$. Alors la suite $(Z_n)$ de terme général
+
+    $$
+    Z_n = \frac{S_n - E(S_n)}{\sqrt{V(S_n)}}
+    $$
+
+    converge en loi vers la variable $X \sim \mathcal{N}(0, 1)$. Cela signifie que la suite des fonctions de répartition $(F_{Z_n})$ converge vers $F_X$.
+</Theorem>
+
+
+<Property titre="Application">
+    Quand $n$ est grand, c'est-à-dire $n \ge 30$, $S_n$ suit approximativement la loi normale $\mathcal{N}\big(E(S_n), \sqrt{\operatorname{var}(S_n)}\big)$ (moyenne $E(S_n)$, écart type $\sqrt{\operatorname{var}(S_n)}$).
+</Property>
+
+{/* AJOUT : intuition et forme pratique */}
+
+<Remark titre="Intuition">
+    Additionner beaucoup de petites contributions indépendantes de même loi donne **toujours** une cloche, quelle que soit la loi de départ (uniforme, exponentielle, Bernoulli…). C'est pourquoi la loi normale apparaît partout : erreurs de mesure, sommes de durées, nombre de succès d'une binomiale.
+
+    En pratique, si chaque $X_k$ a pour espérance $\mu$ et pour écart type $\sigma$, alors $E(S_n) = n\mu$ et $V(S_n) = n\sigma^2$ : $S_n$ suit approximativement une loi normale de moyenne $n\mu$ et d'**écart type** $\sigma\sqrt{n}$.
+</Remark>
+
+<Example titre="Somme de durées">
+    Un traitement comporte 100 tâches indépendantes dont la durée suit une loi exponentielle de moyenne 2 s (donc d'écart type 2 s). La durée totale $S$ a pour moyenne $200$ s et pour écart type $2\sqrt{100} = 20$ s. Par le théorème central limite :
+
+    $$
+    P(S > 230) \approx P\left(T > \frac{230 - 200}{20}\right) = 1 - \Phi(1{,}5) = 1 - 0{,}9332 \approx 0{,}067
+    $$
+</Example>
+
+## Correction de continuité
+
+Lorsque l'on approxime la loi d'une variable aléatoire réelle entière $X$, à valeurs dans $\mathbb{N}$, par une loi normale $\mathcal{N}\big(E(X), \sqrt{\operatorname{Var}(X)}\big)$ de fonction de répartition $F_X$, cela revient à considérer $X$ comme une variable aléatoire qui prend toutes les valeurs réelles ; l'intervalle $]k - 0{,}5\,;k + 0{,}5]$ est alors l'ensemble de ces valeurs qui « s'arrondissent » à $k$.
+
+<Theorem type="À retenir" titre="Correction de continuité">
+    On remplace donc $P(X = 0)$ par $F_X(0{,}5)$ et $P(X = k)$ par
+
+    $$
+    F_X(k + 0{,}5) - F_X(k - 0{,}5)
+    $$
+</Theorem>
+
+{/* AJOUT : règles pratiques et exemple */}
+
+<Property titre="Règles pratiques (X entière, Y normale qui l'approche)">
+    | Probabilité cherchée | On calcule |
+    |---|---|
+    | $P(X = k)$ | $P(k - 0{,}5 < Y < k + 0{,}5)$ |
+    | $P(X \le k)$ | $P(Y < k + 0{,}5)$ |
+    | $P(X < k) = P(X \le k - 1)$ | $P(Y < k - 0{,}5)$ |
+    | $P(a \le X \le b)$ | $P(a - 0{,}5 < Y < b + 0{,}5)$ |
+
+    On élargit d'une demi-unité de chaque côté pour inclure toute la « barre » de chaque entier compris.
+</Property>
+
+<Example titre="Dix lancers d'une pièce">
+    $X \sim \mathcal{B}(10\,;0{,}5)$ compte les « face » ; $E(X) = 5$, $\operatorname{Var}(X) = 2{,}5$. On approche par $Y$ normale de moyenne 5 et d'écart type $\sqrt{2{,}5} \approx 1{,}581$.
+
+    $$
+    P(3 \le X \le 6) \approx P(2{,}5 < Y < 6{,}5) = \Phi\left(\frac{1{,}5}{1{,}581}\right) - \Phi\left(\frac{-2{,}5}{1{,}581}\right) \approx \Phi(0{,}95) - \big(1 - \Phi(1{,}58)\big) \approx 0{,}772
+    $$
+
+    La valeur exacte est $\frac{792}{1\,024} \approx 0{,}773$. Sans correction, $P(3 < Y < 6)$ donnerait $0{,}634$ : bien moins bon.
+</Example>
+
+## Approximation de la binomiale par la loi de Poisson
+
+<Theorem titre="Convergence de la binomiale vers Poisson">
+    Soit $(p_n)_n$ une suite de réels de $[0, 1]$ telle que $\lim_{n \to \infty} n p_n = \lambda$. Alors, pour tout $k \in \mathbb{N}$,
+
+    $$
+    \lim_{n \to \infty} C_n^k\,p^k (1 - p)^{n - k} = e^{-\lambda}\,\frac{\lambda^k}{k!}
+    $$
+</Theorem>
+
+{/* AJOUT : précision de notation */}
+
+<Remark>
+    Dans la limite, $p$ désigne $p_n$ : c'est la probabilité de succès qui diminue quand $n$ augmente, de sorte que le nombre moyen de succès $np_n$ reste proche de $\lambda$.
+</Remark>
+
+<Property titre="Application">
+    En pratique, lorsque $p \le 0{,}1$, $n \ge 30$ et $np \le 15$, on peut approximer la loi binomiale $\mathcal{B}(n, p)$ par la loi de Poisson $\mathcal{P}(np)$.
+</Property>
+
+## Approximation de la binomiale par la loi normale
+
+<Theorem titre="Binomiale et théorème central limite">
+    Soit $(X_n)_n$ un échantillon de loi de Bernoulli $\mathcal{B}(p)$ et $S_n = \sum_{i=1}^{n} X_i$ ; alors $S_n$ suit la loi binomiale $\mathcal{B}(n, p)$. D'après le théorème central limite, la loi de $S_n$ peut être approximée par la loi normale $\mathcal{N}\big(np, \sqrt{np(1 - p)}\big)$.
+</Theorem>
+
+
+<Property titre="Application">
+    En pratique, lorsque $n \ge 30$, $np \ge 15$ et $np(1 - p) > 5$.
+</Property>
+
+{/* AJOUT : piège (paramètres de la loi normale) et tableau de choix */}
+
+<Warning titre="Écart type ou variance ?">
+    Le second paramètre est l'**écart type** $\sqrt{np(1 - p)}$, pas la variance $np(1 - p)$ : c'est par lui qu'on divise pour centrer-réduire. Exemple : $\mathcal{B}(1\,000\,;0{,}04)$ a pour moyenne 40 et pour écart type $\sqrt{38{,}4} \approx 6{,}2$.
+</Warning>
+
+<Theorem type="Méthode" titre="Quelle approximation choisir pour X ∼ B(n, p) ?">
+    | Situation | Approximation | Paramètres |
+    |---|---|---|
+    | $n \ge 30$, $p \le 0{,}1$, $np \le 15$ (événements rares) | Poisson | $\lambda = np$ |
+    | $n \ge 30$, $np \ge 15$ et $np(1 - p) > 5$ | normale (avec correction de continuité) | moyenne $np$, écart type $\sqrt{np(1 - p)}$ |
+    | aucune des deux | calcul exact | $\binom{n}{k} p^k (1 - p)^{n - k}$ |
+</Theorem>
+
+<Animation
+type="binomiale-poisson"
+titre="Binomiale ou Poisson ? Augmente n et p pour voir apparaître la cloche"
+params={{n: 60, p: 0.3}}
+/>
+
+## Fiche récapitulative
+
+<Formulas titre="Théorème central limite et approximations">
+    <Formula label="TCL (n ≥ 30)">
+        $$
+        Z_n = \frac{S_n - E(S_n)}{\sqrt{V(S_n)}} \approx \mathcal{N}(0, 1)
+        $$
+    </Formula>
+    <Formula label="Somme de n variables (μ, σ)">
+        $$
+        S_n \text{ : moyenne } n\mu, \text{ écart type } \sigma\sqrt{n}
+        $$
+    </Formula>
+    <Formula label="Correction de continuité">
+        $$
+        P(X = k) \approx F(k + 0{,}5) - F(k - 0{,}5)
+        $$
+    </Formula>
+    <Formula label="Binomiale → Poisson">
+        $$
+        \mathcal{B}(n, p) \approx \mathcal{P}(np) \quad (n \ge 30,\ p \le 0{,}1,\ np \le 15)
+        $$
+    </Formula>
+    <Formula label="Binomiale → normale">
+        $$
+        \text{moyenne } np, \quad \text{écart type } \sqrt{np(1 - p)} \quad (n \ge 30,\ np \ge 15,\ np(1 - p) > 5)
+        $$
+    </Formula>
+</Formulas>

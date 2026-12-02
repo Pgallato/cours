@@ -1,0 +1,509 @@
+---
+titre: "Exercices : dénombrement et probabilités conditionnelles"
+resume: Le recueil d'exercices de dénombrement et de probabilités corrigé — arrangements, permutations, combinaisons, anagrammes, tableaux à double entrée, arbres, probabilités totales et formule de Bayes.
+tags: [exercices, dénombrement, arrangement, permutation, combinaison, anagramme, tableau, arbre, probabilité conditionnelle, Bayes]
+sources: ["exercices dénombrement.docx p. 1", "exercices dénombrement.docx p. 2", "exercices dénombrement.docx p. 4", "exercices dénombrement.docx p. 5", "exercices dénombrement.docx p. 6", "exercices dénombrement.docx p. 7"]
+---
+
+{/* AJOUT : corrections détaillées (le recueil ne donne que les résultats « R : … », reproduits en fin de chaque correction) */}
+
+Les énoncés et les résultats « R : » sont ceux du recueil ; les raisonnements sont ajoutés. Outils : chapitre [dénombrement et probabilités](/cours/probabilites/denombrement-et-probabilites/).
+
+## Probabilités totales
+
+<Exercise titre="Plantes et herbicide" niveau={2}>
+    Dans un champ, on trouve seulement trois espèces de plantes que l'on notera A, B et C. 12 % des plantes de l'espèce A, 7 % de celles de l'espèce B et 15 % de celles de l'espèce C sont résistantes à l'herbicide commun. On sait, de plus, que 30 % des plantes du champ sont de l'espèce A et 20 % sont de l'espèce B.
+
+    a. On prélève une plante au hasard. Quelle est la probabilité qu'elle soit résistante à l'herbicide commun ?
+
+    b. Une deuxième plante, prélevée au hasard, est résistante à cet herbicide. Quelle est la probabilité que ce soit une plante de l'espèce A ?
+
+    <Solution>
+        L'espèce C représente $1 - 0{,}3 - 0{,}2 = 50\,\%$ des plantes. Avec $R$ « résistante » :
+
+        **a.** Probabilités totales : $P(R) = 0{,}3 \times 0{,}12 + 0{,}2 \times 0{,}07 + 0{,}5 \times 0{,}15 = 0{,}125$.
+
+        **b.** Bayes : $P(A \mid R) = \dfrac{0{,}036}{0{,}125} = 0{,}288$.
+
+        R : 0,125 - 0,288
+    </Solution>
+</Exercise>
+
+## Arrangements
+
+<Exercise titre="Boules numérotées et jetons" niveau={1}>
+    i. Dans une boîte contenant 15 boules numérotées de 1 à 15 (donc toutes discernables), on tire 4 boules sans remise et on note la série des 4 nombres obtenue en tenant compte de l'ordre. Combien y a-t-il de possibilités de tirage ?
+
+    ii. Un sac contient 10 jetons portant des numéros : 6 jetons noirs numérotés de 1 à 6 et 4 jetons rouges numérotés de 7 à 10. On tire successivement, sans remise, 3 jetons du sac.
+
+    - Combien y a-t-il de tirages différents possibles ?
+    - Combien de tirages comportent 3 jetons noirs ?
+    - Combien de tirages comportent 2 jetons noirs et 1 jeton rouge ?
+
+    <Solution>
+        Tirages successifs sans remise : l'ordre compte, ce sont des arrangements.
+
+        **i.** $A_{15}^4 = \dfrac{15!}{11!} = 15 \times 14 \times 13 \times 12 = 32\,760$.
+
+        **ii.** $A_{10}^3 = 10 \times 9 \times 8 = 720$. Trois noirs : $A_6^3 = 6 \times 5 \times 4 = 120$. Deux noirs et un rouge : on choisit la position du rouge (3 façons), puis on remplit dans l'ordre : $3 \times 6 \times 5 \times 4 = 360$.
+
+        R : 15!/11! ; 720 - 120 - 360
+    </Solution>
+</Exercise>
+
+## Permutations
+
+<Exercise titre="Table et banc" niveau={2}>
+    i. De combien de manières différentes huit personnes peuvent-elles se placer autour d'une table ?
+
+    ii. Des touristes, 4 Américains, 5 Suisses et 7 Japonais, doivent s'asseoir, dans cet ordre, sur un même banc (un grand banc !), et doivent rester groupés par nationalité. Combien y a-t-il de dispositions possibles ?
+
+    <Solution>
+        **i.** Autour d'une table ronde, deux placements qui se déduisent l'un de l'autre par une rotation sont identiques : on fixe la place d'une personne et on range les 7 autres, soit $7! = 5\,040$ placements. (Si les 8 places sont numérotées, on compte en revanche $8! = 40\,320$ placements : c'est la réponse donnée par le recueil.)
+
+
+        **ii.** L'ordre des groupes est imposé (Américains, Suisses, Japonais) ; on permute à l'intérieur de chaque groupe : $4! \times 5! \times 7! = 24 \times 120 \times 5\,040 = 14\,515\,200$.
+
+        R (recueil) : 40 320 - 4! 5! 7!
+    </Solution>
+</Exercise>
+
+## Combinaisons
+
+<Exercise titre="Mains et commissions" niveau={1}>
+    i. Combien y a-t-il de mains de 5 cartes dans un jeu de 52 cartes ?
+
+    ii. En France, l'Assemblée nationale compte 577 députés. On souhaite former une commission de 15 membres. Combien de commissions peut-on former ?
+
+    <Solution>
+        Groupes non ordonnés : **i.** $\dbinom{52}{5} = 2\,598\,960$ ; **ii.** $\dbinom{577}{15} \approx 1{,}665 \cdot 10^{29}$.
+
+        R : 2 598 960 ; 1,665·10²⁹
+    </Solution>
+</Exercise>
+
+<Exercise titre="Conseil municipal" niveau={1}>
+    Parmi les 25 conseillers municipaux d'une petite ville, sont élus trois maires adjoints. Combien y a-t-il de résultats possibles ?
+
+    <Solution>
+        Les trois adjoints ne sont pas distingués : $\dbinom{25}{3} = \dfrac{25 \times 24 \times 23}{6} = 2\,300$. (S'ils avaient des rangs, 1ᵉʳ, 2ᵉ, 3ᵉ adjoint, on compterait $A_{25}^3 = 13\,800$.)
+
+        R : 2 300
+    </Solution>
+</Exercise>
+
+<Exercise titre="Inscriptions au concours" niveau={1}>
+    Les 24 élèves d'une classe doivent s'inscrire à un concours par Internet. Il faut établir une liste de passage. Combien y a-t-il de manières de constituer cette liste ?
+
+    <Solution>
+        Une liste de passage est un ordre sur les 24 élèves : $24! \approx 6{,}2 \cdot 10^{23}$.
+
+        R : 24! ≈ 6,2·10²³
+    </Solution>
+</Exercise>
+
+## Principe multiplicatif
+
+<Exercise titre="Que de menus !" niveau={1}>
+    Combien de menus différents peut-on composer si on a le choix entre 3 entrées, 2 plats et 4 desserts ?
+
+    <Solution>
+        $3 \times 2 \times 4 = 24$. R : 24
+    </Solution>
+</Exercise>
+
+<Exercise titre="Que de choix !" niveau={1}>
+    Une femme a dans sa garde-robe 4 jupes, 5 chemisiers et 3 vestes. Elle choisit au hasard une jupe, un chemisier et une veste. De combien de façons différentes peut-elle s'habiller ?
+
+    <Solution>
+        $4 \times 5 \times 3 = 60$. R : 60
+    </Solution>
+</Exercise>
+
+<Exercise titre="Nombres à 4 chiffres" niveau={2}>
+    Soit A l'ensemble des nombres de quatre chiffres.
+
+    a. Quel est le nombre d'éléments de A ?
+
+    b. Combien peut-on former de nombres composés de quatre chiffres distincts ?
+
+    c. Combien peut-on former de nombres composés d'au moins deux chiffres identiques ?
+
+    <Solution>
+        **a.** Premier chiffre de 1 à 9, les trois autres de 0 à 9 : $9 \times 10^3 = 9\,000$ (de 1 000 à 9 999).
+
+        **b.** $9 \times 9 \times 8 \times 7 = 4\,536$ (le premier chiffre n'est pas 0 ; le deuxième peut être 0 mais pas le premier, etc.).
+
+        **c.** Contraire de b : $9\,000 - 4\,536 = 4\,464$.
+
+        R : 9 000 - 4 536 - 4 464
+    </Solution>
+</Exercise>
+
+<Exercise titre="Le digicode" niveau={2}>
+    Un clavier de 9 touches (3 lettres A, B, C et 6 chiffres 1 à 6) permet de composer le code d'entrée d'un immeuble, à l'aide d'une lettre suivie d'un nombre de 3 chiffres distincts ou non.
+
+    a. Combien de codes différents peut-on former ?
+
+    b. Combien y a-t-il de codes sans le chiffre 1 ?
+
+    c. Combien y a-t-il de codes comportant au moins une fois le chiffre 1 ?
+
+    d. Combien y a-t-il de codes comportant des chiffres distincts ?
+
+    <Solution>
+        **a.** $3 \times 6^3 = 648$. **b.** $3 \times 5^3 = 375$. **c.** $648 - 375 = 273$. **d.** $3 \times 6 \times 5 \times 4 = 360$.
+
+        R : 648 - 375 - 273 - 360
+    </Solution>
+</Exercise>
+
+## Anagrammes
+
+<Exercise titre="PATRICE, TABLEAU, ANAGRAMME" niveau={2}>
+    On s'intéresse aux anagrammes du mot PATRICE.
+
+    a. Dénombrer les anagrammes du mot PATRICE.
+
+    b. Combien y a-t-il d'anagrammes du mot PATRICE commençant et finissant par une consonne ?
+
+    c. Combien y a-t-il d'anagrammes du mot PATRICE commençant et finissant par une voyelle ?
+
+    d. Combien y a-t-il d'anagrammes du mot PATRICE commençant par une consonne et finissant par une voyelle ?
+
+    e. Combien y a-t-il d'anagrammes du mot PATRICE commençant par une voyelle et finissant par une consonne ?
+
+    Combien y a-t-il d'anagrammes du mot TABLEAU ? Du mot ANAGRAMME ?
+
+    <Solution>
+        PATRICE a 7 lettres distinctes : 4 consonnes (P, T, R, C) et 3 voyelles (A, I, E).
+
+        **a.** $7! = 5\,040$.
+
+        **b.** Première et dernière lettres : 2 consonnes distinctes ordonnées, $4 \times 3$ ; les 5 lettres du milieu : $5!$. Total $12 \times 120 = 1\,440$.
+
+        **c.** $3 \times 2 \times 5! = 720$.
+
+        **d.** $4 \times 3 \times 5! = 1\,440$. **e.** $3 \times 4 \times 5! = 1\,440$.
+
+        Vérification : $1\,440 + 720 + 1\,440 + 1\,440 = 5\,040$.
+
+        TABLEAU : 7 lettres dont A deux fois : $\dfrac{7!}{2!} = 2\,520$. ANAGRAMME : 9 lettres dont A trois fois et M deux fois : $\dfrac{9!}{3!\,2!} = 30\,240$.
+
+        R : 5 040 - 1 440 - 720 - 1 440 - 2 520 - 30 240 (le résultat de e, 1 440, n'est pas répété dans le recueil)
+    </Solution>
+</Exercise>
+
+## Contrôle qualité
+
+<Exercise titre="Prélèvement de quatre pièces" niveau={2}>
+    Dans un lot de vingt pièces fabriquées, on en prélève simultanément quatre.
+
+    - Combien de prélèvements différents peut-on ainsi obtenir ?
+
+    On suppose alors que, sur les vingt pièces, quatre sont mauvaises. Quel est le nombre de prélèvements où :
+
+    - les quatre pièces sont bonnes ?
+    - une pièce et une seule est mauvaise ?
+    - au moins une pièce est mauvaise ?
+
+    <Solution>
+        $\dbinom{20}{4} = 4\,845$. Quatre bonnes : $\dbinom{16}{4} = 1\,820$. Exactement une mauvaise : $\dbinom{4}{1}\dbinom{16}{3} = 4 \times 560 = 2\,240$. Au moins une mauvaise : $4\,845 - 1\,820 = 3\,025$.
+
+        R : 4 845 - 1 820 - 2 240 - 3 025
+    </Solution>
+</Exercise>
+
+## Probabilités conditionnelles
+
+<Exercise titre="Langues… au boulot !" niveau={1}>
+    Une société comprend 40 % de cadres ; 20 % d'entre eux parlent anglais. On interroge au hasard un employé de la société et on considère les événements $C$ : « l'employé interrogé est un cadre » et $A$ : « l'employé interrogé parle anglais ».
+
+    1. Traduire, à l'aide des événements $A$ et $C$, les données de l'énoncé.
+    2. Calculer la probabilité que l'employé interrogé soit un cadre qui parle anglais.
+
+    <Solution>
+        **1.** $P(C) = 0{,}4$ et $P(A \mid C) = 0{,}2$ (« 20 % **d'entre eux** » : c'est une probabilité sachant $C$).
+
+        **2.** $P(A \cap C) = P(C)\,P(A \mid C) = 0{,}4 \times 0{,}2 = 0{,}08$. R : 0,08
+    </Solution>
+</Exercise>
+
+<Exercise titre="Voiture et téléviseur" niveau={2}>
+    Dans une population, 60 % des familles ont une voiture, 65 % des familles ont un téléviseur et 24 % des familles n'ont ni voiture ni téléviseur. On choisit une famille au hasard. Calculer la probabilité que cette famille ait une voiture sachant qu'elle possède un téléviseur.
+
+    <Solution>
+        $P(V \cup T) = 1 - 0{,}24 = 0{,}76$, donc $P(V \cap T) = 0{,}6 + 0{,}65 - 0{,}76 = 0{,}49$ et $P(V \mid T) = \dfrac{0{,}49}{0{,}65} = \dfrac{49}{65} \approx 0{,}754$.
+
+        R : 49/65
+    </Solution>
+</Exercise>
+
+<Exercise titre="Jeu de boules" niveau={1}>
+    On dispose de deux urnes $U_1$ et $U_2$ indiscernables. $U_1$ contient 4 boules rouges et 3 boules vertes ; $U_2$ contient 2 boules rouges et 1 boule verte. On choisit une urne au hasard et on tire une boule de cette urne.
+
+    1. À l'aide d'un arbre de probabilités, calculer la probabilité de tirer une boule rouge.
+
+    <Solution>
+        Chaque urne a la probabilité $\frac{1}{2}$ ; puis $P(R \mid U_1) = \frac{4}{7}$ et $P(R \mid U_2) = \frac{2}{3}$.
+
+        $$
+        P(R) = \frac{1}{2} \times \frac{4}{7} + \frac{1}{2} \times \frac{2}{3} = \frac{2}{7} + \frac{1}{3} = \frac{13}{21}
+        $$
+
+        R : 13/21
+    </Solution>
+</Exercise>
+
+<Exercise titre="Taux de glycémie" niveau={1}>
+    On teste l'efficacité d'un médicament sur un échantillon d'individus ayant un taux de glycémie anormalement élevé. Dans cette expérimentation, 60 % des individus prennent le médicament, les autres reçoivent un placebo. On étudie la baisse du taux de glycémie après l'expérimentation. On constate une baisse de ce taux chez 80 % des individus ayant pris le médicament ; on ne constate aucune baisse pour 90 % des personnes ayant pris le placebo.
+
+    On choisit au hasard une personne dans l'ensemble $\Omega$ des individus ayant participé à l'expérience. Calculer la probabilité de l'événement $B$ : « l'individu voit son taux de glycémie baisser ».
+
+    <Solution>
+        Sous placebo, la baisse a lieu dans $10\,\%$ des cas. $P(B) = 0{,}6 \times 0{,}8 + 0{,}4 \times 0{,}1 = 0{,}48 + 0{,}04 = 0{,}52$. R : 0,52
+    </Solution>
+</Exercise>
+
+<Exercise titre="Histoire de gènes" niveau={2}>
+    Dans une population, on étudie deux caractères génétiques notés A et B. 55 % des individus possèdent le caractère A, 42 % possèdent le caractère B et 27 % des individus ne possèdent ni le caractère A ni le caractère B. On choisit un individu au hasard dans la population.
+
+    1. Calculer la probabilité qu'il possède le caractère A sachant qu'il possède déjà le caractère B.
+    2. Calculer la probabilité qu'il possède le caractère B sachant qu'il possède déjà le caractère A.
+
+    <Solution>
+        $P(A \cup B) = 1 - 0{,}27 = 0{,}73$, donc $P(A \cap B) = 0{,}55 + 0{,}42 - 0{,}73 = 0{,}24$.
+
+        **1.** $P(A \mid B) = \dfrac{0{,}24}{0{,}42} = \dfrac{4}{7}$. **2.** $P(B \mid A) = \dfrac{0{,}24}{0{,}55} = \dfrac{24}{55}$.
+
+        R : 4/7 - 24/55
+    </Solution>
+</Exercise>
+
+<Exercise titre="Gâteau à la crème ou aux fruits ?" niveau={1}>
+    À la cafétéria, dans la vitrine pâtisserie, on peut lire : 60 % des gâteaux sont à base de crème ; parmi ceux qui sont à base de crème, 30 % ont aussi des fruits ; parmi les gâteaux qui n'ont pas de crème, 80 % ont des fruits. On prend un gâteau au hasard.
+
+    a. Calculer la probabilité d'avoir un gâteau à base de crème et ayant des fruits.
+
+    b. Calculer la probabilité d'avoir un gâteau avec des fruits mais sans crème.
+
+    c. Calculer la probabilité d'avoir un gâteau avec des fruits.
+
+    <Solution>
+        **a.** $0{,}6 \times 0{,}3 = 0{,}18$. **b.** $0{,}4 \times 0{,}8 = 0{,}32$. **c.** $0{,}18 + 0{,}32 = 0{,}5$.
+
+        R : 0,18 - 0,32 - 0,5
+    </Solution>
+</Exercise>
+
+## Tableaux à double entrée
+
+<Exercise titre="Diagramme, tableau et carte bancaire" niveau={2}>
+    Une entreprise fabrique des cartes bancaires. Une carte peut être défectueuse à cause d'au moins l'un des deux défauts désignés par a et b. On considère un lot de 10 000 pièces, dans lequel 2 % des cartes présentent le défaut a, 8 % présentent le défaut b et 0,16 % présentent simultanément les défauts a et b.
+
+    {/* TODO: la question 1 n'apparaît pas dans le recueil (il commence à « 2- ») ; d'après le titre, elle demandait sans doute un diagramme. */}
+
+    2. Dans le tableau suivant, $\bar{A}$ (respectivement $\bar{B}$) est l'ensemble des cartes ne présentant pas le défaut a (respectivement b). Reproduire et compléter ce tableau.
+
+    | | $A$ | $\bar{A}$ | Total |
+    |---|---|---|---|
+    | $B$ | | | |
+    | $\bar{B}$ | | | |
+    | Total | | | |
+
+    3. On prélève au hasard une carte dans un lot de 10 000. Toutes les cartes ont la même probabilité d'être choisies. Déterminer la probabilité de chacun des événements suivants :
+
+       a. $E_1$ : « la carte choisie présente l'un au moins des 2 défauts » ;
+
+       b. $E_2$ : « la carte choisie présente un défaut et un seul » ;
+
+       c. $E_3$ : « la carte choisie ne présente aucun défaut ».
+
+    <Solution>
+        **2.** En nombre de cartes : $A$ = 200, $B$ = 800, $A \cap B$ = 16.
+
+        | | $A$ | $\bar{A}$ | Total |
+        |---|---|---|---|
+        | $B$ | 16 | 784 | 800 |
+        | $\bar{B}$ | 184 | 9 016 | 9 200 |
+        | Total | 200 | 9 800 | 10 000 |
+
+        **3. a.** $P(E_1) = \dfrac{16 + 784 + 184}{10\,000} = 0{,}0984$. **b.** $P(E_2) = \dfrac{784 + 184}{10\,000} = 0{,}0968$. **c.** $P(E_3) = \dfrac{9\,016}{10\,000} = 0{,}9016$.
+
+        R : 0,0984 - 0,0968 - 0,9016
+    </Solution>
+</Exercise>
+
+<Exercise titre="Incidents de paiement" niveau={2}>
+    Dans une entreprise, une étude statistique a montré que sur 1 000 clients de la CEE, 70 % sont des Français, que 5 % des clients français ont eu un incident de paiement dans l'année et que 10 % des clients étrangers ont eu un incident de paiement dans la même année.
+
+    1. Faire un tableau résumant la situation.
+
+    On prélève un client au hasard parmi les 1 000. On considère les événements $F$ : « le client choisi est français » ; $E$ : « le client choisi est étranger » ; $I$ : « le client choisi a eu un incident de paiement » ; $\bar{I}$ : « le client choisi n'a pas eu d'incident de paiement ».
+
+    2. Déterminer à l'aide du tableau les probabilités $P(F)$, $P(E)$, $P(I)$, $P(\bar{I})$, $P(F \cap I)$, $P(E \cap \bar{I})$, $P(F \cup I)$.
+    3. Déterminer directement à l'aide du tableau les probabilités conditionnelles $P(F / I)$ et $P(E / \bar{I})$.
+    4. Vérifier ces derniers résultats en utilisant la définition des probabilités conditionnelles.
+
+    <Solution>
+        **1.**
+
+        | | $I$ | $\bar{I}$ | Total |
+        |---|---|---|---|
+        | $F$ | 35 | 665 | 700 |
+        | $E$ | 30 | 270 | 300 |
+        | Total | 65 | 935 | 1 000 |
+
+        **2.** $P(F) = 0{,}7$ ; $P(E) = 0{,}3$ ; $P(I) = 0{,}065$ ; $P(\bar{I}) = 0{,}935$ ; $P(F \cap I) = 0{,}035$ ; $P(E \cap \bar{I}) = 0{,}27$ ; $P(F \cup I) = 0{,}7 + 0{,}065 - 0{,}035 = 0{,}73$.
+
+        **3.** Dans la colonne $I$ : $P(F / I) = \dfrac{35}{65} \approx 0{,}5385$. Dans la colonne $\bar{I}$ : $P(E / \bar{I}) = \dfrac{270}{935} \approx 0{,}2888$.
+
+        **4.** $P(F / I) = \dfrac{P(F \cap I)}{P(I)} = \dfrac{0{,}035}{0{,}065} \approx 0{,}5385$ et $P(E / \bar{I}) = \dfrac{0{,}27}{0{,}935} \approx 0{,}2888$.
+
+        R : 0,7 - 0,3 - 0,065 - 0,935 - 0,035 - 0,27 - 0,73 - 0,5385 - 0,2888
+    </Solution>
+</Exercise>
+
+<Exercise titre="Puces de deux ateliers" niveau={2}>
+    Deux ateliers, notés 1 et 2, d'une même entreprise, produisent chaque jour respectivement 1 000 et 800 « puces » électroniques d'un même modèle. 2 % des puces produites par l'atelier 1 et 3 % des puces produites par l'atelier 2 sont défectueuses.
+
+    1. Compléter, après l'avoir reproduit, le tableau suivant qui décrit la production journalière :
+
+    | | Puces défectueuses | Puces non défectueuses | Total |
+    |---|---|---|---|
+    | Atelier 1 | | | |
+    | Atelier 2 | | | |
+    | Total | | | |
+
+    Un jour donné, on prélève au hasard une puce parmi les 1 800 puces produites par les 2 ateliers. Toutes les puces ont la même probabilité d'être choisies. On considère les événements $A$ : « la puce prélevée provient de l'atelier 1 » ; $B$ : « la puce prélevée provient de l'atelier 2 » ; $D$ : « la puce prélevée est défectueuse » ; $\bar{D}$ : « la puce prélevée n'est pas défectueuse ».
+
+    2. Déterminer, à l'aide du tableau, les probabilités $P(D)$, $P(A \cap D)$, $P(A / D)$, $P(\bar{D})$, $P(B \cap \bar{D})$, $P(B / \bar{D})$.
+
+    <Solution>
+        **1.**
+
+        | | Défectueuses | Non défectueuses | Total |
+        |---|---|---|---|
+        | Atelier 1 | 20 | 980 | 1 000 |
+        | Atelier 2 | 24 | 776 | 800 |
+        | Total | 44 | 1 756 | 1 800 |
+
+        **2.** $P(D) = \frac{44}{1\,800} \approx 0{,}0244$ ; $P(A \cap D) = \frac{20}{1\,800} \approx 0{,}0111$ ; $P(A / D) = \frac{20}{44} \approx 0{,}4545$ ; $P(\bar{D}) \approx 0{,}9756$ ; $P(B \cap \bar{D}) = \frac{776}{1\,800} \approx 0{,}4311$ ; $P(B / \bar{D}) = \frac{776}{1\,756} \approx 0{,}4419$.
+
+        R : 0,0244 - 0,0111 - 0,4545 - 0,9756 - 0,4311 - 0,4419
+    </Solution>
+</Exercise>
+
+## Autres situations
+
+<Exercise titre="Dé truqué" niveau={2}>
+    On lance un dé cubique truqué dont les faces sont numérotées de 1 à 6. On note $p_i$ la probabilité de l'événement $E_i$ : « le résultat du lancer est $i$ », où $1 \le i \le 6$.
+
+    1. Calculer $p_1, p_2, p_3, p_4, p_5$ et $p_6$ sachant que $p_2 = p_4$ ; $p_4 = p_6$ ; $p_1 = p_3$ ; $p_3 = p_5$ ; $p_6 = 2p_5$.
+    2. Calculer la probabilité de chacun des événements suivants : $P$ : « obtenir un résultat pair » ; $Q$ : « obtenir un résultat supérieur ou égal à 4 ».
+
+    <Solution>
+        **1.** Posons $p = p_1 = p_3 = p_5$ ; alors $p_2 = p_4 = p_6 = 2p$. La somme vaut 1 : $3p + 6p = 1$, donc $p_1 = p_3 = p_5 = \frac{1}{9}$ et $p_2 = p_4 = p_6 = \frac{2}{9}$.
+
+        **2.** $P(P) = 3 \times \frac{2}{9} = \frac{2}{3}$ ; $P(Q) = p_4 + p_5 + p_6 = \frac{2 + 1 + 2}{9} = \frac{5}{9}$.
+
+        R : P(P) = 2/3 - P(Q) = 5/9
+    </Solution>
+</Exercise>
+
+<Exercise titre="Contrôle des stylos" niveau={3}>
+    Une usine fabrique des stylos à bille. Une étude statistique a montré que 90 % de la production ne présente pas de défaut. Chaque stylo est soumis à un contrôle de fabrication. Ce contrôle refuse 94 % des stylos avec défaut et accepte 92 % des stylos sans défaut. On prélève au hasard un stylo avant son passage au contrôle dans la production d'une journée. Tous les tirages sont équiprobables. On désigne par $D$ l'événement « le stylo a un défaut » et par $A$ l'événement « le stylo est accepté à l'issue du contrôle ».
+
+    1. Déduire des informations fournies dans l'énoncé les probabilités $P(\bar{D})$, $P(A / \bar{D})$, $P(\bar{A} / D)$. En déduire $P(A / D)$.
+    2. Calculer la probabilité des événements suivants : a. $E_1$ : « le stylo est accepté et n'a pas de défaut » ; b. $E_2$ : « le stylo est accepté et a un défaut ».
+    3. Calculer la probabilité que le stylo soit accepté.
+    4. Le contrôle permet-il d'affirmer que moins de 1 % des stylos acceptés présentent un défaut ?
+
+    <Solution>
+        **1.** $P(\bar{D}) = 0{,}9$ ; $P(A / \bar{D}) = 0{,}92$ ; $P(\bar{A} / D) = 0{,}94$ ; donc $P(A / D) = 1 - 0{,}94 = 0{,}06$.
+
+        **2.** $P(E_1) = P(\bar{D})\,P(A / \bar{D}) = 0{,}9 \times 0{,}92 = 0{,}828$ ; $P(E_2) = P(D)\,P(A / D) = 0{,}1 \times 0{,}06 = 0{,}006$.
+
+        **3.** $P(A) = 0{,}828 + 0{,}006 = 0{,}834$.
+
+        **4.** $P(D / A) = \dfrac{0{,}006}{0{,}834} \approx 0{,}0072 < 0{,}01$ : oui, moins de 1 % des stylos acceptés ont un défaut.
+
+        R : 0,9 - 0,92 - 0,94 - 0,06 - 0,828 - 0,006 - 0,834 - 0,0072
+    </Solution>
+</Exercise>
+
+<Exercise titre="Tirage de boules" niveau={2}>
+    Un sac contient 9 boules indiscernables au toucher, ce qui rend les tirages équiprobables. Quatre boules sont blanches et numérotées de 1 à 4 ; cinq boules sont noires et numérotées de 1 à 5. On tire simultanément 3 boules du sac.
+
+    1. Calculer les probabilités des événements suivants : a. $A$ : « toutes les boules sont blanches » ; b. $B$ : « les boules sont de couleurs différentes » ; c. $C$ : « il y a plus de boules blanches que de boules noires » ; d. $D$ : « les numéros des boules sont impairs ».
+
+    <Solution>
+        $\operatorname{card}(\Omega) = \dbinom{9}{3} = 84$.
+
+        **a.** $\dfrac{\binom{4}{3}}{84} = \dfrac{4}{84} = \dfrac{1}{21}$.
+
+        **b.** Les trois boules ne sont pas toutes de la même couleur (avec deux couleurs, « couleurs différentes » signifie qu'il y a les deux) : $1 - \dfrac{4 + \binom{5}{3}}{84} = 1 - \dfrac{14}{84} = \dfrac{5}{6}$.
+
+        **c.** 3 blanches, ou 2 blanches et 1 noire : $\dfrac{4 + \binom{4}{2} \times 5}{84} = \dfrac{34}{84} = \dfrac{17}{42}$.
+
+        **d.** Boules à numéro impair : blanches 1 et 3, noires 1, 3 et 5, soit 5 boules : $\dfrac{\binom{5}{3}}{84} = \dfrac{10}{84} = \dfrac{5}{42}$.
+
+        R : 1/21 - 5/6 - 17/42 - 5/42
+    </Solution>
+</Exercise>
+
+<Exercise titre="Des jetons dans une urne" niveau={3}>
+    On place dans une urne trois jetons verts numérotés de 1 à 3, quatre jetons jaunes numérotés de 1 à 4 et deux jetons noirs numérotés de 1 à 2. On tire simultanément trois jetons de l'urne.
+
+    1. a. Déterminer le nombre total de tirages possibles. b. Déterminer le nombre de tirages unicolores. c. Déterminer le nombre de tirages bicolores. d. Déterminer le nombre de tirages tricolores.
+
+    On note la somme des numéros marqués sur les trois jetons tirés.
+
+    2. a. Déterminer le nombre de tirages donnant la somme de 10. b. Déterminer le nombre de tirages donnant la somme de 7.
+
+    <Solution>
+        **1. a.** $\dbinom{9}{3} = 84$. **b.** Unicolores : $\binom{3}{3} + \binom{4}{3} = 1 + 4 = 5$ (deux noirs seulement, pas de tirage noir). **d.** Tricolores : $3 \times 4 \times 2 = 24$. **c.** Bicolores : $84 - 5 - 24 = 55$.
+
+        **2. a.** Le seul jeton numéroté 4 est jaune ; pour atteindre 10, il faut 4 + 3 + 3 avec les deux jetons 3 (vert et jaune) : **1** tirage.
+
+        **b.** On énumère les triplets de numéros de somme 7 : $\{1, 2, 4\}$, $\{1, 3, 3\}$, $\{2, 2, 3\}$ et $\{1, 1, 5\}$ (impossible, pas de 5).
+
+        - $\{1, 2, 4\}$ : le 4 est jaune (1 jeton) ; un « 1 » parmi 3 (V1, J1, N1) et un « 2 » parmi 3 (V2, J2, N2), sans reprendre J4 : $3 \times 3 = 9$.
+        - $\{1, 3, 3\}$ : les deux « 3 » (V3, J3) et un « 1 » parmi 3 : $3$.
+        - $\{2, 2, 3\}$ : deux « 2 » parmi 3, $\binom{3}{2} = 3$, et un « 3 » parmi 2 : $6$.
+
+        Total : $9 + 3 + 6 = 18$.
+
+        R : 84 - 5 - 55 - 24 - 1 - 18
+    </Solution>
+</Exercise>
+
+<Exercise titre="Des boules dans une urne" niveau={3}>
+    Une urne contient 10 boules blanches, 5 boules noires et 5 boules rouges. On tire 3 boules successivement sans remise. Quelle est la probabilité d'avoir :
+
+    1. la première boule blanche et les deux autres boules rouges ?
+    2. les deux premières boules noires ?
+    3. une boule blanche et deux boules rouges ?
+    4. au moins une boule blanche ?
+    5. trois boules de même couleur ?
+
+    <Solution>
+        Tirages ordonnés : $20 \times 19 \times 18 = 6\,840$ issues équiprobables.
+
+        **1.** $\dfrac{10 \times 5 \times 4}{6\,840} = \dfrac{5}{171}$.
+
+        **2.** $\dfrac{5}{20} \times \dfrac{4}{19} = \dfrac{1}{19}$ (la troisième boule est quelconque).
+
+        **3.** La blanche peut être en position 1, 2 ou 3 : $3 \times \dfrac{5}{171} = \dfrac{15}{171}$.
+
+        **4.** Contraire : aucune blanche, $\dfrac{10 \times 9 \times 8}{6\,840} = \dfrac{2}{19}$, d'où $1 - \dfrac{2}{19} = \dfrac{17}{19}$.
+
+        **5.**
+
+        $$
+        \frac{10 \times 9 \times 8 + 5 \times 4 \times 3 + 5 \times 4 \times 3}{6\,840} = \frac{840}{6\,840} = \frac{7}{57}
+        $$
+
+        R : 5/171 - 1/19 - 15/171 - 17/19 - 7/57
+    </Solution>
+</Exercise>

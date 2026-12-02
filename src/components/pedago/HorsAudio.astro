@@ -1,0 +1,10 @@
+---
+/**
+ * Passage affiché normalement mais NON lu dans la version audio (scripts/generer-audio.mjs retire
+ * tout élément [data-audio="non"]) : dictée de nombres, calcul long, renvoi à une figure, code commenté…
+ * Bloc uniquement (pas à l'intérieur d'une phrase) ; `display: contents` : aucun effet sur la mise en page.
+ */
+---
+<div data-audio="non" class="contents">
+    <slot/>
+</div>

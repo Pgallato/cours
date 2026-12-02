@@ -58,6 +58,8 @@ const chapitres = defineCollection({
          * ou référence libre pour un autre document (« cours.pdf p. 4 », « slides.pptx #12 »).
          */
         sources: z.array(z.union([z.number().int(), z.string()])).default([]),
+        /** false : chapitre sans version audio (purement interactif, ou rien d'utile à écouter). */
+        audio: z.boolean().default(true),
     }),
 });
 

@@ -2,7 +2,7 @@
 titre: Variables aléatoires continues
 resume: Variables aléatoires réelles (VAR) — densité de probabilité, fonction de répartition, calcul de probabilités par intégrales, espérance, variance et écart type.
 tags: [densité, fonction de répartition, intégrale]
-sources: [9, 10]
+sources: [9, 10, "VA-continues.pdf p. 3", "VA-continues.pdf p. 4", "VA-continues.pdf p. 6", "VA-continues.pdf p. 7", "VA-continues.pdf p. 8"]
 ---
 
 ## Variable aléatoire réelle
@@ -163,7 +163,7 @@ params={{loi: 'toutes'}}
 {/* AJOUT : lien avec le chapitre discret */}
 
 <Remark titre="Du discret au continu">
-    Avec les VAR, la somme $\sum$ devient une intégrale $\int$ et la loi $P(X = x_i)$ devient la densité $f$ (voir le [chapitre 01](/cours/probabilites/variables-aleatoires-discretes/)) :
+    Avec les VAR, la somme $\sum$ devient une intégrale $\int$ et la loi $P(X = x_i)$ devient la densité $f$ (voir le [chapitre 02](/cours/probabilites/variables-aleatoires-discretes/)) :
 
     | | VA discrète | VA continue |
     |---|---|---|
@@ -227,6 +227,61 @@ params={{loi: 'toutes'}}
     </Solution>
 </Example>
 
+
+## Compléments du cours sur diapositives
+
+Le cours sur diapositives « Variables aléatoires continues » donne un cadre plus formel, issu de la théorie de la mesure.
+
+<Definition titre="Variable aléatoire continue">
+    Une variable aléatoire continue est une fonction de $\Omega$ prenant ses valeurs dans un ensemble non dénombrable tel que $\mathbb{R}$.
+
+    Une application $f : (\Omega_1, \mathcal{F}_1) \to (\Omega_2, \mathcal{F}_2)$ est dite **mesurable** si $\forall B \in \mathcal{F}_2,\ f^{-1}(B) \in \mathcal{F}_1$. Une variable aléatoire continue est une application mesurable qui prend ses valeurs dans un ensemble non dénombrable.
+</Definition>
+
+<Definition titre="Loi d'une variable aléatoire réelle">
+    Soit $(\Omega, \mathcal{F}, P)$ un espace de probabilité et $X : (\Omega, \mathcal{F}, P) \to (\mathbb{R}, \mathcal{B}(\mathbb{R}), P_X)$ une variable aléatoire réelle. On définit la loi de probabilité de $X$, notée $P_X$, par $P_X = P \circ X^{-1}$ : c'est la probabilité image de $P$ par $X$,
+
+    $$
+    \forall B \in \mathcal{B}(\mathbb{R}), \quad P_X(B) = P\{\omega \in \Omega \mid X(\omega) \in B\}
+    $$
+</Definition>
+
+<Definition titre="Variable absolument continue">
+    Une variable aléatoire $X$ est dite **absolument continue** si $X$ a une fonction de densité $f_X$, c'est-à-dire :
+
+    - $f_X$ est mesurable et positive ;
+    - $\displaystyle\int_{\mathbb{R}} f_X(x)\,dx = 1$.
+</Definition>
+
+<Theorem titre="Mesure de Lebesgue">
+    Sur $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$, il existe une unique mesure $\lambda$, dite mesure de Lebesgue, caractérisée par $\lambda([a, b]) = b - a$.
+</Theorem>
+
+<Property titre="Fonction de répartition (version des diapositives)">
+    Soit $X$ une variable aléatoire continue réelle. Sa fonction de répartition $F_X$ est
+
+    $$
+    F_X(x) = P_X\big(]-\infty, x]\big) = \int_{-\infty}^{x} f_X(t)\,dt
+    $$
+
+    $F_X$ est une fonction croissante, continue à droite, qui admet une limite finie à gauche en tout point. De plus, $F_X(-\infty) = 0$ et $F_X(+\infty) = 1$.
+</Property>
+
+<Definition titre="Espérance et variance (version des diapositives)">
+    Si $X$ est une variable aléatoire continue positive ou intégrable, on définit son espérance par $E(X) = \displaystyle\int_\Omega X\,dP$. Par le théorème de transfert, $E(X) = \displaystyle\int_{\mathbb{R}} x\,dP_X(x)$ ; de plus, si $P_X$ a une densité $f_X$ par rapport à la mesure de Lebesgue, alors
+
+    $$
+    E(X) = \int_{\mathbb{R}} x\,f_X(x)\,dx
+    $$
+
+    La variance de $X$ est $V(X) = E\big((X - E(X))^2\big) = E(X^2) - E^2(X)$ et sa déviation standard (écart type) est $\sigma = \sqrt{V(X)}$.
+</Definition>
+
+{/* AJOUT : lecture pratique du cadre formel */}
+
+<Remark titre="Ce qu'il faut en retenir en pratique">
+    Ce cadre justifie les calculs du chapitre : on travaille toujours avec la densité $f$, on intègre $f$ pour obtenir des probabilités, $x f(x)$ pour l'espérance et $x^2 f(x)$ pour $E(X^2)$. « Mesurable » garantit simplement que les ensembles $\{X \le x\}$ sont des événements dont on peut calculer la probabilité.
+</Remark>
 
 {/* AJOUT : exercices */}
 

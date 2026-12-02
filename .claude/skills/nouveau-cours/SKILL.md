@@ -91,9 +91,15 @@ npm test        # build + Pagefind + liens internes : 0 erreur
 
 Puis `npm run preview` et contrôler dans le navigateur : catalogue (nouvelle carte, filtres), chaque chapitre, rendu des formules (pas de `$$` brut, pas de formule « en ligne » qui déborde), figures, animation, à **≈ 400 px** et en **mode sombre**. Tester la recherche (Ctrl+K) sur un mot du nouveau cours.
 
+Formules : **jamais de défilement horizontal**. Mesurer les chapitres touchés avec `scripts/mesurer-formules.js` dans le navigateur intégré (360 px puis 1280 px, voir `CLAUDE.md`) ; résultat vide exigé, sinon réécrire la formule (lignes d'un `aligned`, `\frac{1}{N}(a + b + …)` au lieu d'une grande fraction, formule en ligne longue passée en `$$…$$`).
+
 Si une dépendance a été ajoutée ou mise à jour : ne pas toucher à la version de Pagefind (épinglée à 1.5.2, voir `CLAUDE.md`).
 
-## 7. Rendre compte
+## 7. Audio (après les points de fond)
+
+Ne **pas** lancer `npm run audio` avant que l'utilisateur ait répondu sur les points `FOND ?` (les lister et demander s'il faut les corriger). Ensuite, **revue du texte lu** (règle complète dans `CLAUDE.md`, « Version audio ») : `npm run build` puis `node scripts/generer-audio.mjs --apercu <cours>`, relire chaque chapitre et exclure tout ce qui n'apporte rien à l'écoute (dictées de nombres, calculs longs, renvois aux figures, répétitions, consignes) avec `<Solution titre="Détail du calcul">`, `<HorsAudio>` ou `audio: false` ; relancer `--apercu` pour contrôler, puis `npm run audio -- <cours>`. Lister les exclusions dans le compte rendu. Sans point de fond, l'audio peut être généré directement.
+
+## 8. Rendre compte
 
 Résumé court à l'utilisateur :
 1. ce qui est fait (chapitres, figures, animations) ;

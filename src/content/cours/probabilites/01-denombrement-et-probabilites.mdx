@@ -1,0 +1,307 @@
+---
+titre: Dénombrement et probabilités sur un ensemble fini
+resume: Factorielle et combinaisons, principe multiplicatif, arrangements et permutations, puis probabilités en situation d'équiprobabilité, probabilités conditionnelles, indépendance, formule des probabilités totales et de Bayes.
+tags: [dénombrement, factorielle, combinaison, arrangement, permutation, anagramme, équiprobabilité, probabilité conditionnelle, indépendance, Bayes]
+sources: ["rappels.docx", "TD1.pdf p. 1", "TD1.pdf p. 3", "exercices dénombrement.docx"]
+---
+
+{/* AJOUT : chapitre construit à partir des rappels (rappels.docx, en-têtes du TD 1) ; les documents fournis ne contiennent pas de cours rédigé de dénombrement. Tout ce qui n'est pas dans ces rappels est marqué AJOUT. */}
+
+Ce chapitre rassemble les outils utilisés dans le TD 1 et dans le recueil d'exercices de dénombrement : compter des issues, puis en déduire des probabilités.
+
+## Factorielle et combinaisons
+
+<Definition titre="Factorielle">
+    Soit $n$ un entier naturel. Sa factorielle est définie par :
+
+    $$
+    n! = \prod_{1 \le i \le n} i = 1 \times 2 \times 3 \times \dots \times (n - 1) \times n
+    $$
+</Definition>
+
+{/* AJOUT : convention 0! = 1 */}
+
+<Remark>
+    Par convention, $0! = 1$ (produit vide). Exemple : $5! = 120$ ; $10! = 3\,628\,800$ : la factorielle grandit très vite.
+</Remark>
+
+<Definition titre="Combinaison sans répétition">
+    Combinaison sans répétition de $n$ éléments pris $k$ à $k$ : le nombre d'ensembles de $k$ éléments possibles est
+
+    $$
+    \binom{n}{k} = \frac{n!}{k!\,(n - k)!}
+    $$
+
+    <HorsAudio>
+
+    (Le TD 1 l'écrit avec la lettre $p$ : $\binom{n}{p} = \dfrac{n!}{p!\,(n - p)!}$. Autre notation : $C_n^k$.)
+
+    </HorsAudio>
+</Definition>
+
+## Principe multiplicatif
+
+{/* AJOUT : section entière (outils de dénombrement utilisés par les exercices) */}
+
+<Theorem type="À retenir" titre="Principe multiplicatif">
+    Si un choix se fait en plusieurs étapes successives, avec $n_1$ possibilités pour la première, $n_2$ pour la deuxième (quel que soit le premier choix), …, $n_r$ pour la dernière, le nombre total de choix est
+
+    $$
+    n_1 \times n_2 \times \dots \times n_r
+    $$
+</Theorem>
+
+<Example titre="Menus">
+    Avec 3 entrées, 2 plats et 4 desserts, on compose $3 \times 2 \times 4 = 24$ menus différents.
+</Example>
+
+<Property titre="Listes avec répétition (p-listes)">
+    Le nombre de suites ordonnées de $p$ éléments choisis parmi $n$, **avec répétition possible**, vaut $n^p$.
+
+    Exemple : 3 lancers d'une pièce donnent $2^3 = 8$ suites de résultats.
+</Property>
+
+## Arrangements et permutations
+
+{/* AJOUT : section entière */}
+
+<Definition titre="Arrangement">
+    Un **arrangement** de $k$ éléments parmi $n$ est une suite **ordonnée** de $k$ éléments **distincts** choisis parmi $n$. Leur nombre est
+
+    $$
+    A_n^k = n \times (n - 1) \times \dots \times (n - k + 1) = \frac{n!}{(n - k)!}
+    $$
+</Definition>
+
+<Example titre="Tirage ordonné sans remise">
+    On tire 4 boules sans remise parmi 15 numérotées, en tenant compte de l'ordre : $A_{15}^4 = 15 \times 14 \times 13 \times 12 = \dfrac{15!}{11!} = 32\,760$ tirages.
+</Example>
+
+<Definition titre="Permutation">
+    Une **permutation** de $n$ éléments est une façon de les ranger tous dans un ordre : c'est un arrangement de $n$ éléments parmi $n$. Il y en a $n!$.
+</Definition>
+
+<Property titre="Permutations avec répétition (anagrammes)">
+    Si parmi $n$ objets à ranger, certains sont identiques (un objet répété $k_1$ fois, un autre $k_2$ fois…), le nombre de rangements différents est
+
+    $$
+    \frac{n!}{k_1!\,k_2!\,\cdots}
+    $$
+
+    Exemple : ANANAS a 6 lettres dont A trois fois, N deux fois : $\dfrac{6!}{3!\,2!} = 60$ anagrammes.
+</Property>
+
+## Combinaisons : choisir sans ordre
+
+{/* AJOUT : section entière */}
+
+<Theorem type="Méthode" titre="Quel outil choisir ?">
+    | L'ordre compte ? | Répétition possible ? | Nombre | Situation type |
+    |---|---|---|---|
+    | oui | oui | $n^k$ | codes, lancers successifs, tirages avec remise |
+    | oui | non | $A_n^k = \dfrac{n!}{(n-k)!}$ | podium, tirage successif sans remise |
+    | non | non | $\binom{n}{k}$ | tirage **simultané**, groupe, main de cartes |
+
+    Ranger $n$ objets tous distincts : $n!$ permutations.
+</Theorem>
+
+<Example titre="Délégués">
+    Dans une classe de 10 élèves, un groupe de 2 délégués est un ensemble (l'ordre ne compte pas) : $\binom{10}{2} = 45$ groupes.
+</Example>
+
+<Property titre="Propriétés utiles">
+    $$
+    \binom{n}{0} = \binom{n}{n} = 1 \qquad \binom{n}{1} = n \qquad \binom{n}{k} = \binom{n}{n - k} \qquad \binom{n}{k} = \frac{A_n^k}{k!}
+    $$
+
+    La dernière égalité dit qu'un ensemble de $k$ éléments correspond à $k!$ arrangements (ses $k!$ ordres possibles).
+</Property>
+
+<Warning titre="« Au moins un » : passer par le contraire">
+    Pour compter les groupes contenant **au moins** un élément d'un type, on retire du total les groupes qui n'en contiennent **aucun**. C'est presque toujours plus court qu'additionner les cas « exactement 1 », « exactement 2 »…
+</Warning>
+
+## Probabilité sur un ensemble fini
+
+<Theorem type="À retenir" titre="Équiprobabilité">
+    Si une expérience aléatoire possède un ensemble fini d'issues $\Omega$, et si toutes les issues sont équiprobables, alors, pour tout événement $A \subseteq \Omega$,
+
+    $$
+    P(A) = \frac{\operatorname{card}(A)}{\operatorname{card}(\Omega)}
+    $$
+</Theorem>
+
+{/* AJOUT : règles de calcul */}
+
+<Property titre="Règles de calcul">
+    Pour tous événements $A$ et $B$ :
+
+    $$
+    P(\bar{A}) = 1 - P(A) \qquad P(A \cup B) = P(A) + P(B) - P(A \cap B)
+    $$
+
+    Si $A$ et $B$ sont incompatibles ($A \cap B = \varnothing$), $P(A \cup B) = P(A) + P(B)$.
+</Property>
+
+<Example titre="Exactement deux as">
+    On tire simultanément 5 cartes dans un jeu de 32 cartes contenant 4 as. Une issue est un ensemble de 5 cartes : $\operatorname{card}(\Omega) = \binom{32}{5}$. Pour avoir exactement deux as, on choisit 2 as parmi 4 et 3 autres cartes parmi 28 :
+
+    $$
+    P = \frac{\binom{4}{2}\binom{28}{3}}{\binom{32}{5}} = \frac{6 \times 3\,276}{201\,376} \approx 0{,}098
+    $$
+</Example>
+
+## Probabilités conditionnelles
+
+<Definition titre="Probabilité conditionnelle">
+    Soient $A$ et $B$ deux événements tels que $P(B) > 0$. La probabilité conditionnelle de $A$ sachant $B$ est définie par
+
+    $$
+    P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+    $$
+
+    On en déduit la formule
+
+    $$
+    P(A \cap B) = P(B)\,P(A \mid B)
+    $$
+</Definition>
+
+{/* AJOUT : intuition, indépendance, probabilités totales et Bayes */}
+
+<Remark titre="Intuition">
+    Savoir que $B$ est réalisé **réduit l'univers** à $B$ : on ne regarde plus que la part de $A$ qui est dans $B$. En situation d'équiprobabilité, $P(A \mid B) = \dfrac{\operatorname{card}(A \cap B)}{\operatorname{card}(B)}$. Les recueils notent aussi $P(A / B)$ ou $P_B(A)$.
+</Remark>
+
+<Definition titre="Indépendance">
+    Deux événements $A$ et $B$ sont **indépendants** si $P(A \cap B) = P(A) \times P(B)$, autrement dit (si $P(B) > 0$) si $P(A \mid B) = P(A)$ : savoir que $B$ est réalisé ne change pas la probabilité de $A$.
+</Definition>
+
+<Warning titre="Indépendants n'est pas incompatibles">
+    Deux événements incompatibles de probabilités non nulles ne sont **jamais** indépendants : si l'un se produit, l'autre devient impossible.
+</Warning>
+
+## Probabilités totales et formule de Bayes
+
+<Theorem titre="Formule des probabilités totales">
+    Si $B_1, \dots, B_n$ forment une partition de $\Omega$ (ils sont incompatibles deux à deux et leur réunion est $\Omega$), de probabilités non nulles, alors pour tout événement $A$ :
+
+    $$
+    P(A) = \sum_{i=1}^{n} P(B_i)\,P(A \mid B_i)
+    $$
+</Theorem>
+
+<Theorem titre="Formule de Bayes">
+    Avec les mêmes hypothèses, si $P(A) > 0$ :
+
+    $$
+    P(B_k \mid A) = \frac{P(B_k)\,P(A \mid B_k)}{\sum_{i=1}^{n} P(B_i)\,P(A \mid B_i)}
+    $$
+</Theorem>
+
+<Example titre="Plantes résistantes à l'herbicide">
+    Dans un champ, 30 % des plantes sont de l'espèce A, 20 % de l'espèce B, 50 % de l'espèce C ; elles sont résistantes à l'herbicide avec les probabilités respectives 0,12, 0,07 et 0,15 (exercice du recueil). Avec $R$ : « la plante est résistante » :
+
+    $$
+    P(R) = 0{,}3 \times 0{,}12 + 0{,}2 \times 0{,}07 + 0{,}5 \times 0{,}15 = 0{,}036 + 0{,}014 + 0{,}075 = 0{,}125
+    $$
+
+    $$
+    P(A \mid R) = \frac{0{,}036}{0{,}125} = 0{,}288
+    $$
+</Example>
+
+<Theorem type="Méthode" titre="Arbre de probabilités">
+    Sur un arbre : les branches issues de la racine portent $P(B_i)$, les branches suivantes portent les probabilités **conditionnelles** $P(A \mid B_i)$. La probabilité d'un chemin est le **produit** des probabilités rencontrées ; la probabilité d'un événement est la **somme** des chemins qui y mènent.
+</Theorem>
+
+<Figure legende="Arbre de l'exemple des plantes : chaque chemin vaut le produit de ses branches">
+    <svg viewBox="0 0 360 200" role="img" aria-label="Arbre de probabilités : de la racine partent trois branches A (0,3), B (0,2) et C (0,5) ; de chacune partent deux branches R et non R, avec 0,12 et 0,88 pour A, 0,07 et 0,93 pour B, 0,15 et 0,85 pour C">
+        <g stroke="currentColor" stroke-opacity="0.6" stroke-width="1.3" fill="none">
+            <path d="M20 100 L120 35 M20 100 L120 100 M20 100 L120 165" />
+            <path d="M135 35 L240 15 M135 35 L240 55 M135 100 L240 80 M135 100 L240 120 M135 165 L240 145 M135 165 L240 185" />
+        </g>
+        <g font-size="12" fill="currentColor">
+            <text x="127" y="39" text-anchor="middle" font-weight="bold">A</text>
+            <text x="127" y="104" text-anchor="middle" font-weight="bold">B</text>
+            <text x="127" y="169" text-anchor="middle" font-weight="bold">C</text>
+            <text x="250" y="19">R</text>
+            <text x="250" y="59">R̄</text>
+            <text x="250" y="84">R</text>
+            <text x="250" y="124">R̄</text>
+            <text x="250" y="149">R</text>
+            <text x="250" y="189">R̄</text>
+        </g>
+        <g font-size="10.5" fill="var(--accent)">
+            <text x="60" y="58" text-anchor="middle">0,3</text>
+            <text x="70" y="95" text-anchor="middle">0,2</text>
+            <text x="60" y="148" text-anchor="middle">0,5</text>
+            <text x="188" y="18" text-anchor="middle">0,12</text>
+            <text x="188" y="58" text-anchor="middle">0,88</text>
+            <text x="188" y="83" text-anchor="middle">0,07</text>
+            <text x="188" y="123" text-anchor="middle">0,93</text>
+            <text x="188" y="148" text-anchor="middle">0,15</text>
+            <text x="188" y="188" text-anchor="middle">0,85</text>
+        </g>
+        <g font-size="10.5" fill="currentColor" fill-opacity="0.8">
+            <text x="272" y="19">0,036</text>
+            <text x="272" y="84">0,014</text>
+            <text x="272" y="149">0,075</text>
+        </g>
+    </svg>
+</Figure>
+
+## Fiche récapitulative
+
+<Formulas titre="Dénombrement et probabilités">
+    <Formula label="Factorielle">
+        $$
+        n! = 1 \times 2 \times \dots \times n, \quad 0! = 1
+        $$
+    </Formula>
+    <Formula label="Avec ordre, avec répétition">
+        $$
+        n^k
+        $$
+    </Formula>
+    <Formula label="Arrangements (ordre, sans répétition)">
+        $$
+        A_n^k = \frac{n!}{(n - k)!}
+        $$
+    </Formula>
+    <Formula label="Combinaisons (sans ordre)">
+        $$
+        \binom{n}{k} = \frac{n!}{k!\,(n - k)!}
+        $$
+    </Formula>
+    <Formula label="Anagrammes">
+        $$
+        \frac{n!}{k_1!\,k_2!\cdots}
+        $$
+    </Formula>
+    <Formula label="Équiprobabilité">
+        $$
+        P(A) = \frac{\operatorname{card}(A)}{\operatorname{card}(\Omega)}
+        $$
+    </Formula>
+    <Formula label="Réunion, contraire">
+        $$
+        P(A \cup B) = P(A) + P(B) - P(A \cap B), \quad P(\bar{A}) = 1 - P(A)
+        $$
+    </Formula>
+    <Formula label="Conditionnelle">
+        $$
+        P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+        $$
+    </Formula>
+    <Formula label="Probabilités totales">
+        $$
+        P(A) = \sum_i P(B_i)\,P(A \mid B_i)
+        $$
+    </Formula>
+    <Formula label="Bayes">
+        $$
+        P(B_k \mid A) = \frac{P(B_k)\,P(A \mid B_k)}{P(A)}
+        $$
+    </Formula>
+</Formulas>

@@ -1,8 +1,8 @@
 ---
 titre: Lois discrètes usuelles
 resume: Les lois à connaître pour les variables aléatoires discrètes (VAD) — uniforme, Bernoulli, binomiale, géométrique et Poisson — avec l'approximation de la binomiale par Poisson.
-tags: [uniforme, Bernoulli, binomiale, géométrique, Poisson]
-sources: [4, 5, 6]
+tags: [uniforme, Bernoulli, binomiale, géométrique, Poisson, informatique]
+sources: [4, 5, 6, "VA-discretes.pdf #14", "VA-discretes.pdf #16", "VA-discretes.pdf #19", "VA-discretes.pdf #20", "VA-discretes.pdf #22", "VA-discretes.pdf #24", "VA-discretes.pdf #25", "VA-discretes.pdf #27", "VA-discretes.pdf #28", "VA-discretes.pdf #29", "VA-discretes.pdf #30", "VA-discretes.pdf #31"]
 ---
 
 Ce chapitre présente les lois usuelles des variables aléatoires discrètes (VAD).
@@ -279,6 +279,68 @@ type="binomiale-poisson"
 titre="Binomiale ou Poisson ? Joue sur n et p"
 params={{n: 40, p: 0.05}}
 />
+
+## Compléments du cours sur diapositives
+
+Le cours sur diapositives présente les mêmes lois (uniforme discrète, Bernoulli, binomiale, géométrique, Poisson) avec les mêmes formules, et insiste sur un point : l'essentiel n'est pas seulement de connaître les formules, mais de savoir **reconnaître la situation probabiliste** qui correspond à chaque loi. Il ajoute des exemples tirés de l'informatique.
+
+### Loi binomiale : les hypothèses
+
+<Property titre="Situation de la loi binomiale">
+    On répète $n$ fois une expérience de Bernoulli, avec trois hypothèses :
+
+    1. chaque expérience possède deux résultats, succès ou échec ;
+    2. les expériences sont indépendantes ;
+    3. la probabilité de succès est toujours $p$.
+
+    Si $X$ est le nombre total de succès, alors $X \sim \mathcal{B}(n, p)$. Dans $P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$, le coefficient $\binom{n}{k}$ représente le nombre de façons de choisir les $k$ expériences donnant un succès parmi les $n$ expériences.
+</Property>
+
+<Remark titre="Notations">
+    Les diapositives notent la loi de Bernoulli $X \sim \mathcal{B}(p)$ (avec $P(X = 1) = p$, $P(X = 0) = 1 - p$), la loi géométrique $X \sim \mathcal{G}(p)$ et la loi de Poisson $X \sim \mathcal{P}(\lambda)$, $\lambda > 0$. Pour la loi géométrique, elles précisent la convention : $X$ = nombre d'essais jusqu'au premier succès (succès compris), d'où $E(X) = 1/p$ et $\operatorname{Var}(X) = (1 - p)/p^2$. La propriété sans mémoire est, parmi les lois discrètes usuelles, spécifique à la loi géométrique.
+</Remark>
+
+<Property titre="Loi de Poisson : une propriété caractéristique">
+    La loi de Poisson modélise souvent un nombre d'événements observés pendant une durée ou dans une zone donnée. Si $X \sim \mathcal{P}(\lambda)$, $E(X) = \lambda$, $\operatorname{Var}(X) = \lambda$ et $\sigma_X = \sqrt{\lambda}$ : la loi de Poisson vérifie
+
+    $$
+    E(X) = \operatorname{Var}(X)
+    $$
+</Property>
+
+### Exemples en informatique
+
+<Example titre="Génération aléatoire (loi uniforme)">
+    Un programme choisit aléatoirement un entier parmi $\{1, 2, \dots, 100\}$ avec la même probabilité pour chaque entier. Si $X$ représente l'entier choisi, $X \sim \mathcal{U}(\{1, \dots, 100\})$. Ainsi $P(X = 42) = \dfrac{1}{100}$ et $E(X) = 50{,}5$. La loi uniforme intervient notamment dans les algorithmes randomisés.
+</Example>
+
+<Example titre="Transmission (loi binomiale)">
+    Un paquet réseau est transmis correctement avec une probabilité $p = 0{,}98$. On effectue 100 transmissions indépendantes ; soit $X$ le nombre de transmissions réussies. Alors $X \sim \mathcal{B}(100\,;0{,}98)$, $E(X) = 100 \times 0{,}98 = 98$ et $\operatorname{Var}(X) = 100 \times 0{,}98 \times 0{,}02 = 1{,}96$.
+</Example>
+
+<Example titre="Requêtes d'un serveur (loi de Poisson)">
+    Un serveur reçoit en moyenne 30 requêtes par seconde. On suppose que le nombre $X$ de requêtes reçues pendant une seconde suit une loi de Poisson : $X \sim \mathcal{P}(30)$. La probabilité de recevoir exactement 25 requêtes est
+
+    $$
+    P(X = 25) = e^{-30}\,\frac{30^{25}}{25!}
+    $$
+
+    De plus, $E(X) = 30$…
+
+    {/* TODO: la diapositive #28 est coupée après « et » ; la fin (sans doute Var(X) = 30) manque. */}
+</Example>
+
+<Example titre="Algorithme randomisé (loi géométrique)">
+    Un algorithme réussit une recherche avec probabilité $p = 0{,}25$ à chaque tentative, indépendamment des essais précédents. On répète l'algorithme jusqu'à obtenir un succès. Si $X$ est le nombre d'exécutions nécessaires, $X \sim \mathcal{G}(0{,}25)$ et le nombre moyen d'exécutions est $E(X) = \dfrac{1}{0{,}25} = 4$.
+</Example>
+
+<Remark titre="Applications en informatique">
+    Les variables aléatoires discrètes interviennent dans de nombreux domaines de l'informatique : analyse d'algorithmes randomisés, réseaux et files de requêtes, fiabilité des systèmes, cybersécurité, systèmes distribués, bases de données, intelligence artificielle, apprentissage automatique et simulation de Monte-Carlo.
+</Remark>
+
+<Remark titre="Approximation par Poisson (version des diapositives)">
+    Les diapositives énoncent l'approximation sans seuils chiffrés : si $X \sim \mathcal{B}(n, p)$ avec $n$ grand, $p$ petit et $np = \lambda$, alors $X \approx \mathcal{P}(\lambda)$, c'est-à-dire $P(X = k) \approx e^{-\lambda}\dfrac{\lambda^k}{k!}$. Les conditions pratiques sont données au chapitre [théorème central limite et approximations](/cours/probabilites/theoreme-central-limite-et-approximations/).
+</Remark>
 
 {/* AJOUT : exercices */}
 

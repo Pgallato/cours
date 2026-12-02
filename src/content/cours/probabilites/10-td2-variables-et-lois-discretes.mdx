@@ -1,0 +1,206 @@
+---
+titre: "TD 2 : variables aléatoires et lois discrètes"
+resume: Les huit exercices du TD 2 corrigés — loi, fonction de répartition, espérance et variance, loi de X², loi uniforme discrète, lancers jusqu'au premier 6, loi de Poisson, loi binomiale et loi géométrique (avec une simulation en Python).
+tags: [TD, exercices, loi de probabilité, fonction de répartition, espérance, variance, uniforme, binomiale, géométrique, Poisson, Python]
+sources: ["TD2.pdf p. 1", "TD2.pdf p. 2"]
+---
+
+{/* AJOUT : corrections des exercices (le sujet n'en donne pas) */}
+
+Les énoncés sont ceux du TD 2. Cours utile : [variables aléatoires discrètes](/cours/probabilites/variables-aleatoires-discretes/) et [lois discrètes usuelles](/cours/probabilites/lois-discretes-usuelles/).
+
+## Exercice 1
+
+<Exercise titre="Loi donnée par un tableau" niveau={1}>
+    Soit $X$ la variable aléatoire réelle dont la loi de probabilité est fournie par :
+
+    | $k$ | 4 | 6 | 7 | 9 | 10 |
+    |---|---|---|---|---|---|
+    | $P(X = k)$ | 0,2 | 0,4 | ? | 0,1 | 0,1 |
+
+    1. Trouver la valeur de ?
+    2. Déterminer la probabilité d'obtenir un nombre pair.
+    3. Déterminer la fonction de répartition de $X$.
+    4. Calculer l'espérance et la variance de $X$.
+
+    <Solution>
+        **1.** La somme des probabilités vaut 1 : $? = 1 - (0{,}2 + 0{,}4 + 0{,}1 + 0{,}1) = 0{,}2$.
+
+        **2.** $P(X \in \{4, 6, 10\}) = 0{,}2 + 0{,}4 + 0{,}1 = 0{,}7$.
+
+        **3.** $F(x) = P(X \le x)$, fonction en escalier :
+
+        $$
+        F(x) = \begin{cases} 0 & x < 4 \\ 0{,}2 & 4 \le x < 6 \\ 0{,}6 & 6 \le x < 7 \\ 0{,}8 & 7 \le x < 9 \\ 0{,}9 & 9 \le x < 10 \\ 1 & x \ge 10 \end{cases}
+        $$
+
+        **4.** $E(X) = 4 \times 0{,}2 + 6 \times 0{,}4 + 7 \times 0{,}2 + 9 \times 0{,}1 + 10 \times 0{,}1 = 6{,}5$.
+
+        $E(X^2) = 16 \times 0{,}2 + 36 \times 0{,}4 + 49 \times 0{,}2 + 81 \times 0{,}1 + 100 \times 0{,}1 = 45{,}5$, donc $V(X) = 45{,}5 - 6{,}5^2 = 3{,}25$.
+    </Solution>
+</Exercise>
+
+## Exercice 2
+
+<Exercise titre="Loi de X²" niveau={2}>
+    Soit $X$ la variable aléatoire réelle dont la loi de probabilité est fournie par :
+
+    | $k$ | −4 | −3 | −2 | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|---|---|---|
+    | $P(X = k)$ | $\frac{1}{3}$ | $\frac{1}{15}$ | $\frac{2}{15}$ | $\frac{1}{15}$ | $\frac{2}{15}$ | $\frac{1}{15}$ | $\frac{1}{5}$ |
+
+    Déterminer la loi de probabilité de $X^2$.
+
+    <Solution>
+        $X^2$ prend les valeurs $0, 1, 4, 9, 16$. On regroupe les valeurs de $X$ qui ont le même carré :
+
+        - $P(X^2 = 0) = P(X = 0) = \frac{1}{15}$ ;
+        - $P(X^2 = 1) = P(X = 1) = \frac{2}{15}$ (pas de $-1$) ;
+        - $P(X^2 = 4) = P(X = -2) + P(X = 2) = \frac{2}{15} + \frac{1}{15} = \frac{1}{5}$ ;
+        - $P(X^2 = 9) = P(X = -3) + P(X = 3) = \frac{1}{15} + \frac{3}{15} = \frac{4}{15}$ ;
+        - $P(X^2 = 16) = P(X = -4) = \frac{1}{3}$.
+
+        | $j$ | 0 | 1 | 4 | 9 | 16 |
+        |---|---|---|---|---|---|
+        | $P(X^2 = j)$ | $\frac{1}{15}$ | $\frac{2}{15}$ | $\frac{3}{15}$ | $\frac{4}{15}$ | $\frac{5}{15}$ |
+
+        Vérification : $\frac{1 + 2 + 3 + 4 + 5}{15} = 1$.
+    </Solution>
+</Exercise>
+
+## Exercice 3 : distribution uniforme
+
+<Exercise titre="Uniforme sur {0, 1, …, n}" niveau={2}>
+    Soit $X$ une variable aléatoire discrète dont l'ensemble des valeurs possibles est $E = \{0, 1, \dots, n\}$, $n \in \mathbb{N}^*$, en supposant qu'il y a équiprobabilité. (Indication : $\sum_{k=1}^{n} k^2 = \dfrac{n(n + 1)(2n + 1)}{6}$.)
+
+    1. Calculer la moyenne, la variance et la déviation standard de $X$.
+    2. Déterminer pour $k$ les valeurs de la fonction de répartition de $X$.
+
+    <Solution>
+        Il y a $n + 1$ valeurs, chacune de probabilité $\frac{1}{n + 1}$.
+
+        **1.** $E(X) = \dfrac{1}{n + 1}\sum_{k=0}^{n} k = \dfrac{1}{n + 1} \cdot \dfrac{n(n + 1)}{2} = \dfrac{n}{2}$.
+
+        $E(X^2) = \dfrac{1}{n + 1} \cdot \dfrac{n(n + 1)(2n + 1)}{6} = \dfrac{n(2n + 1)}{6}$, donc
+
+        $$
+        V(X) = \frac{n(2n + 1)}{6} - \frac{n^2}{4} = \frac{4n^2 + 2n - 3n^2}{12} = \frac{n(n + 2)}{12} \qquad \sigma(X) = \sqrt{\frac{n(n + 2)}{12}}
+        $$
+
+        **2.** Pour $k \in \{0, \dots, n\}$, $F(k) = P(X \le k) = \dfrac{k + 1}{n + 1}$ ; $F$ vaut 0 avant 0, est constante entre deux entiers et vaut 1 à partir de $n$.
+
+        <Remark>
+            Attention : ici les valeurs commencent à 0, d'où $\frac{n}{2}$ et non $\frac{n + 1}{2}$ comme pour $\mathcal{U}(\{1, \dots, n\})$.
+        </Remark>
+    </Solution>
+</Exercise>
+
+## Exercice 4
+
+<Exercise titre="Uniforme sur {0, 1/n, …, 1}" niveau={2}>
+    Soit $Y$ une variable aléatoire discrète dont l'ensemble des valeurs possibles est $E = \{0, \frac{1}{n}, \dots, \frac{n - 1}{n}, 1\}$, $n \in \mathbb{N}^*$, en supposant qu'il y a équiprobabilité. Calculer la moyenne, la variance et la déviation standard de $Y$.
+
+    <Solution>
+        $Y = \dfrac{X}{n}$ où $X$ est la variable de l'exercice 3. Par transformation affine :
+
+        $$
+        E(Y) = \frac{E(X)}{n} = \frac{1}{2} \qquad V(Y) = \frac{V(X)}{n^2} = \frac{n + 2}{12n} \qquad \sigma(Y) = \sqrt{\frac{n + 2}{12n}}
+        $$
+
+        Quand $n \to \infty$, $V(Y) \to \frac{1}{12}$ : c'est la variance de la loi uniforme continue sur $[0, 1]$.
+    </Solution>
+</Exercise>
+
+## Exercice 5
+
+<Exercise titre="Au plus 5 lancers" niveau={2}>
+    Nous lançons un dé au plus 5 fois et nous nous arrêtons dès que l'on obtient 6. Soit $Y$ la variable aléatoire correspondant au nombre de lancers. Déterminer la loi de probabilité de $Y$.
+
+    <Solution>
+        $Y \in \{1, 2, 3, 4, 5\}$. Pour $k \le 4$, on s'arrête au $k$-ième lancer si les $k - 1$ premiers ne donnent pas 6 et le $k$-ième donne 6 :
+
+        $$
+        P(Y = k) = \left(\frac{5}{6}\right)^{k - 1} \frac{1}{6} \quad (1 \le k \le 4)
+        $$
+
+        On fait 5 lancers dès que les 4 premiers ne donnent pas 6, que le 5ᵉ donne 6 ou non : $P(Y = 5) = \left(\frac{5}{6}\right)^4$.
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $P(Y = k)$ | $\frac{1}{6} \approx 0{,}167$ | $\frac{5}{36} \approx 0{,}139$ | $\frac{25}{216} \approx 0{,}116$ | $\frac{125}{1\,296} \approx 0{,}096$ | $\frac{625}{1\,296} \approx 0{,}482$ |
+
+        C'est une loi géométrique « tronquée » : la dernière valeur récupère toute la probabilité restante.
+    </Solution>
+</Exercise>
+
+## Exercice 6
+
+<Exercise titre="Cabinet de radiologie" niveau={2}>
+    Supposons que $X$ désigne le nombre de personnes se rendant dans un cabinet de radiologie. Admettons que $X$ est une variable aléatoire discrète suivant une loi de Poisson de paramètre $\lambda$. Nous avons estimé qu'en moyenne $n$ personnes arrivent chaque heure.
+
+    1. Quel est le paramètre de la loi de probabilité si nous observons le nombre de visites pendant un intervalle de temps ?
+    2. Déterminer la probabilité qu'une personne vienne au cabinet de radiologie pendant un intervalle de temps $T = \frac{2}{n}$.
+    3. Déterminer la probabilité qu'au moins 4 personnes viennent au cabinet de radiologie pendant un intervalle de temps $T = \frac{1}{n}$.
+
+    <Solution>
+        **1.** Le paramètre est le nombre moyen d'arrivées pendant la durée observée : pour un intervalle de $T$ heures, $\lambda = nT$.
+
+        **2.** $T = \frac{2}{n}$ donne $\lambda = 2$ : $P(X = 1) = e^{-2}\,\dfrac{2^1}{1!} = 2e^{-2} \approx 0{,}2707$.
+
+        **3.** $T = \frac{1}{n}$ donne $\lambda = 1$ :
+
+        $$
+        P(X \ge 4) = 1 - e^{-1}\left(1 + 1 + \frac{1}{2} + \frac{1}{6}\right) = 1 - \frac{8}{3}e^{-1} \approx 1 - 0{,}9810 = 0{,}0190
+        $$
+    </Solution>
+</Exercise>
+
+## Exercice 7
+
+<Exercise titre="Composants défectueux" niveau={1}>
+    Un dispositif de composants électroniques a 3 % d'éléments défectueux. Nous prenons au hasard un échantillon de 10 composants. Tout composant défectueux est immédiatement retiré. Nous notons $X$ le nombre de composants défectueux dans l'échantillon.
+
+    1. Quelle est la loi de probabilité de $X$ ?
+    2. Quelle est la moyenne et la déviation standard de $X$ ?
+    3. Calculer $P(X = 0)$ et $P(X \ge 1)$.
+
+    <Solution>
+        **1.** 10 épreuves indépendantes (le dispositif est supposé grand), succès « défectueux » de probabilité 0,03 : $X \sim \mathcal{B}(10\,;0{,}03)$.
+
+        **2.** $E(X) = 10 \times 0{,}03 = 0{,}3$ ; $\sigma(X) = \sqrt{10 \times 0{,}03 \times 0{,}97} = \sqrt{0{,}291} \approx 0{,}539$.
+
+        **3.** $P(X = 0) = 0{,}97^{10} \approx 0{,}7374$ ; $P(X \ge 1) = 1 - 0{,}7374 = 0{,}2626$.
+    </Solution>
+</Exercise>
+
+## Exercice 8
+
+<Exercise titre="Premier double" niveau={2}>
+    On note $X$ la variable aléatoire désignant le numéro de l'expérience où l'on obtient pour la première fois un double lors du lancer de deux dés en même temps.
+
+    1. Déterminer la loi de $X$.
+    2. Calculer son espérance et sa variance.
+    3. Écrire un programme en Python qui simule $X$.
+
+    <Solution>
+        **1.** Un lancer donne un double avec probabilité $\frac{6}{36} = \frac{1}{6}$, indépendamment des autres. $X$ est le rang du premier succès : $X \sim \mathcal{G}(\frac{1}{6})$, $P(X = k) = \left(\frac{5}{6}\right)^{k - 1}\frac{1}{6}$ pour $k \ge 1$.
+
+        **2.** $E(X) = \dfrac{1}{p} = 6$ ; $V(X) = \dfrac{1 - p}{p^2} = \dfrac{5/6}{1/36} = 30$.
+
+        **3.** On lance deux dés jusqu'à obtenir un double en comptant les lancers :
+
+        ```python
+        import random
+
+        def simule_X():
+            k = 1
+            while random.randint(1, 6) != random.randint(1, 6):
+                k += 1
+            return k
+
+        # Vérification : la moyenne de nombreuses simulations est proche de 6
+        essais = [simule_X() for _ in range(100_000)]
+        print(sum(essais) / len(essais))
+        ```
+    </Solution>
+</Exercise>

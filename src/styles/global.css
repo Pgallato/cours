@@ -494,6 +494,41 @@ kbd {
     white-space: nowrap;
 }
 
+/* Formule centrée rendue en ligne + \displaystyle (remark-formules) : peut passer à la ligne
+   après =, +, −… au lieu de déborder */
+.katex-display.formule-souple > .katex {
+    white-space: normal;
+}
+
+.katex-display.formule-souple .katex-base {
+    margin-block: 0.15em;
+}
+
+/* Formules juxtaposées (\qquad) découpées par remark-formules : côte à côte, passent à la ligne si besoin */
+.formules-groupe {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 2.5em;
+    margin: 0.9em 0;
+}
+
+.formules-groupe > .katex-display {
+    margin: 0.15em 0;
+    max-width: 100%;
+}
+
+.formule-ligne .formules-groupe {
+    justify-content: flex-start;
+    margin: 0;
+}
+
+/* Formule réduite par scripts/formules.ts pour tenir dans la largeur : jamais de défilement */
+.katex-display.ajustee {
+    overflow-x: hidden;
+}
+
 /* Figures SVG du cours */
 .figure-cours {
     margin: 1.5em 0;

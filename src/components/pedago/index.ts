@@ -15,6 +15,7 @@ import Formula from './Formula.astro';
 import Animation from './Animation.astro';
 import Figure from './Figure.astro';
 import Todo from './Todo.astro';
+import HorsAudio from './HorsAudio.astro';
 import Quiz from './Quiz.astro';
 import Flashcards from './Flashcards.astro';
 import Ordonner from './Ordonner.astro';
@@ -34,6 +35,7 @@ export const composantsPedago = {
     Animation,
     Figure,
     Todo,
+    HorsAudio,
     Quiz,
     Flashcards,
     Ordonner,

@@ -2,7 +2,7 @@
 titre: Lois continues usuelles
 resume: Les lois à connaître pour les variables aléatoires réelles — uniforme continue, exponentielle (sans mémoire) et normale, avec le passage à la loi normale centrée réduite.
 tags: [uniforme, exponentielle, normale, loi centrée réduite]
-sources: [10, 11, 12]
+sources: [10, 11, 12, "VA-continues.pdf p. 9", "VA-continues.pdf p. 10", "VA-continues.pdf p. 11"]
 ---
 
 ## Loi uniforme continue
@@ -144,7 +144,7 @@ $\forall x \ge 0$, alors
 <Remark titre="Intuition">
     $\lambda$ est un **taux** (événements attendus par unité de temps) et $\dfrac{1}{\lambda}$ une **durée moyenne**. Plus $\lambda$ est grand, plus la densité est concentrée près de $0$ : les attentes sont courtes. Une panne toutes les 2000 h en moyenne correspond à $\lambda = \dfrac{1}{2000}$ par heure.
 
-    Lien avec le [chapitre 02](/cours/probabilites/lois-discretes-usuelles/) : si les événements arrivent au rythme $\lambda$, la loi de Poisson compte combien il y en a dans une durée, tandis que la loi exponentielle mesure le temps d'attente avant le suivant. L'absence de mémoire est d'ailleurs le pendant continu de celle de la loi géométrique.
+    Lien avec le [chapitre 03](/cours/probabilites/lois-discretes-usuelles/) : si les événements arrivent au rythme $\lambda$, la loi de Poisson compte combien il y en a dans une durée, tandis que la loi exponentielle mesure le temps d'attente avant le suivant. L'absence de mémoire est d'ailleurs le pendant continu de celle de la loi géométrique.
 </Remark>
 
 {/* AJOUT : piège (unités de λ) */}
@@ -265,9 +265,13 @@ params={{loi: 'exponentielle', c: 0.5, d: 2}}
     $$
 </Definition>
 
+<HorsAudio>
+
 <Remark titre="À la calculatrice">
     Stat → Dist → Norm → Ncd
 </Remark>
+
+</HorsAudio>
 
 ### Loi normale centrée réduite
 
@@ -384,6 +388,42 @@ type="densite"
 titre="Loi normale : fais varier μ et σ"
 params={{loi: 'normale', c: -1, d: 1}}
 />
+
+## Compléments du cours sur diapositives
+
+Les diapositives donnent les mêmes trois lois, en précisant leur **support** $D_X = \{x \mid f_X(x) > 0\}$ et l'expérience que chacune décrit.
+
+<Definition titre="Loi uniforme (version des diapositives)">
+    Une variable aléatoire absolument continue $X$ suit une loi uniforme sur $[a, b]$, notée $X \sim \mathcal{U}_{[a,b]}$, si son support est $D_X = [a, b]$ et sa densité
+
+    $$
+    f_X(x) = \begin{cases} \dfrac{1}{b - a} & \text{si } x \in [a, b] \\ 0 & \text{sinon} \end{cases}
+    $$
+
+    $X$ décrit l'expérience aléatoire qui consiste à choisir un point $x$ au hasard sur $[a, b]$.
+</Definition>
+
+<Definition titre="Loi exponentielle (version des diapositives)">
+    $X$ suit une loi exponentielle de paramètre $\lambda$, notée $X \sim \operatorname{Exp}(\lambda)$, si son support est $D_X = [0, \infty[$ et sa densité
+
+    $$
+    f_X(x) = \begin{cases} \lambda e^{-\lambda x} & \text{si } x \ge 0 \\ 0 & \text{sinon} \end{cases}
+    $$
+
+    $X$ décrit le temps d'attente avant la première apparition d'un phénomène aléatoire.
+</Definition>
+
+<Definition titre="Loi normale (version des diapositives)">
+    $X$ suit une loi normale de paramètres $(m, \sigma)$, notée $X \sim \mathcal{N}(m, \sigma)$, si son support est $D_X = \mathbb{R}$ et sa densité
+
+    $$
+    f_X(x) = \frac{1}{\sqrt{2\pi}\,\sigma}\, e^{-\frac{(x - m)^2}{2\sigma^2}}
+    $$
+</Definition>
+
+<Warning titre="Deux conventions dans les documents">
+    Les diapositives et les notes de cours écrivent $\mathcal{N}(m, \sigma)$ avec l'**écart type** ; le recueil d'exercices et le TD 3 écrivent $\mathcal{N}(m\,;\sigma^2)$ avec la **variance** (par exemple $\mathcal{N}(20\,;3^2)$ ou $\mathcal{N}(m = 4, \sigma^2 = 16)$). Toujours vérifier, dans chaque énoncé, si le second paramètre est $\sigma$ ou $\sigma^2$.
+</Warning>
 
 {/* AJOUT : exercices */}
 

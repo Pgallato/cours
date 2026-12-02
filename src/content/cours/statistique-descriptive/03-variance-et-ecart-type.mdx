@@ -1,0 +1,101 @@
+---
+titre: "Paramètre de dispersion : variance et écart type"
+resume: L'écart type mesure la dispersion d'une série autour de sa moyenne ; il se calcule comme la racine carrée de la variance, obtenue par la définition ou par la formule de König-Huygens.
+tags: [variance, écart type, dispersion, König-Huygens]
+sources: ["cours.pdf p. 6"]
+---
+
+## Définition
+
+<Definition titre="Écart type">
+    L'**écart type** $\sigma$ est une quantité réelle positive utilisée pour caractériser la répartition d'une variable aléatoire réelle autour de sa moyenne. Il mesure la **dispersion** d'une série de valeurs autour de sa moyenne.
+
+    L'écart type est la racine carrée de la variance :
+
+    $$
+    \sigma = \sqrt{V}
+    $$
+</Definition>
+
+<Definition titre="Variance">
+    Par définition, la variance est donnée par la formule
+
+    $$
+    V = \frac{\sum (x_i - \bar{x})^2}{N}
+    $$
+</Definition>
+
+<Theorem type="À retenir" titre="Formule de König-Huygens">
+    Dans la pratique, on lui préfère la formule de König-Huygens :
+
+    $$
+    V = \frac{\sum x_i^2}{N} - \bar{x}^2
+    $$
+</Theorem>
+
+{/* AJOUT : formules avec effectifs et intuition */}
+
+<Remark titre="Avec des effectifs ou des classes">
+    Quand chaque valeur $x_i$ (ou chaque centre de classe $c_i$) apparaît $n_i$ fois, on pondère les carrés comme on pondère la moyenne :
+
+    $$
+    V = \frac{\sum n_i x_i^2}{N} - \bar{x}^2 \qquad\text{avec } N = \sum n_i
+    $$
+
+    Ce sont ces formules qui servent dans les exercices du TD sur les séries classées.
+</Remark>
+
+<Remark titre="Intuition">
+    $V$ est la **moyenne des carrés des écarts** à la moyenne : on élève au carré pour que les écarts négatifs et positifs ne se compensent pas. Le carré change l'unité (des cm² pour des longueurs en cm) ; la racine carrée ramène $\sigma$ dans l'unité des données, ce qui permet de le comparer directement à $\bar{x}$.
+</Remark>
+
+## Exemple
+
+{/* AJOUT : exemple résolu sur la série du chapitre précédent */}
+
+<Example titre="Notes d'un devoir">
+    On reprend les 10 notes du chapitre précédent : $2, 4, 8, 9, 18, 13, 15, 16, 16, 18$, de moyenne $\bar{x} = 11{,}9$.
+
+    <HorsAudio>
+
+    $$
+    \sum x_i^2 = 4 + 16 + 64 + 81 + 324 + 169 + 225 + 256 + 256 + 324 = 1\,719
+    $$
+
+    </HorsAudio>
+
+    $$
+    V = \frac{1\,719}{10} - 11{,}9^2 = 171{,}9 - 141{,}61 = 30{,}29 \qquad \sigma = \sqrt{30{,}29} \approx 5{,}50
+    $$
+
+    En moyenne, les notes s'écartent d'environ 5,5 points de la moyenne de la classe.
+</Example>
+
+<Warning titre="Le carré de la moyenne, pas la moyenne des carrés">
+    Dans König-Huygens, on soustrait $\bar{x}^2$ (le carré de la moyenne, ici $141{,}61$) à la moyenne des carrés. Garder toutes les décimales de $\bar{x}$ : arrondir trop tôt fausse nettement $V$ quand les valeurs sont grandes.
+</Warning>
+
+## Fiche récapitulative
+
+<Formulas titre="Dispersion">
+    <Formula label="Variance (définition)">
+        $$
+        V = \frac{\sum (x_i - \bar{x})^2}{N}
+        $$
+    </Formula>
+    <Formula label="König-Huygens">
+        $$
+        V = \frac{\sum x_i^2}{N} - \bar{x}^2
+        $$
+    </Formula>
+    <Formula label="Avec effectifs">
+        $$
+        V = \frac{\sum n_i x_i^2}{N} - \bar{x}^2
+        $$
+    </Formula>
+    <Formula label="Écart type">
+        $$
+        \sigma = \sqrt{V}
+        $$
+    </Formula>
+</Formulas>

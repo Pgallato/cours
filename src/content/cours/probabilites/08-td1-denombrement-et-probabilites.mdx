@@ -1,0 +1,243 @@
+---
+titre: "TD 1 : dénombrement et probabilités"
+resume: Les seize exercices du TD 1 corrigés — dénombrement (menus, délégués, mains de cartes, nombres pairs, anagrammes), probabilités sur un ensemble fini (urnes, dés, QCM) et probabilités conditionnelles.
+tags: [TD, exercices, dénombrement, combinaison, anagramme, équiprobabilité, probabilité conditionnelle]
+sources: ["TD1.pdf p. 1", "TD1.pdf p. 2", "TD1.pdf p. 3", "TD1.pdf p. 4"]
+---
+
+{/* AJOUT : corrections des exercices (le sujet n'en donne pas) */}
+
+Les énoncés sont ceux du TD 1 « Exercices de dénombrement et de probabilités sur un ensemble fini ». Les outils utilisés sont rappelés au chapitre [dénombrement et probabilités](/cours/probabilites/denombrement-et-probabilites/).
+
+<Remark titre="Rappels du sujet">
+    Si une expérience aléatoire possède un ensemble fini d'issues $\Omega$, et si toutes les issues sont équiprobables, alors, pour tout événement $A \subseteq \Omega$, $P(A) = \dfrac{\operatorname{card}(A)}{\operatorname{card}(\Omega)}$. On rappelle également que $\dbinom{n}{p} = \dfrac{n!}{p!\,(n - p)!}$.
+</Remark>
+
+## Dénombrement
+
+<Exercise titre="Exercice 1 — Repas" niveau={1}>
+    Un restaurant propose 3 entrées et 4 plats principaux. Combien de repas différents composés d'une entrée et d'un plat principal peut-on choisir ?
+
+    <Solution>
+        Principe multiplicatif : $3 \times 4 = 12$ repas.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 2 — Trois lancers" niveau={1}>
+    On lance une pièce de monnaie trois fois. Chaque lancer donne soit pile $P$, soit face $F$. Combien de suites de résultats différentes peut-on obtenir ?
+
+    <Solution>
+        Suites ordonnées avec répétition : $2^3 = 8$ (PPP, PPF, PFP, PFF, FPP, FPF, FFP, FFF).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 3 — Délégués" niveau={1}>
+    Dans une classe de 10 élèves, on souhaite choisir deux délégués. Combien de groupes de deux délégués peut-on former ?
+
+    <Solution>
+        Un groupe est non ordonné : $\dbinom{10}{2} = \dfrac{10 \times 9}{2} = 45$ groupes.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 4 — Deux as" niveau={2}>
+    On tire simultanément 5 cartes dans un jeu de 32 cartes contenant 4 as. Calculer la probabilité d'obtenir exactement deux as.
+
+    <Solution>
+        Tirage simultané : $\operatorname{card}(\Omega) = \dbinom{32}{5} = 201\,376$. On choisit 2 as parmi 4 et 3 cartes parmi les 28 autres :
+
+        $$
+        P = \frac{\binom{4}{2}\binom{28}{3}}{\binom{32}{5}} = \frac{6 \times 3\,276}{201\,376} = \frac{19\,656}{201\,376} \approx 0{,}0976
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 5 — Nombres pairs" niveau={2}>
+    On souhaite former un nombre pair de quatre chiffres distincts en utilisant les chiffres $0, 1, 2, 3, 4, 5, 6$. Le premier chiffre ne peut pas être 0. Combien de nombres peut-on former ?
+
+    <Solution>
+        Le dernier chiffre est pair : 0, 2, 4 ou 6. On distingue deux cas, car le 0 est interdit en tête.
+
+        - **Dernier chiffre 0** : premier chiffre parmi les 6 restants (1 à 6), puis les deux chiffres du milieu, ordonnés et distincts, parmi les 5 restants : $6 \times 5 \times 4 = 120$.
+        - **Dernier chiffre 2, 4 ou 6** (3 choix) : premier chiffre ni 0 ni le dernier, soit 5 choix ; milieu : $5 \times 4$. Total : $3 \times 5 \times 5 \times 4 = 300$.
+
+        Au total : $120 + 300 = 420$ nombres.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 6 — Groupes mixtes" niveau={2}>
+    Une classe contient 7 filles et 5 garçons. On choisit un groupe de 3 élèves. Combien de groupes contenant au moins une fille et au moins un garçon peut-on former ?
+
+    <Solution>
+        On retire du total les groupes non mixtes (que des filles ou que des garçons) :
+
+        $$
+        \binom{12}{3} - \binom{7}{3} - \binom{5}{3} = 220 - 35 - 10 = 175
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 7 — ANANAS" niveau={3}>
+    On considère toutes les anagrammes du mot ANANAS.
+
+    a) Combien existe-t-il d'anagrammes différentes ?
+
+    b) Combien commencent par la lettre A ?
+
+    c) Combien ne contiennent pas deux lettres N consécutives ?
+
+    <Solution>
+        **a)** 6 lettres : A trois fois, N deux fois, S une fois : $\dfrac{6!}{3!\,2!\,1!} = \dfrac{720}{12} = 60$.
+
+        **b)** Le A est placé en tête ; il reste A, A, N, N, S à ranger : $\dfrac{5!}{2!\,2!} = 30$.
+
+        **c)** On range d'abord A, A, A, S : $\dfrac{4!}{3!} = 4$ façons. Ces 4 lettres créent 5 places (avant, entre, après) ; on met les deux N dans deux places **différentes** pour qu'ils ne se touchent pas : $\dbinom{5}{2} = 10$. Total : $4 \times 10 = 40$.
+
+        Vérification : les anagrammes avec « NN » collés se comptent en traitant NN comme une seule lettre : $\dfrac{5!}{3!} = 20$, et $60 - 20 = 40$.
+    </Solution>
+</Exercise>
+
+## Probabilités sur un ensemble fini
+
+<Exercise titre="Exercice 8 — Urne tricolore" niveau={1}>
+    Une urne contient 5 boules rouges, 3 boules bleues et 2 boules vertes. Toutes les boules ont la même probabilité d'être tirées. On tire une boule au hasard. Calculer la probabilité d'obtenir :
+
+    a) une boule rouge ; b) une boule verte ; c) une boule qui n'est pas bleue.
+
+    <Solution>
+        10 boules équiprobables : **a)** $\frac{5}{10} = 0{,}5$ ; **b)** $\frac{2}{10} = 0{,}2$ ; **c)** $1 - \frac{3}{10} = 0{,}7$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 9 — Deux pièces" niveau={1}>
+    On lance deux pièces équilibrées. On note $P$ le résultat pile et $F$ le résultat face.
+
+    a) Déterminer l'ensemble $\Omega$ des issues.
+
+    b) Calculer la probabilité d'obtenir exactement une fois pile.
+
+    c) Calculer la probabilité d'obtenir au moins une fois pile.
+
+    <Solution>
+        **a)** $\Omega = \{PP, PF, FP, FF\}$, 4 issues équiprobables.
+
+        **b)** $\{PF, FP\}$ : $\frac{2}{4} = \frac{1}{2}$.
+
+        **c)** Contraire de $FF$ : $1 - \frac{1}{4} = \frac{3}{4}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 10 — Multiples" niveau={1}>
+    On choisit au hasard un nombre entier dans l'ensemble $\Omega = \{1, 2, 3, \dots, 20\}$. Calculer la probabilité que le nombre choisi soit :
+
+    a) un multiple de 2 ; b) un multiple de 5 ; c) un multiple de 2 ou de 5.
+
+    <Solution>
+        **a)** 10 multiples de 2 : $\frac{10}{20} = \frac{1}{2}$.
+
+        **b)** 5, 10, 15, 20 : $\frac{4}{20} = \frac{1}{5}$.
+
+        **c)** Les multiples de 2 **et** de 5 sont les multiples de 10 : 10 et 20. $P = \frac{1}{2} + \frac{1}{5} - \frac{2}{20} = \frac{12}{20} = \frac{3}{5}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 11 — Deux dés" niveau={2}>
+    On lance deux dés équilibrés à six faces. Les résultats sont représentés par des couples ordonnés $(i, j) \in \{1, \dots, 6\}^2$. On considère les événements $A$ = « la somme des deux dés est supérieure ou égale à 9 » et $B$ = « les deux dés donnent le même résultat ». Calculer :
+
+    a) $P(A)$ ; b) $P(B)$ ; c) $P(A \cap B)$ ; d) $P(A \cup B)$.
+
+    <Solution>
+        36 couples équiprobables.
+
+        **a)** Somme 9 : (3,6), (4,5), (5,4), (6,3) ; somme 10 : (4,6), (5,5), (6,4) ; somme 11 : (5,6), (6,5) ; somme 12 : (6,6). Soit 10 couples : $P(A) = \frac{10}{36} = \frac{5}{18}$.
+
+        **b)** 6 doubles : $P(B) = \frac{6}{36} = \frac{1}{6}$.
+
+        **c)** Doubles de somme $\ge 9$ : (5,5) et (6,6) : $P(A \cap B) = \frac{2}{36} = \frac{1}{18}$.
+
+        **d)** $P(A \cup B) = \frac{10 + 6 - 2}{36} = \frac{14}{36} = \frac{7}{18}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 12 — Tirage de deux boules" niveau={2}>
+    Une urne contient 4 boules rouges, 3 boules bleues et 2 boules vertes. On tire simultanément deux boules. Calculer la probabilité :
+
+    a) que les deux boules soient de la même couleur ; b) d'obtenir au moins une boule rouge ; c) d'obtenir une boule rouge et une boule bleue.
+
+    <Solution>
+        $\operatorname{card}(\Omega) = \dbinom{9}{2} = 36$.
+
+        **a)** $\dfrac{\binom{4}{2} + \binom{3}{2} + \binom{2}{2}}{36} = \dfrac{6 + 3 + 1}{36} = \dfrac{5}{18}$.
+
+        **b)** Contraire : aucune rouge, 2 boules parmi les 5 autres : $1 - \dfrac{\binom{5}{2}}{36} = 1 - \dfrac{10}{36} = \dfrac{13}{18}$.
+
+        **c)** $\dfrac{4 \times 3}{36} = \dfrac{1}{3}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 13 — QCM au hasard" niveau={2}>
+    Un questionnaire contient 4 questions. Pour chaque question, trois réponses sont proposées, dont une seule est correcte. Un candidat répond complètement au hasard et indépendamment à chaque question. Calculer la probabilité :
+
+    a) qu'il donne exactement trois bonnes réponses ; b) qu'il donne au moins une bonne réponse ; c) qu'il donne au moins trois bonnes réponses.
+
+    <Solution>
+        Le nombre $X$ de bonnes réponses suit la loi binomiale $\mathcal{B}(4\,;\tfrac{1}{3})$ (4 épreuves indépendantes, succès de probabilité $\frac{1}{3}$).
+
+        **a)** $P(X = 3) = \dbinom{4}{3}\left(\tfrac{1}{3}\right)^3 \tfrac{2}{3} = \dfrac{8}{81} \approx 0{,}099$.
+
+        **b)** $P(X \ge 1) = 1 - \left(\tfrac{2}{3}\right)^4 = 1 - \dfrac{16}{81} = \dfrac{65}{81} \approx 0{,}802$.
+
+        **c)** $P(X \ge 3) = \dfrac{8}{81} + \dfrac{1}{81} = \dfrac{9}{81} = \dfrac{1}{9}$.
+    </Solution>
+</Exercise>
+
+## Probabilités conditionnelles
+
+<Remark titre="Rappel du sujet">
+    Soient $A$ et $B$ deux événements tels que $P(B) > 0$. La probabilité conditionnelle de $A$ sachant $B$ est définie par $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$. On en déduit la formule $P(A \cap B) = P(B)\,P(A \mid B)$.
+</Remark>
+
+<Exercise titre="Exercice 14 — Dé et parité" niveau={1}>
+    On lance un dé équilibré à six faces. On sait que le résultat obtenu est pair. Quelle est la probabilité que ce résultat soit strictement supérieur à 3 ?
+
+    <Solution>
+        Sachant « pair », l'univers se réduit à $\{2, 4, 6\}$ ; parmi eux, 4 et 6 sont $> 3$ : $P = \dfrac{2}{3}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 15 — Tirage sans remise" niveau={2}>
+    Une urne contient 5 boules rouges et 3 boules bleues. On tire successivement deux boules sans remise. Calculer :
+
+    a) la probabilité que la deuxième boule soit rouge sachant que la première est bleue ;
+
+    b) la probabilité que la deuxième boule soit rouge sachant que la première est rouge ;
+
+    c) la probabilité que les deux boules soient rouges.
+
+    <Solution>
+        **a)** Après une bleue, il reste 5 rouges sur 7 : $\frac{5}{7}$.
+
+        **b)** Après une rouge, il reste 4 rouges sur 7 : $\frac{4}{7}$.
+
+        **c)** $P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1) = \frac{5}{8} \times \frac{4}{7} = \frac{20}{56} = \frac{5}{14}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 16 — Langues étudiées" niveau={2}>
+    Dans un groupe d'élèves, 60 % étudient l'anglais, 40 % étudient l'allemand et 25 % étudient les deux langues. On choisit un élève au hasard. Calculer :
+
+    a) la probabilité qu'il étudie l'allemand sachant qu'il étudie l'anglais ;
+
+    b) la probabilité qu'il étudie l'anglais sachant qu'il étudie l'allemand ;
+
+    c) la probabilité qu'il étudie les deux langues sachant qu'il en étudie au moins une.
+
+    <Solution>
+        Notons $A$ « anglais » et $D$ « allemand » : $P(A) = 0{,}6$, $P(D) = 0{,}4$, $P(A \cap D) = 0{,}25$.
+
+        **a)** $P(D \mid A) = \dfrac{0{,}25}{0{,}6} = \dfrac{5}{12} \approx 0{,}417$.
+
+        **b)** $P(A \mid D) = \dfrac{0{,}25}{0{,}4} = 0{,}625$.
+
+        **c)** $P(A \cup D) = 0{,}6 + 0{,}4 - 0{,}25 = 0{,}75$, et $A \cap D \subset A \cup D$, donc $P(A \cap D \mid A \cup D) = \dfrac{0{,}25}{0{,}75} = \dfrac{1}{3}$.
+    </Solution>
+</Exercise>

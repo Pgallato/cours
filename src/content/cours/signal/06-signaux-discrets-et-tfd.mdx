@@ -54,7 +54,12 @@ Un signal discret est représenté en fonction du **numéro de l'échantillon** 
 </Definition>
 
 <Example titre="Longueur">
-    $\{x[-3], x[-2], x[-1], x[0], x[1], x[2], x[3], x[4]\} = \{2, 0, 0, 1, 0, -2, 0, 3\}$.
+    $$
+    \begin{aligned}
+    &\{x[-3], x[-2], x[-1], x[0], x[1], x[2], x[3], x[4]\} \\
+    &= \{2, 0, 0, 1, 0, -2, 0, 3\}
+    \end{aligned}
+    $$
 
     $D = -3$, $M = 4$, $l = 4 - (-3) + 1 = 8$ : nombre d'échantillons de $x[n]$. On note $x[-3] = x_{-3} = 2$, $x[0] = x_0 = 1$, $x[2] = x_2 = -2$, $x[4] = x_4 = 3$, les autres valeurs étant nulles.
 </Example>
@@ -800,10 +805,14 @@ Pour obtenir $L$ valeurs pour la fréquence, on écrit $f_k = \dfrac{k}{L}$, ave
 
     $$
     \begin{aligned}
-    k = 0 :&\quad X[0] = \sum_{n=0}^{3} x[n] \cdot e^{0} = 1 + 2 + 1 + 0 = 4 \\
-    k = 1 :&\quad X[1] = \sum_{n=0}^{3} x[n] \cdot e^{-j\pi n/2} = 1 + 2e^{-j\pi/2} + 1e^{-j\pi} + 0 = -2j \\
-    k = 2 :&\quad X[2] = \sum_{n=0}^{3} x[n] \cdot e^{-j\pi n} = 1 + 2e^{-j\pi} + e^{-2j\pi} + 0 = 0 \\
-    k = 3 :&\quad X[3] = \sum_{n=0}^{3} x[n] \cdot e^{-3j\pi n/2} = 1 + 2e^{-j3\pi/2} + e^{-3j\pi} + 0 = 2j
+    k = 0 :&\quad X[0] = \sum_{n=0}^{3} x[n] \cdot e^{0} \\
+    &\quad = 1 + 2 + 1 + 0 = 4 \\
+    k = 1 :&\quad X[1] = \sum_{n=0}^{3} x[n] \cdot e^{-j\pi n/2} \\
+    &\quad = 1 + 2e^{-j\pi/2} + 1e^{-j\pi} + 0 = -2j \\
+    k = 2 :&\quad X[2] = \sum_{n=0}^{3} x[n] \cdot e^{-j\pi n} \\
+    &\quad = 1 + 2e^{-j\pi} + e^{-2j\pi} + 0 = 0 \\
+    k = 3 :&\quad X[3] = \sum_{n=0}^{3} x[n] \cdot e^{-3j\pi n/2} \\
+    &\quad = 1 + 2e^{-j3\pi/2} + e^{-3j\pi} + 0 = 2j
     \end{aligned}
     $$
 
@@ -831,9 +840,12 @@ Pour obtenir $L$ valeurs pour la fréquence, on écrit $f_k = \dfrac{k}{L}$, ave
     $$
     \begin{aligned}
     X[0] &= 1 + 2 + 1 + 0 = 4 \\
-    X[1] &= 1 + 2(-j) + 1(-1) + 0(j) = 1 - 2j - 1 = -2j \\
-    X[2] &= 1 + 2(-1) + 1(1) + 0(-1) = 1 - 2 + 1 = 0 \\
-    X[3] &= 1 + 2(j) + 1(-1) + 0(-j) = 1 + 2j - 1 = 2j
+    X[1] &= 1 + 2(-j) + 1(-1) + 0(j) \\
+    &= 1 - 2j - 1 = -2j \\
+    X[2] &= 1 + 2(-1) + 1(1) + 0(-1) \\
+    &= 1 - 2 + 1 = 0 \\
+    X[3] &= 1 + 2(j) + 1(-1) + 0(-j) \\
+    &= 1 + 2j - 1 = 2j
     \end{aligned}
     $$
 

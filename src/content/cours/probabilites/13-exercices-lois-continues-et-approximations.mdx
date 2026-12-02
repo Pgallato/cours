@@ -1,0 +1,411 @@
+---
+titre: "Exercices : lois continues et approximations"
+resume: Seconde partie du recueil corrigée — loi uniforme (bus, rendez-vous, melons), loi exponentielle (fiabilité de composants), lois normales et lecture inverse de la table, puis approximations de la binomiale par Poisson et par la loi normale.
+tags: [exercices, loi uniforme, loi exponentielle, fiabilité, loi normale, table, approximation, correction de continuité]
+sources: ["exercices VA.pdf p. 1", "exercices VA.pdf p. 9", "exercices VA.pdf p. 10", "exercices VA.pdf p. 11", "exercices VA.pdf p. 12", "exercices VA.pdf p. 13", "exercices VA.pdf p. 14"]
+---
+
+{/* AJOUT : corrections des exercices (le recueil n'en donne pas) */}
+
+Suite du recueil (la première partie est au chapitre [exercices : variables aléatoires discrètes](/cours/probabilites/exercices-variables-aleatoires-discretes/)). Les valeurs de $\Phi$ sont lues dans la [table](/cours/probabilites/tables-des-lois/) ; les approximations utilisent la [correction de continuité](/cours/probabilites/theoreme-central-limite-et-approximations/).
+
+## Loi uniforme
+
+<Exercise titre="Exercice c — Le bus" niveau={2}>
+    À partir de 7 h 00, les bus passent toutes les quinze minutes à un arrêt donné. Un usager se présente à cet arrêt entre 7 h 00 et 7 h 30. On fait l'hypothèse que l'heure exacte de son arrivée à cet arrêt est la variable aléatoire uniformément répartie sur l'intervalle $[0\,;30]$.
+
+    1. Quelle est la probabilité que l'usager attende moins de cinq minutes le prochain bus ?
+    2. Quelle est la probabilité qu'il attende plus de 10 minutes ?
+
+    <Solution>
+        $X \sim \mathcal{U}[0, 30]$ (minutes après 7 h) ; bus à 0, 15 et 30.
+
+        **1.** Moins de 5 min d'attente : arrivée dans $[10, 15]$ ou $[25, 30]$, soit 10 minutes sur 30 : $P = \frac{10}{30} = \frac{1}{3}$.
+
+        **2.** Plus de 10 min : arrivée dans $]0, 5[$ ou $]15, 20[$ : $P = \frac{10}{30} = \frac{1}{3}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 30 — Loi uniforme sur [a ; b]" niveau={1}>
+    Soit $X$ une variable aléatoire qui suit une loi uniforme sur un intervalle $I = [a\,;b]$.
+
+    a. Déterminer sa fonction densité de probabilité.
+
+    b. Soit $J = [c\,;d]$ un intervalle entièrement compris dans $I$. Calculer la probabilité que $X$ appartienne à $J$.
+
+    c. Calculer l'espérance et la variance de $X$.
+
+    <Solution>
+        **a.** $f(x) = \dfrac{1}{b - a}$ sur $[a, b]$, 0 ailleurs (constante, d'intégrale 1).
+
+        **b.** $P(X \in J) = \displaystyle\int_c^d \frac{dx}{b - a} = \frac{d - c}{b - a}$ (rapport des longueurs).
+
+        **c.** $E(X) = \displaystyle\int_a^b \frac{x\,dx}{b - a} = \frac{b^2 - a^2}{2(b - a)} = \frac{a + b}{2}$ ; $E(X^2) = \dfrac{b^3 - a^3}{3(b - a)} = \dfrac{a^2 + ab + b^2}{3}$, d'où $V(X) = \dfrac{a^2 + ab + b^2}{3} - \dfrac{(a + b)^2}{4} = \dfrac{(b - a)^2}{12}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 31 — Nombre entre −3 et 5" niveau={1}>
+    On choisit un nombre au hasard entre −3 et 5.
+
+    a. Quelle est la probabilité d'obtenir un nombre strictement inférieur à 1 ?
+
+    b. Quelle est la probabilité d'obtenir un nombre supérieur ou égal à 3 ?
+
+    c. Quelle est la probabilité que le nombre choisi soit strictement inférieur à 1, sachant qu'il est strictement positif ?
+
+    <Solution>
+        $X \sim \mathcal{U}[-3, 5]$, longueur 8. **a.** $\frac{4}{8} = \frac{1}{2}$. **b.** $\frac{2}{8} = \frac{1}{4}$. **c.** $P(X < 1 \mid X > 0) = \dfrac{P(0 < X < 1)}{P(X > 0)} = \dfrac{1/8}{5/8} = \dfrac{1}{5}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 32 — Rendez-vous au café" niveau={1}>
+    Anissa doit retrouver Manon au café entre 19 h et 20 h.
+
+    a. Quelle est la probabilité qu'Anissa arrive après 19 h 15 ?
+
+    b. Quelle est la probabilité qu'Anissa arrive avant 19 h 20 ?
+
+    c. Quelle est la probabilité qu'Anissa arrive entre 19 h 25 et 19 h 35 ?
+
+    <Solution>
+        L'heure d'arrivée (en minutes après 19 h) suit $\mathcal{U}[0, 60]$. **a.** $\frac{45}{60} = \frac{3}{4}$. **b.** $\frac{20}{60} = \frac{1}{3}$. **c.** $\frac{10}{60} = \frac{1}{6}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 33 — Mr Martin et Mr Valentin" niveau={2}>
+    Mr Martin et Mr Valentin se donnent rendez-vous entre 12 h et 14 h. Proche du lieu fixé, Mr Valentin arrivera assurément à 12 h 30. Quant à Mr Martin, son arrivée dépend des conditions de circulation routière : il arrivera entre 12 h et 13 h.
+
+    a. Calculer la probabilité que Mr Martin arrive avant Mr Valentin.
+
+    b. Calculer la probabilité que Mr Valentin attende Mr Martin plus de 10 minutes.
+
+    <Solution>
+        Arrivée de Mr Martin : $M \sim \mathcal{U}[0, 60]$ (minutes après 12 h) ; Mr Valentin arrive à 30.
+
+        **a.** $P(M < 30) = \frac{30}{60} = \frac{1}{2}$.
+
+        **b.** Mr Valentin attend plus de 10 minutes si $M > 40$ : $P = \frac{20}{60} = \frac{1}{3}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 34 — Rose et sa mère" niveau={2}>
+    Chaque jour, la mère de Rose arrive à la maison à 12 h et repart à 12 h 30. Rose arrive aléatoirement entre 11 h 45 et 13 h 15.
+
+    a. Quelle est la probabilité qu'elles se croisent ?
+
+    b. Rose n'est pas à la maison à 12 h 15. Quelle est la probabilité qu'elles se croisent ?
+
+    c. À quelle heure peut-on espérer voir Rose ?
+
+    <Solution>
+        Arrivée de Rose : $R \sim \mathcal{U}[0, 90]$ (minutes après 11 h 45) ; la mère est là de 15 à 45. On suppose que Rose reste à la maison une fois arrivée : elles se croisent si Rose arrive avant le départ de sa mère, c'est-à-dire avant 12 h 30 ($R \le 45$).
+
+        **a.** $P(R \le 45) = \frac{45}{90} = \frac{1}{2}$.
+
+        **b.** Rose n'est pas là à 12 h 15 : $R > 30$. $P(R \le 45 \mid R > 30) = \dfrac{15/90}{60/90} = \dfrac{1}{4}$.
+
+        **c.** $E(R) = 45$ min après 11 h 45 : on peut espérer voir Rose vers **12 h 30**.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 35 — Les melons" niveau={2}>
+    La masse en grammes des melons d'un maraîcher est modélisée par une variable aléatoire $M$ qui suit une loi uniforme sur l'intervalle $[850\,;a]$ avec $a > 1\,200$. On constate que 75 % des melons du maraîcher ont une masse comprise entre 900 g et 1 200 g. Déterminer la valeur de $a$.
+
+    <Solution>
+        $P(900 \le M \le 1\,200) = \dfrac{300}{a - 850} = 0{,}75 \iff a - 850 = 400 \iff a = 1\,250$ g.
+    </Solution>
+</Exercise>
+
+## Loi exponentielle
+
+<Exercise titre="Exercice E1 — Composant C" niveau={2}>
+    On considère la « fonction de répartition » d'un composant C, qui correspond à la probabilité de bon fonctionnement, $F(t) = e^{-0{,}0125t}$ ($t$ en jours). On note $X$ la durée de vie aléatoire (en jours) du composant C.
+
+    1. Quelle est la durée moyenne de bon fonctionnement du composant C ?
+    2. Quelle est la probabilité que le composant fonctionne encore au bout de 60 jours ?
+    3. Au bout de combien de jours la probabilité sera-t-elle inférieure à 0,1 ?
+
+    <Solution>
+        La fonction donnée est en fait la **fiabilité** $R(t) = P(X > t) = 1 - F_X(t)$ (d'où les guillemets de l'énoncé) : $X$ suit la loi exponentielle de paramètre $\lambda = 0{,}0125$ par jour.
+
+        **1.** $E(X) = \dfrac{1}{0{,}0125} = 80$ jours.
+
+        **2.** $P(X > 60) = e^{-0{,}75} \approx 0{,}472$.
+
+        **3.** $e^{-0{,}0125t} < 0{,}1 \iff t > \dfrac{\ln 10}{0{,}0125} \approx 184{,}2$ : à partir de **185 jours**.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice E2 — Panneaux solaires" niveau={2}>
+    Une société fabrique des panneaux solaires de deux types (A et B). On suppose que la variable aléatoire $X_a$ qui, à tout panneau solaire de type A choisi au hasard, associe la durée de vie exprimée en mois, suit la loi exponentielle de paramètre 0,0125, et que la variable $X_b$ associée aux panneaux de type B suit la loi exponentielle de paramètre 0,01. Vous avez acheté un panneau A et un panneau B.
+
+    1. Calculer la durée de vie moyenne d'un panneau A, et celle d'un panneau B.
+    2. Quelle est la probabilité qu'au bout de 8 ans, les deux panneaux fonctionnent encore ?
+
+    <Solution>
+        **1.** $E(X_a) = \frac{1}{0{,}0125} = 80$ mois (6 ans et 8 mois) ; $E(X_b) = \frac{1}{0{,}01} = 100$ mois.
+
+        **2.** 8 ans = 96 mois. En supposant les deux panneaux indépendants :
+
+        $$
+        P(X_a > 96)\,P(X_b > 96) = e^{-0{,}0125 \times 96}\,e^{-0{,}01 \times 96} = e^{-2{,}16} \approx 0{,}115
+        $$
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice E3 — Composants en parallèle et en série" niveau={3}>
+    On considère deux variables aléatoires $T_1$ et $T_2$ prenant pour valeurs les durées de vie en heures de deux composants de types A et B. $T_1$ suit une loi exponentielle de paramètre 0,0011 ; $T_2$ suit une loi exponentielle de paramètre 0,0008.
+
+    1. Quelle est la probabilité qu'un composant de type A soit encore en état de marche après 1 000 heures de fonctionnement ? Même question pour un composant de type B.
+    2. Déterminer à partir de combien d'heures 70 % des composants de type A auront eu leur première défaillance.
+    3. Pour essayer d'améliorer la fiabilité, on associe deux composants de type A en parallèle. Quelle est la probabilité qu'un tel système connaisse sa première panne avant 1 000 h de fonctionnement ?
+    4. On constitue un système associant en série un composant de type A et un composant de type B. Quelle est la probabilité que ce système fonctionne encore au bout de 1 000 h ?
+
+    <Solution>
+        Composants supposés indépendants.
+
+        **1.** $P(T_1 > 1\,000) = e^{-1{,}1} \approx 0{,}333$ ; $P(T_2 > 1\,000) = e^{-0{,}8} \approx 0{,}449$.
+
+        **2.** $P(T_1 \le t) = 1 - e^{-0{,}0011t} = 0{,}7 \iff t = \dfrac{-\ln 0{,}3}{0{,}0011} \approx 1\,095$ h.
+
+        **3.** En parallèle, le système tombe en panne quand **les deux** composants sont en panne : $(1 - e^{-1{,}1})^2 \approx 0{,}667^2 \approx 0{,}445$.
+
+        **4.** En série, le système fonctionne si **les deux** fonctionnent : $e^{-1{,}1} \times e^{-0{,}8} = e^{-1{,}9} \approx 0{,}150$.
+    </Solution>
+</Exercise>
+
+## Lois normales
+
+<Exercise titre="Exercice 36 — Utilisation de la loi N(0 ; 1)" niveau={1}>
+    Utiliser une table de valeurs pour calculer les probabilités suivantes : $P(X < 1{,}45)$ ; $P(X > 2)$ ; $P(-1{,}83 < X < 1{,}83)$ ; $P(X \le 0{,}84)$ ; $P(X \ge 2{,}02)$ ; $P(-0{,}59 \le X \le 1{,}26)$ ; $P(X < -0{,}63)$ ; $P(X > 1{,}38)$ ; $P(-0{,}25 < X < 0{,}91)$.
+
+    <Solution>
+        | Probabilité | Calcul | Valeur |
+        |---|---|---|
+        | $P(X < 1{,}45)$ | $\Phi(1{,}45)$ | 0,9265 |
+        | $P(X > 2)$ | $1 - \Phi(2)$ | 0,0228 |
+        | $P(-1{,}83 < X < 1{,}83)$ | $2\Phi(1{,}83) - 1$ | 0,9328 |
+        | $P(X \le 0{,}84)$ | $\Phi(0{,}84)$ | 0,7995 |
+        | $P(X \ge 2{,}02)$ | $1 - \Phi(2{,}02)$ | 0,0217 |
+        | $P(-0{,}59 \le X \le 1{,}26)$ | $\Phi(1{,}26) - (1 - \Phi(0{,}59))$ | 0,6186 |
+        | $P(X < -0{,}63)$ | $1 - \Phi(0{,}63)$ | 0,2643 |
+        | $P(X > 1{,}38)$ | $1 - \Phi(1{,}38)$ | 0,0838 |
+        | $P(-0{,}25 < X < 0{,}91)$ | $\Phi(0{,}91) - (1 - \Phi(0{,}25))$ | 0,4173 |
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 37 — Utilisation de la loi N(m ; σ²)" niveau={2}>
+    1. Sachant que $X$ suit la loi $\mathcal{N}(20\,;3^2)$, déterminer les probabilités : a. $P(X < 28{,}4)$ ; b. $P(X > 31{,}7)$ ; c. $P(15{,}2 < X < 27{,}5)$.
+    2. Sachant que $X$ suit la loi $\mathcal{N}(35\,;36)$, déterminer les probabilités : a. $P(X \le 33)$ ; b. $P(X \ge 42{,}6)$ ; c. $P(29{,}65 \le X \le 43{,}25)$.
+    3. Sachant que $X$ suit la loi $\mathcal{N}(200\,;25^2)$, déterminer le réel $a$ tel que $P(X < a) = 0{,}7734$.
+    4. Sachant que $X$ suit la loi $\mathcal{N}(12\,;3{,}4^2)$, déterminer le réel $a$ tel que $P(X \ge a) = 0{,}3783$.
+
+    <Solution>
+        Ici le second paramètre est la **variance** : $\sigma = 3$, puis $6$, $25$ et $3{,}4$.
+
+        **1.** a. $\Phi\left(\frac{8{,}4}{3}\right) = \Phi(2{,}8) = 0{,}9974$. b. $1 - \Phi(3{,}9) \approx 0{,}00005$. c. $\Phi(2{,}5) - (1 - \Phi(1{,}6)) = 0{,}9938 - 0{,}0548 = 0{,}9390$.
+
+        **2.** a. $\Phi\left(\frac{-2}{6}\right) = 1 - \Phi(0{,}33) \approx 0{,}3707$. b. $1 - \Phi(1{,}27) \approx 0{,}1020$. c. $\Phi(1{,}375) - (1 - \Phi(0{,}89)) \approx 0{,}9154 - 0{,}1867 \approx 0{,}729$.
+
+        **3.** $\Phi(t) = 0{,}7734 \iff t = 0{,}75$, donc $a = 200 + 25 \times 0{,}75 = 218{,}75$.
+
+        **4.** $\Phi\left(\frac{a - 12}{3{,}4}\right) = 1 - 0{,}3783 = 0{,}6217 \iff \frac{a - 12}{3{,}4} = 0{,}31$, donc $a = 12 + 3{,}4 \times 0{,}31 \approx 13{,}05$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 38 — Lecture inverse de la table (I)" niveau={2}>
+    La variable aléatoire $X$ suit la loi normale $\mathcal{N}(20\,;25)$. Déterminer à $10^{-2}$ près le nombre réel $a$ tel que :
+
+    a. $P(X \le a) = 0{,}99$ ; b. $P(X \le a) = 0{,}01$ ; c. $P(X \ge a) = 0{,}05$ ; d. $P(X \ge a) = 0{,}90$ ; e. $P(20 - a \le X \le 20 + a) = 0{,}95$.
+
+    <Solution>
+        $\sigma = 5$ ; $a = 20 + 5t$ avec $t$ lu dans la table.
+
+        **a.** $\Phi(t) = 0{,}99$ : $t \approx 2{,}33$, $a \approx 31{,}63$. **b.** $t \approx -2{,}33$, $a \approx 8{,}37$. **c.** $\Phi(t) = 0{,}95$ : $t \approx 1{,}645$, $a \approx 28{,}22$. **d.** $\Phi(t) = 0{,}10$ : $t \approx -1{,}28$, $a \approx 13{,}59$. **e.** $2\Phi\left(\frac{a}{5}\right) - 1 = 0{,}95 \iff \frac{a}{5} = 1{,}96$, $a = 9{,}80$.
+
+        (Valeurs calculées avec $t = 2{,}326$, $1{,}645$ et $1{,}282$ ; la lecture directe de la table donne $31{,}65$ et $13{,}60$ pour a et d.)
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 39 — Lecture inverse de la table (II)" niveau={3}>
+    On désigne par $X$ une variable aléatoire. Tous les résultats seront arrondis à $10^{-2}$.
+
+    1. $X$ suit la loi normale $\mathcal{N}(2\,;0{,}01)$. Calculer $P(X \ge 2{,}2)$.
+    2. $X$ suit la loi normale $\mathcal{N}(m\,;0{,}01)$. a. Calculer $m$ pour que $P(X \ge 2{,}2) = 0{,}05$ ; b. Calculer $m$ pour que $P(X \ge 2{,}2) = 0{,}95$.
+    3. $X$ suit la loi normale $\mathcal{N}(2\,;\sigma^2)$. a. Calculer $\sigma$ pour que $P(X \le 2{,}2) = 0{,}9$ ; b. Calculer $\sigma$ pour que $P(1{,}8 \le X \le 2{,}2) = 0{,}9$.
+
+    <Solution>
+        Variance 0,01, donc $\sigma = 0{,}1$.
+
+        **1.** $P(X \ge 2{,}2) = 1 - \Phi(2) \approx 0{,}02$.
+
+        **2.** a. $\Phi\left(\frac{2{,}2 - m}{0{,}1}\right) = 0{,}95$, donc $\frac{2{,}2 - m}{0{,}1} = 1{,}645$ et $m \approx 2{,}04$. b. $\frac{2{,}2 - m}{0{,}1} = -1{,}645$, $m \approx 2{,}36$.
+
+        **3.** a. $\Phi\left(\frac{0{,}2}{\sigma}\right) = 0{,}9$ : $\frac{0{,}2}{\sigma} = 1{,}28$, $\sigma \approx 0{,}16$. b. $2\Phi\left(\frac{0{,}2}{\sigma}\right) - 1 = 0{,}9$ : $\Phi = 0{,}95$, $\frac{0{,}2}{\sigma} = 1{,}645$, $\sigma \approx 0{,}12$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 40 — Gestion de parc automobile" niveau={1}>
+    Une entreprise de transport a un parc total de 150 camions. On désigne par $X$ la variable aléatoire qui, à chaque camion tiré au hasard dans le parc, associe la distance, en kilomètres, qu'il a parcourue dans une journée. On admet que $X$ suit la loi normale de moyenne 120 et d'écart type 14. Déterminer à $10^{-4}$ près la probabilité qu'un camion parcoure un jour donné une distance comprise entre 110 et 130 kilomètres.
+
+    <Solution>
+        $P(110 < X < 130) = 2\Phi\left(\frac{10}{14}\right) - 1 = 2\Phi(0{,}714) - 1 \approx 0{,}5249$ (la table, avec interpolation entre 0,71 et 0,72, donne $0{,}525$).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 41 — Un jeu équitable" niveau={3}>
+    Énoncé identique à l'[exercice 8](/cours/probabilites/exercices-variables-aleatoires-discretes/) du chapitre précédent (urnes $U_1$ et $U_2$, gain $x$ par boule blanche, $Z$ nombre de parties gagnées sur 10).
+
+    <Solution>
+        Voir la correction de l'exercice 8 : loi de $X$ (0,03 ; 0,24 ; 0,46 ; 0,24 ; 0,03), $E(X) = 2$, jeu équitable pour $x = 1$, partie gagnée avec probabilité 0,27, $Z \sim \mathcal{B}(10\,;0{,}27)$, $P(Z = 4) \approx 0{,}169$ et $P(Z \ge 2) \approx 0{,}798$.
+    </Solution>
+</Exercise>
+
+## Approximation d'une loi par une autre
+
+<Exercise titre="Exercice 42 — Retard en entreprise" niveau={2}>
+    Un employeur a remarqué qu'en moyenne 5 % des employés arrivent chaque jour en retard. L'entreprise emploie 560 personnes. On appelle $X$ la variable aléatoire égale au nombre d'employés en retard chaque matin.
+
+    1. Quelle est la loi de $X$ ? Déterminer l'espérance mathématique et l'écart type de $X$.
+    2. Calculer les probabilités $P(X < 40)$ et $P(25 < X < 50)$.
+
+    (L'exercice d'introduction sans numéro demande aussi $P(25 \le X \le 30)$.)
+
+    <Solution>
+        **1.** $X \sim \mathcal{B}(560\,;0{,}05)$ ; $E(X) = 28$ ; $\sigma(X) = \sqrt{560 \times 0{,}05 \times 0{,}95} = \sqrt{26{,}6} \approx 5{,}16$.
+
+        **2.** $n \ge 30$, $np = 28$ et $np(1 - p) = 26{,}6 > 5$ : on approche par $Y$ normale de moyenne 28 et d'écart type 5,16, avec correction de continuité.
+
+        - $P(X < 40) = P(X \le 39) \approx P(Y < 39{,}5) = \Phi(2{,}23) \approx 0{,}987$.
+        - $P(25 < X < 50) = P(26 \le X \le 49) \approx P(25{,}5 < Y < 49{,}5) = \Phi(4{,}17) - \Phi(-0{,}48) \approx 1 - 0{,}316 = 0{,}684$.
+        - $P(25 \le X \le 30) \approx P(24{,}5 < Y < 30{,}5) = \Phi(0{,}48) - \Phi(-0{,}68) \approx 0{,}6844 - 0{,}2483 \approx 0{,}436$.
+
+        (Valeurs exactes avec la binomiale : 0,984 ; 0,678 ; 0,440.)
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 43 — Des puces électroniques" niveau={2}>
+    Une entreprise achète à un fournisseur des puces électroniques par lots de 1 000 puces. Une étude statistique a montré qu'un lot de 1 000 puces contient en moyenne 4 % de puces défectueuses : on admettra donc que la probabilité de choisir une puce défectueuse dans un lot est de 0,04. On désigne par $X$ la variable aléatoire égale au nombre de puces défectueuses dans un lot. On admet que les fonctionnements des puces sont indépendants les uns des autres.
+
+    1. Quelles sont les valeurs prises par $X$ ? Quelle est la loi de $X$ ? Préciser l'espérance mathématique $m$ et l'écart type $\sigma$.
+    2. On admet que $X$ peut être approchée par la variable aléatoire $Y$ qui suit la loi normale $\mathcal{N}(40\,;6{,}2^2)$. a. Justifier le choix de ces paramètres. b. Calculer une valeur approchée de $P(X \le 42)$. c. Calculer une valeur approchée de $P(37 \le X \le 43)$.
+
+    <Solution>
+        **1.** $X \in \{0, 1, \dots, 1\,000\}$, $X \sim \mathcal{B}(1\,000\,;0{,}04)$, $m = 40$, $\sigma = \sqrt{38{,}4} \approx 6{,}2$.
+
+        **2. a.** On garde la même moyenne et le même écart type que la binomiale.
+
+        **b.** $P(X \le 42) \approx P(Y < 42{,}5) = \Phi(0{,}40) = 0{,}6554$.
+
+        **c.** $P(37 \le X \le 43) \approx P(36{,}5 < Y < 43{,}5) = 2\Phi(0{,}565) - 1 \approx 0{,}428$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 44 — Pile ou face" niveau={2}>
+    On jette dix fois de suite une pièce de monnaie bien équilibrée en notant chaque fois le résultat, ce qui constitue une partie. Tous les résultats approchés seront arrondis à $10^{-3}$. On note $X$ la variable aléatoire qui, à chaque partie, associe le nombre de « face » obtenus.
+
+    a. Justifier que la loi de probabilité suivie par $X$ est une loi binomiale ; on précisera ses paramètres.
+
+    b. Calculer la probabilité de l'événement $E$ : « le nombre de face est compris entre 3 et 6 (bornes incluses) ».
+
+    On décide d'approcher la loi de $X$ par la loi normale de paramètres $m$ et $\sigma$.
+
+    c. Expliquer pourquoi on prend $m = 5$ et $\sigma = \sqrt{2{,}5}$.
+
+    On considère une variable aléatoire $Y$ suivant la loi $\mathcal{N}(5\,;2{,}5)$.
+
+    d. En utilisant cette approximation, calculer la probabilité de l'événement « le nombre de face est compris entre 3 et 6, bornes incluses ».
+
+    <Solution>
+        **a.** 10 lancers indépendants, succès « face » de probabilité $\frac{1}{2}$ : $X \sim \mathcal{B}(10\,;0{,}5)$.
+
+        **b.** $P(3 \le X \le 6) = \dfrac{\binom{10}{3} + \binom{10}{4} + \binom{10}{5} + \binom{10}{6}}{2^{10}} = \dfrac{120 + 210 + 252 + 210}{1\,024} = \dfrac{792}{1\,024} \approx 0{,}773$.
+
+        **c.** $m = np = 5$ et $\sigma = \sqrt{np(1 - p)} = \sqrt{2{,}5}$ : mêmes moyenne et écart type que $X$.
+
+        **d.** $P(2{,}5 < Y < 6{,}5) = \Phi(0{,}95) - \Phi(-1{,}58) \approx 0{,}8289 - 0{,}0571 = 0{,}772$, très proche de la valeur exacte.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 45 — Employés absents" niveau={2}>
+    Dans cet exercice, chaque probabilité demandée sera arrondie à $10^{-3}$. Une petite entreprise emploie vingt personnes. Une étude statistique permet d'admettre qu'un jour donné, la probabilité qu'un employé donné soit absent est 0,05. On admet que les absences des employés survenues un jour donné sont indépendantes les unes des autres. On note $X$ la variable aléatoire qui, à chaque jour choisi au hasard, associe le nombre d'employés absents.
+
+    1. Donner la loi de $X$. Préciser ses paramètres.
+    2. Calculer la probabilité des événements suivants : a. $E_1$ : « un jour donné, il y a exactement trois absents » ; b. $E_2$ : « un jour donné, il y a strictement plus de deux absents » ; c. $E_3$ : « un jour donné, le nombre d'absents est compris entre trois et six ».
+    3. Calculer l'espérance mathématique de $X$. Que représente-t-elle ?
+    4. On approche la loi du 1 par une loi de Poisson. Quel est son paramètre $\lambda$ ? En utilisant cette loi de Poisson, déterminer les probabilités respectives des trois événements $E_1$, $E_2$, $E_3$ de la question 2.
+
+    <Solution>
+        **1.** $X \sim \mathcal{B}(20\,;0{,}05)$.
+
+        **2.** a. $P(X = 3) = \binom{20}{3}0{,}05^3\,0{,}95^{17} \approx 0{,}060$. b. $P(X > 2) = 1 - P(X \le 2) \approx 0{,}075$. c. $P(3 \le X \le 6) \approx 0{,}075$.
+
+        **3.** $E(X) = 20 \times 0{,}05 = 1$ : en moyenne, un employé est absent par jour.
+
+        **4.** $\lambda = np = 1$. Table : $P(X = 3) \approx 0{,}061$ ; $P(X > 2) = 1 - (0{,}3679 + 0{,}3679 + 0{,}1839) \approx 0{,}080$ ; $P(3 \le X \le 6) = 0{,}0613 + 0{,}0153 + 0{,}0031 + 0{,}0005 \approx 0{,}080$. (Ici $n = 20 < 30$ : l'approximation est moins bonne que d'habitude.)
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 46 — Lettres perdues" niveau={3}>
+    Dans cet exercice, chaque probabilité demandée sera arrondie à $10^{-3}$. Une enquête réalisée par la Sofres permet d'estimer que la probabilité qu'une lettre, choisie au hasard dans le courrier d'une entreprise, parvienne à son destinataire en France le lendemain, est de 0,7. À l'agence de Marne-la-Vallée d'une grande entreprise, on admet que l'on expédie 100 lettres par jour. On note $X$ la variable aléatoire qui, à un jour tiré au hasard, associe le nombre de lettres qui parviendront à leur destinataire le lendemain. On suppose que les acheminements de ces lettres se font en toute indépendance.
+
+    1. a. Quelle est la loi de $X$ ? Préciser ses paramètres. b. Calculer l'espérance mathématique de $X$, puis la valeur arrondie à l'entier le plus proche de l'écart type de $X$. c. Calculer la probabilité que 60 lettres exactement, sur les 100 expédiées un jour tiré au hasard, parviennent à leur destinataire le lendemain. Pour ce calcul, on prendra $C_{100}^{60} = 1{,}375 \cdot 10^{28}$.
+
+    On décide d'approcher la loi de la variable discrète $X$ par une loi normale.
+
+    2. a. Donner les paramètres de la loi normale. b. Calculer la probabilité qu'au moins 80 des 100 lettres, expédiées un jour choisi au hasard, parviennent à leur destinataire le lendemain. c. Calculer la probabilité que le nombre de lettres parvenant à leur destinataire le lendemain soit strictement compris entre 55 et 85.
+
+    <Solution>
+        **1.** a. $X \sim \mathcal{B}(100\,;0{,}7)$. b. $E(X) = 70$ ; $\sigma = \sqrt{21} \approx 4{,}58$, arrondi à **5**. c. $P(X = 60) = 1{,}375 \cdot 10^{28} \times 0{,}7^{60} \times 0{,}3^{40} \approx 0{,}008$.
+
+        **2.** a. Moyenne 70, écart type $\sqrt{21} \approx 4{,}58$.
+
+        b. $P(X \ge 80) \approx P(Y > 79{,}5) = 1 - \Phi(2{,}07) \approx 1 - 0{,}9808 = 0{,}019$.
+
+        c. $P(55 < X < 85) = P(56 \le X \le 84) \approx P(55{,}5 < Y < 84{,}5) = 2\Phi(3{,}16) - 1 \approx 0{,}998$.
+
+        (Avec l'écart type arrondi à 5, on obtiendrait $1 - \Phi(1{,}9) \approx 0{,}029$ et $2\Phi(2{,}9) - 1 \approx 0{,}996$ : mieux vaut garder $\sqrt{21}$.)
+    </Solution>
+</Exercise>
+
+<Exercise titre="Exercice 47 — Statistique descriptive et lois usuelles" niveau={3}>
+    Une usine fabrique des tiges métalliques servant d'essieux à des modèles réduits de voitures.
+
+    **A. Statistique.** Dans un lot de 1 000 pièces, on a mesuré la longueur des tiges. Voici la répartition en classes de ces mesures :
+
+    | Longueur (mm) | [67,5 ; 72,5[ | [72,5 ; 77,5[ | [77,5 ; 82,5[ | [82,5 ; 87,5[ | [87,5 ; 92,5[ |
+    |---|---|---|---|---|---|
+    | Nombre de pièces | 5 | 95 | 790 | 100 | 10 |
+
+    1. Tracer l'histogramme de cette série statistique.
+    2. En supposant que dans chaque classe tous les éléments sont situés au centre, calculer une valeur approchée arrondie à $10^{-2}$ de la moyenne et de l'écart type de cette série statistique.
+
+    **B. Probabilité.** On prélève des pièces dans la production d'une journée. On suppose que la probabilité qu'une pièce soit défectueuse est 0,1. On note $X$ la variable aléatoire qui, à tout échantillon de 50 tiges prélevé au hasard avec remise, associe le nombre de tiges défectueuses parmi les 50.
+
+    1. a. Donner la loi de $X$ et ses paramètres. b. Déterminer une valeur approchée arrondie à $10^{-4}$ de la probabilité, pour un tel échantillon, de n'avoir aucune pièce défectueuse, et d'avoir au plus 2 pièces défectueuses.
+
+    On admet que la loi suivie par $X$ peut être approchée par une loi de Poisson.
+
+    2. a. Déterminer le paramètre de cette loi. b. En utilisant cette loi de Poisson, déterminer des valeurs approchées arrondies à $10^{-3}$ de la probabilité des 2 événements du 1.b.
+
+    **C.** On considère maintenant que la variable aléatoire $Y$ qui, à toute tige de la production, associe sa longueur suit la loi normale de moyenne $m = 80$ et d'écart type $\sigma = 2{,}5$. On donnera pour chaque résultat une valeur approchée arrondie à $10^{-4}$.
+
+    1. Quelle est la probabilité qu'une tige prise au hasard dans la production ait une longueur comprise entre 77,5 et 82,5 ?
+    2. On accepte les pièces dont la longueur appartient à l'intervalle $[77\,;86]$ (les pièces trop longues peuvent être recoupées). a. Quelle est la probabilité qu'une pièce soit acceptée ? b. Donner une estimation du pourcentage de pièces défectueuses dans la production.
+
+    <Solution>
+        **A. 1.** Classes de même amplitude (5 mm) : rectangles de hauteurs 5, 95, 790, 100, 10, très concentrés autour de la classe centrale.
+
+        **2.** Centres 70, 75, 80, 85, 90 : $\bar{x} = \dfrac{80\,075}{1\,000} = 80{,}075 \approx 80{,}08$ mm ; $V = \dfrac{\sum n_i c_i^2}{1\,000} - \bar{x}^2 \approx 6{,}369$ ; $\sigma \approx 2{,}52$ mm.
+
+        **B. 1.** a. $X \sim \mathcal{B}(50\,;0{,}1)$. b. $P(X = 0) = 0{,}9^{50} \approx 0{,}0052$ ; $P(X \le 2) \approx 0{,}1117$.
+
+        **2.** a. $\lambda = 50 \times 0{,}1 = 5$. b. $P(X = 0) \approx 0{,}007$ ; $P(X \le 2) = 0{,}0067 + 0{,}0337 + 0{,}0842 \approx 0{,}125$.
+
+        **C. 1.** $P(77{,}5 < Y < 82{,}5) = 2\Phi(1) - 1 = 0{,}6826$.
+
+        **2.** a. $P(77 \le Y \le 86) = \Phi(2{,}4) - \Phi(-1{,}2) = 0{,}9918 - 0{,}1151 = 0{,}8767$. b. Environ $1 - 0{,}8767 \approx 12{,}3\,\%$ de pièces défectueuses.
+
+        On retrouve en C une loi normale proche de la série de A (moyenne 80, écart type 2,5).
+    </Solution>
+</Exercise>

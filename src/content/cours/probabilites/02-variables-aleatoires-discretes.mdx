@@ -2,7 +2,7 @@
 titre: Variables aléatoires discrètes
 resume: Définition d'une variable aléatoire, loi de probabilité, fonction de répartition, espérance, variance et écart type, illustrés sur les pannes d'un parc informatique.
 tags: [variable aléatoire, loi, espérance, variance]
-sources: [1, 2]
+sources: [1, 2, "VA-discretes.pdf #2", "VA-discretes.pdf #3", "VA-discretes.pdf #4", "VA-discretes.pdf #5", "VA-discretes.pdf #6", "VA-discretes.pdf #7", "VA-discretes.pdf #8", "VA-discretes.pdf #9", "VA-discretes.pdf #10", "VA-discretes.pdf #11", "VA-discretes.pdf #12", "VA-discretes.pdf #13"]
 ---
 
 ## Variable aléatoire
@@ -84,7 +84,11 @@ sources: [1, 2]
 </Definition>
 
 <Example titre="Pannes d'ordinateurs (suite)">
+    <HorsAudio>
+
     À lire avec le tableau précédent :
+
+    </HorsAudio>
 
     | $x_i$    | 0    | 1              | 2              | 3             | 4              |
     |----------|------|----------------|----------------|---------------|----------------|
@@ -133,7 +137,8 @@ params={{valeurs: [0, 1, 2, 3, 4], probas: [0.65, 0.18, 0.12, 0.04, 0.01]}}
 <Example titre="Pannes d'ordinateurs : espérance">
     $$
     \begin{aligned}
-    E(X) &= 0 \times 65\% + 1 \times 18\% + 2 \times 12\% + 3 \times 4\% + 4 \times 1\% \\
+    E(X) &= 0 \times 65\% + 1 \times 18\% + 2 \times 12\% \\
+    &\quad + 3 \times 4\% + 4 \times 1\% \\
     E(X) &= 0{,}58
     \end{aligned}
     $$
@@ -212,6 +217,148 @@ params={{valeurs: [0, 1, 2, 3, 4], probas: [0.65, 0.18, 0.12, 0.04, 0.01]}}
     La variance est en « pannes² » : peu parlante. L'écart type revient à l'unité de $X$ : ici environ $0{,}92$ panne, c'est l'ordre de grandeur de l'écart d'un ordinateur à la moyenne de $0{,}58$ panne.
 </Remark>
 
+
+## Compléments du cours sur diapositives
+
+<HorsAudio>
+
+Le cours sur diapositives (« Variables aléatoires discrètes et lois discrètes usuelles ») reprend ces notions avec un cadre un peu plus formel et d'autres exemples.
+
+</HorsAudio>
+
+### Objectifs
+
+À l'issue de ce chapitre, on doit savoir définir une variable aléatoire discrète, déterminer sa loi de probabilité, calculer une fonction de répartition, calculer une espérance et une variance, et reconnaître et utiliser les principales lois discrètes.
+
+### Cadre : espace probabilisé
+
+<Definition titre="Variable aléatoire (version des diapositives)">
+    On considère un espace probabilisé $(\Omega, \mathcal{A}, P)$. Une variable aléatoire est une application
+
+    $$
+    X : \Omega \longrightarrow \mathbb{R}
+    $$
+
+    Elle associe une valeur numérique à chaque résultat de l'expérience aléatoire.
+</Definition>
+
+<Example titre="Deux dés">
+    On lance deux dés et on note $X$ le nombre de dés donnant un résultat pair. Alors $X \in \{0, 1, 2\}$.
+</Example>
+
+<Definition titre="Variable aléatoire discrète">
+    Une variable aléatoire $X$ est dite **discrète** si l'ensemble des valeurs qu'elle peut prendre est fini ou dénombrable. On peut écrire $X(\Omega) = \{x_1, x_2, \dots\}$.
+
+    La loi de $X$ est déterminée par les probabilités $p_i = P(X = x_i)$. Elles vérifient nécessairement
+
+    $$
+    p_i \ge 0 \qquad\text{et}\qquad \sum_i p_i = 1
+    $$
+</Definition>
+
+<Example titre="Nombre de succès">
+    On effectue trois transmissions indépendantes d'un paquet. Chaque transmission peut réussir ($S$) ou échouer ($E$). On définit $X$ = nombre de transmissions réussies ; alors $X(\Omega) = \{0, 1, 2, 3\}$. Si la probabilité de succès vaut $p$, la loi de $X$ est
+
+    $$
+    P(X = k) = \binom{3}{k} p^k (1 - p)^{3 - k}
+    $$
+
+    Nous retrouverons cette loi sous le nom de loi binomiale.
+</Example>
+
+### Fonction de masse et fonction de répartition
+
+<Definition titre="Fonction de masse">
+    La fonction de masse d'une variable aléatoire discrète $X$ est définie par $p_X(x) = P(X = x)$.
+</Definition>
+
+<Example titre="Une loi sur {0, 1, 2, 3}">
+    Supposons $X \in \{0, 1, 2, 3\}$ avec
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | 0,1 | 0,2 | 0,4 | 0,3 |
+
+    On vérifie que $0{,}1 + 0{,}2 + 0{,}4 + 0{,}3 = 1$. Par exemple, $P(X \ge 2) = P(X = 2) + P(X = 3) = 0{,}7$.
+</Example>
+
+<Definition titre="Fonction de répartition (version des diapositives)">
+    La fonction de répartition d'une variable aléatoire $X$ est $F_X(x) = P(X \le x)$. Pour une variable discrète,
+
+    $$
+    F_X(x) = \sum_{x_i \le x} P(X = x_i)
+    $$
+
+    Dans l'exemple précédent : $F_X(0) = 0{,}1$, $F_X(1) = 0{,}3$, $F_X(2) = 0{,}7$ et $F_X(3) = 1$. La fonction de répartition d'une variable discrète est une **fonction en escalier**.
+</Definition>
+
+### Espérance
+
+<Definition titre="Espérance (version des diapositives)">
+    Pour une variable aléatoire discrète $X$ prenant les valeurs $x_i$, l'espérance est définie par
+
+    $$
+    E(X) = \sum_i x_i\,P(X = x_i)
+    $$
+
+    lorsque la série converge absolument. L'espérance représente une valeur moyenne théorique : si l'expérience est répétée un grand nombre de fois, la moyenne empirique tend généralement vers $E(X)$.
+</Definition>
+
+<Example titre="Calcul d'espérance">
+    Avec la loi précédente, $E(X) = 0 \times 0{,}1 + 1 \times 0{,}2 + 2 \times 0{,}4 + 3 \times 0{,}3$, donc $E(X) = 1{,}9$.
+</Example>
+
+<Warning titre="Une moyenne théorique">
+    $E(X) = 1{,}9$ ne signifie pas que $X$ peut prendre la valeur $1{,}9$ : c'est une moyenne théorique.
+</Warning>
+
+<Property titre="Espérance d'une fonction de X">
+    Si $g$ est une fonction, alors
+
+    $$
+    E\big(g(X)\big) = \sum_i g(x_i)\,P(X = x_i)
+    $$
+
+    Cette propriété permet notamment de calculer $E(X^2) = \sum_i x_i^2\,P(X = x_i)$, quantité utilisée pour calculer la variance.
+</Property>
+
+<Theorem type="À retenir" titre="Linéarité de l'espérance">
+    Pour deux variables aléatoires $X$ et $Y$, $E(X + Y) = E(X) + E(Y)$ et, pour $a, b \in \mathbb{R}$, $E(aX + b) = aE(X) + b$. Plus généralement,
+
+    $$
+    E\left(\sum_{i=1}^{n} X_i\right) = \sum_{i=1}^{n} E(X_i)
+    $$
+
+    Important : cette propriété ne nécessite **aucune hypothèse d'indépendance**.
+</Theorem>
+
+### Variance et transformation affine
+
+<Definition titre="Variance (version des diapositives)">
+    La variance mesure la dispersion de $X$ autour de son espérance. Elle est définie par $\operatorname{Var}(X) = E\Big(\big(X - E(X)\big)^2\Big)$ ; une formule particulièrement utile est
+
+    $$
+    \operatorname{Var}(X) = E(X^2) - \big[E(X)\big]^2
+    $$
+
+    L'écart type est $\sigma_X = \sqrt{\operatorname{Var}(X)}$ ; il s'exprime dans la même unité que $X$.
+</Definition>
+
+<Property titre="Transformation affine">
+    Si $Y = aX + b$, alors
+
+    $$
+    E(Y) = aE(X) + b \qquad \operatorname{Var}(Y) = a^2 \operatorname{Var}(X) \qquad \sigma_Y = |a|\,\sigma_X
+    $$
+
+    Ajouter une constante modifie la moyenne mais ne modifie pas la dispersion.
+</Property>
+
+{/* AJOUT : exemple (variance sur la loi des diapositives) */}
+
+<Example titre="Variance de la loi sur {0, 1, 2, 3}">
+    $E(X^2) = 0 \times 0{,}1 + 1 \times 0{,}2 + 4 \times 0{,}4 + 9 \times 0{,}3 = 4{,}5$, donc $\operatorname{Var}(X) = 4{,}5 - 1{,}9^2 = 0{,}89$ et $\sigma_X \approx 0{,}94$. Pour $Y = 10X + 5$ : $E(Y) = 24$, $\operatorname{Var}(Y) = 100 \times 0{,}89 = 89$, $\sigma_Y \approx 9{,}4$.
+</Example>
 
 {/* AJOUT : exercices */}
 

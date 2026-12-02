@@ -68,6 +68,8 @@ npm test        # build + Pagefind + liens internes : 0 erreur
 
 Puis `npm run preview` et contrôle visuel des chapitres modifiés : ajouts bien rendus (blocs, formules sans `$$` brut ni débordement), figures lisibles à ≈ 400 px et en mode sombre, solutions repliées, animation fonctionnelle.
 
+Formules : **jamais de défilement horizontal** — mesurer les chapitres touchés avec `scripts/mesurer-formules.js` (voir `CLAUDE.md`), résultat vide exigé.
+
 Vérifier que le texte d'origine est intact : `git diff` ne doit montrer que des **lignes ajoutées** (le seul `-` toléré : une figure remplacée avec accord, ou une ligne de `<Formulas>` complétée). Toute suppression ou modification d'une ligne transcrite est un bug.
 
 ## 5. Rendre compte
@@ -77,5 +79,7 @@ Résumé court :
 2. points **`FOND ?`** repérés dans le cours existant, avec proposition de correction ;
 3. ajouts refusés ou laissés de côté, et pourquoi ;
 4. rappel : tout ajout est repérable par `grep -rn "AJOUT" src/content/cours/<cours>`.
+
+Audio : ne lancer `npm run audio -- <cours>` (piste obligatoire pour les chapitres modifiés) qu'**après** la réponse de l'utilisateur sur les points `FOND ?` ; faire d'abord la **revue du texte lu** des chapitres modifiés (règle dans `CLAUDE.md`, « Version audio » : `--apercu`, puis exclusion de ce qui n'apporte rien à l'écoute avec `<Solution titre="Détail du calcul">`, `<HorsAudio>` ou `audio: false`).
 
 Ne jamais commit ni push : proposer un message de commit, l'utilisateur s'en charge.

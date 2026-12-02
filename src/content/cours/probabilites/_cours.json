@@ -1,6 +1,6 @@
 {
-  "titre": "Probabilités\u00a0: variables aléatoires",
+  "titre": "Probabilités : dénombrement et variables aléatoires",
   "matiere": "Mathématiques",
   "semestre": "S1",
-  "description": "Variables aléatoires discrètes et continues : loi, fonction de répartition, espérance, variance, puis les lois usuelles (uniforme, Bernoulli, binomiale, géométrique, Poisson, exponentielle, normale)."
+  "description": "Dénombrement et probabilités sur un ensemble fini (conditionnement, Bayes), variables aléatoires discrètes et continues, lois usuelles, théorème central limite et approximations, tables des lois — avec les TD, les recueils d’exercices et les contrôles continus corrigés."
 }

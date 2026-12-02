@@ -1,0 +1,131 @@
+---
+titre: Contrôles continus et entraînement
+resume: L'interrogation de contrôle continu du 29 octobre (groupes 34 et 35) et l'entraînement de novembre (formules d'une variable discrète, lois binomiale, géométrique et de Poisson sur des transmissions de paquets), corrigés.
+tags: [contrôle continu, QCM, dénombrement, probabilités, binomiale, géométrique, Poisson, réseau]
+sources: ["CC oct 29.pptx #1", "CC oct 29.pptx #3", "CC oct 29.pptx #5", "entrainement nov.pptx #2", "entrainement nov.pptx #3", "entrainement nov.pptx #5"]
+---
+
+{/* AJOUT : corrections (les documents ne donnent que les sujets) */}
+
+## Consignes de l'interrogation
+
+Ne garder qu'une feuille et un stylo (éventuellement une feuille de brouillon) et inscrire son nom, son prénom et son groupe (34 ou 35). Il y a 3 questions, avec une ou plusieurs bonnes réponses : Q1 est un QCM ; pour Q2, il faut relier des propositions (chaque lettre avec un ou plusieurs chiffres) ; pour Q3, il faut calculer.
+
+Barème : Q1 = 1 point, Q2 = 3 points, Q3 = 3 points. Pour avoir le point, il faut toutes les bonnes réponses (pas de fraction de point). Sur la feuille, on note uniquement les numéros des questions et, pour chaque question, la réponse ; les calculs et éléments intermédiaires ne sont ni évalués ni pris en compte. Exemple de copie :
+
+```
+TARTEMPION Toto      groupe 33
+1. A D
+2. A 48   B 0,45   C 12
+3. p(AUB)=26   p(A|B)=0,0001
+```
+
+## Interrogation du 29 octobre — groupe 34
+
+<Exercise titre="Q1 — Trois lancers de dé" niveau={1}>
+    On lance un dé à 6 faces, 3 fois de suite. Le nombre de suites de résultats possibles est :
+
+    A. $3 \times 6$ B. $3^6$ C. $6^3$ D. $\binom{6}{3}$
+
+    <Solution>
+        **C.** Suites ordonnées avec répétition de 3 résultats parmi 6 : $6^3 = 216$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Q2 — Deux boules parmi cinq" niveau={1}>
+    Dans une urne, on a 5 boules numérotées de 1 à 5. On tire 2 boules simultanément. Donner la réponse à chaque demande parmi les propositions suivantes : $2^5$ ; 8 ; $5^2$ ; 10 ; 20 ; 4 ; 0,4 ; 0,2.
+
+    A. $\operatorname{Card}(\Omega)$ B. Nombre de possibilités C. Probabilité d'obtenir un 4
+
+    <Solution>
+        Tirage simultané : $\operatorname{Card}(\Omega) = \binom{5}{2} = 10$.
+
+        **A** : 10 ; **B** : 10 ; **C** : les tirages contenant la boule 4 sont $\{4, x\}$ avec $x$ parmi les 4 autres : $\frac{4}{10} = $ **0,4**.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Q3 — Calculs de probabilités" niveau={1}>
+    Pour une situation donnée, on fournit les probabilités suivantes : $p(A) = 0{,}2$ ; $p(B) = 0{,}3$ ; $p(A \cup B) = 0{,}45$. Calculer $p(A \cap B)$, $p(A \mid B)$ et $p(\bar{B})$.
+
+    <Solution>
+        $p(A \cap B) = 0{,}2 + 0{,}3 - 0{,}45 = 0{,}05$ ; $p(A \mid B) = \dfrac{0{,}05}{0{,}3} = \dfrac{1}{6} \approx 0{,}167$ ; $p(\bar{B}) = 0{,}7$.
+    </Solution>
+</Exercise>
+
+## Interrogation du 29 octobre — groupe 35
+
+<Exercise titre="Q1 — Six tirages avec remise" niveau={1}>
+    Dans une urne, il y a 3 boules numérotées de 1 à 3. On tire une boule, on note le numéro, on la remet dans l'urne. On fait cela 6 fois de suite. Le nombre de suites de résultats possibles est :
+
+    A. $3 \times 6$ B. $3^6$ C. $6^3$ D. $\binom{6}{3}$
+
+    <Solution>
+        **B.** 6 tirages ordonnés avec remise parmi 3 numéros : $3^6 = 729$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Q2 — Deux boules parmi six" niveau={1}>
+    Dans une urne, on a 6 boules numérotées de 3 à 8. On tire 2 boules simultanément. Donner la réponse à chaque demande parmi les propositions suivantes : $2^6$ ; 8 ; $6^2$ ; 15 ; 24 ; 5 ; 0,3333 ; 0,2.
+
+    A. $\operatorname{Card}(\Omega)$ B. Nombre de possibilités C. Probabilité d'obtenir un 4
+
+    <Solution>
+        $\operatorname{Card}(\Omega) = \binom{6}{2} = 15$. **A** : 15 ; **B** : 15 ; **C** : 5 tirages contiennent la boule 4, $\frac{5}{15} \approx$ **0,3333**.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Q3 — Calculs de probabilités" niveau={1}>
+    On fournit les probabilités suivantes : $p(A) = 0{,}4$ ; $p(B) = 0{,}3$ ; $p(A \cap B) = 0{,}2$. Calculer $p(B \mid A)$, $p(A \cup B)$ et $p(\bar{A})$.
+
+    <Solution>
+        $p(B \mid A) = \dfrac{0{,}2}{0{,}4} = 0{,}5$ ; $p(A \cup B) = 0{,}4 + 0{,}3 - 0{,}2 = 0{,}5$ ; $p(\bar{A}) = 0{,}6$.
+    </Solution>
+</Exercise>
+
+## Entraînement de novembre
+
+Consignes : il y a 13 questions. On donne la réponse sans calculer de résultat précis : il suffit d'écrire l'expression finale que l'on taperait sur une calculatrice. Sur la feuille, on note uniquement les numéros des questions et les réponses.
+
+<Exercise titre="Question 1 — Les formules d'une variable discrète" niveau={1}>
+    Donner les expressions mathématiques (les formules) des grandeurs suivantes, associées à une variable aléatoire discrète $X$ : A. loi de probabilité ; B. fonction de répartition ; C. espérance ; D. variance ; E. écart type.
+
+    <Solution>
+        **A.** $p_i = P(X = x_i)$, avec $p_i \ge 0$ et $\sum_i p_i = 1$. **B.** $F(x) = P(X \le x) = \sum_{x_i \le x} P(X = x_i)$. **C.** $E(X) = \sum_i x_i\,P(X = x_i)$. **D.** $V(X) = E\big((X - E(X))^2\big) = E(X^2) - E(X)^2$. **E.** $\sigma(X) = \sqrt{V(X)}$.
+    </Solution>
+</Exercise>
+
+<Exercise titre="Groupe 34 — Transmission de paquets" niveau={2}>
+    **2.** On transmet des paquets d'information sur un réseau informatique. Chaque paquet a une probabilité de « passer correctement » de 85 %.
+
+    A. On transmet 200 paquets. 1) Quel est le nom de la loi discrète concernée par la situation ? 2) Quelle est la probabilité d'avoir exactement 180 paquets correctement transmis ? 3) Calculer l'espérance et l'écart type de cette transmission de 200 paquets.
+
+    B. Cette fois, on s'intéresse au nombre de transmissions nécessaires pour obtenir un paquet transmis avec succès. 1) Quel est le nom de la loi discrète concernée ? 2) Quelle est la probabilité que ce soit le 2ᵉ paquet transmis qui soit le premier réussi ? 3) Calculer l'espérance et l'écart type de ce nombre de transmissions.
+
+    **3.** On considère une transmission de paquets vers un serveur informatique. Ce serveur reçoit en moyenne 50 paquets par seconde. On admet que cette réception de paquets suit une loi de Poisson. C. Combien vaut le paramètre $\lambda$ de cette loi de Poisson ? D. Quelle est la probabilité de recevoir exactement 10 paquets pendant une seconde ?
+
+    <Solution>
+        **2.A.** 1) Loi binomiale $\mathcal{B}(200\,;0{,}85)$. 2) $\binom{200}{180}\,0{,}85^{180}\,0{,}15^{20}$ ($\approx 0{,}011$). 3) $E = 200 \times 0{,}85 = 170$ ; $\sigma = \sqrt{200 \times 0{,}85 \times 0{,}15} = \sqrt{25{,}5}$ ($\approx 5{,}05$).
+
+        **2.B.** 1) Loi géométrique $\mathcal{G}(0{,}85)$. 2) $0{,}15 \times 0{,}85$ ($= 0{,}1275$). 3) $E = \dfrac{1}{0{,}85}$ ($\approx 1{,}18$) ; $\sigma = \dfrac{\sqrt{1 - 0{,}85}}{0{,}85} = \dfrac{\sqrt{0{,}15}}{0{,}85}$ ($\approx 0{,}46$).
+
+        **3.** C. $\lambda = 50$. D. $e^{-50}\,\dfrac{50^{10}}{10!}$ (environ $5 \cdot 10^{-12}$ : 10 paquets, c'est très loin de la moyenne de 50).
+    </Solution>
+</Exercise>
+
+<Exercise titre="Groupe 35 — Transmission de paquets" niveau={2}>
+    **2.** Chaque paquet a une probabilité de « passer correctement » de 90 %.
+
+    A. On s'intéresse au nombre de transmissions nécessaires pour obtenir un paquet transmis avec succès. 1) Quel est le nom de la loi discrète concernée ? 2) Quelle est la probabilité que ce soit le 3ᵉ paquet transmis qui soit le premier réussi ? 3) Calculer l'espérance et l'écart type de ce nombre de transmissions.
+
+    B. Cette fois, on transmet 300 paquets. 1) Quel est le nom de la loi discrète concernée ? 2) Quelle est la probabilité d'avoir exactement 180 paquets correctement transmis ? 3) Calculer l'espérance et l'écart type de cette transmission de 300 paquets.
+
+    **3.** Le serveur reçoit en moyenne 45 paquets par seconde (loi de Poisson). C. Combien vaut le paramètre $\lambda$ ? D. Quelle est la probabilité de recevoir exactement 15 paquets pendant une seconde ?
+
+    <Solution>
+        **2.A.** 1) Loi géométrique $\mathcal{G}(0{,}9)$. 2) $0{,}1^2 \times 0{,}9$ ($= 0{,}009$). 3) $E = \dfrac{1}{0{,}9}$ ($\approx 1{,}11$) ; $\sigma = \dfrac{\sqrt{0{,}1}}{0{,}9}$ ($\approx 0{,}35$).
+
+        **2.B.** 1) Loi binomiale $\mathcal{B}(300\,;0{,}9)$. 2) $\binom{300}{180}\,0{,}9^{180}\,0{,}1^{120}$ (quasi nulle, de l'ordre de $10^{-42}$ : 180 est très loin de la moyenne 270). 3) $E = 270$ ; $\sigma = \sqrt{300 \times 0{,}9 \times 0{,}1} = \sqrt{27}$ ($\approx 5{,}2$).
+
+        **3.** C. $\lambda = 45$. D. $e^{-45}\,\dfrac{45^{15}}{15!}$.
+    </Solution>
+</Exercise>

@@ -266,7 +266,8 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
         $$
         \begin{aligned}
         x(t) = {} & 4 + 4\cos(2\pi \cdot 1000\, t) \\
-        & + 2\cos\left(2\pi \cdot 3000\, t + \frac{\pi}{4}\right) + \cos\left(2\pi \cdot 5000\, t - \frac{\pi}{2}\right)
+        & + 2\cos\left(2\pi \cdot 3000\, t + \frac{\pi}{4}\right) \\
+        & + \cos\left(2\pi \cdot 5000\, t - \frac{\pi}{2}\right)
         \end{aligned}
         $$
 
@@ -328,7 +329,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     </Figure>
 
     <Solution>
-        On compte les « ingrédients » de chaque signal ([chapitre 3](/cours/signal/series-de-fourier/) et [chapitre 4](/cours/signal/transformee-de-fourier/)) :
+        On compte les « ingrédients » de chaque signal ([chapitre 3](/cours/signal/series-de-fourier/) et [chapitre 5](/cours/signal/transformee-de-fourier/)) :
 
         - **A ↔ 2.** A est une **seule sinusoïde** d'amplitude constante. Son spectre bilatéral contient une seule paire de raies, en $\pm f$ : c'est le spectre 2 (raies en $\pm 10\ \text{Hz}$).
         - **B ↔ 3.** B montre une oscillation rapide modulée par une plus lente : c'est une **somme de deux sinusoïdes** de fréquences différentes. Deux sinusoïdes donnent deux paires de raies : le spectre 3 (raies en $\pm 5$ et $\pm 10\ \text{Hz}$).
@@ -464,7 +465,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
         X(f) = A\tau\,\frac{\sin(\pi f\tau)}{\pi f\tau} = A\tau\,\operatorname{sinc}(\pi f\tau)
         $$
 
-        $X(0) = A\tau$ (aire de la porte) et $X(f) = 0$ pour $f = \frac{k}{\tau}$, $k = \pm1, \pm2, \ldots$ (détails et figure au [chapitre 4](/cours/signal/transformee-de-fourier/)).
+        $X(0) = A\tau$ (aire de la porte) et $X(f) = 0$ pour $f = \frac{k}{\tau}$, $k = \pm1, \pm2, \ldots$ (détails et figure au [chapitre 5](/cours/signal/transformee-de-fourier/)).
 
         **b)** $y$ est la somme de deux portes, l'une **retardée** de 2, l'autre **avancée** de 2. On utilise la linéarité et la translation temporelle $F\{x(t - t_0)\} = X(f)e^{-j2\pi f t_0}$, avec $t_0 = 2$ puis $t_0 = -2$ :
 
@@ -533,7 +534,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     c) On échantillonne donc le signal $y(t)$ à la fréquence $f_e^{min}$ définie dans la partie (a). Peut-on mesurer dans ce cas la vitesse de la machine tournante sans ambiguïté ? Sinon, proposer une solution.
 
     <Solution>
-        **Rappel (théorème de Shannon).** Échantillonner à $f_e$ recopie le spectre du signal tous les $f_e$ (le spectre d'un signal échantillonné est périodique, comme la TFTD du [chapitre 5](/cours/signal/signaux-discrets-et-tfd/)). Pour que les copies ne se chevauchent pas, il faut $f_e \ge 2 f_{max}$, où $f_{max}$ est la plus haute fréquence du signal. Sinon, des fréquences hautes viennent se superposer aux basses : c'est le **repliement** (*aliasing*).
+        **Rappel (théorème de Shannon).** Échantillonner à $f_e$ recopie le spectre du signal tous les $f_e$ (le spectre d'un signal échantillonné est périodique, comme la TFTD du [chapitre 6](/cours/signal/signaux-discrets-et-tfd/)). Pour que les copies ne se chevauchent pas, il faut $f_e \ge 2 f_{max}$, où $f_{max}$ est la plus haute fréquence du signal. Sinon, des fréquences hautes viennent se superposer aux basses : c'est le **repliement** (*aliasing*).
 
         **a)** Une rotation de 10 tours par seconde donne $f \le 10\ \text{Hz}$, donc $f_{max} = 10\ \text{Hz}$ et
 
@@ -704,7 +705,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     </Figure>
 
     <Solution>
-        **Principe.** En fréquence, filtrer revient à multiplier : $Y(f) = H(f) \cdot X(f)$ (convolution, [chapitre 4](/cours/signal/transformee-de-fourier/)). Pour des nombres complexes, les **modules se multiplient** et les **phases s'additionnent** :
+        **Principe.** En fréquence, filtrer revient à multiplier : $Y(f) = H(f) \cdot X(f)$ (convolution, [chapitre 5](/cours/signal/transformee-de-fourier/)). Pour des nombres complexes, les **modules se multiplient** et les **phases s'additionnent** :
 
         $$
         |Y(f)| = |H(f)| \cdot |X(f)|, \qquad \arg Y(f) = \arg H(f) + \arg X(f)
@@ -864,7 +865,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     b) En déduire la suite $y[n]$ dont $Y(f) = \dfrac{X(f - f_0) + X(f + f_0)}{2}$ est la transformée de Fourier à temps discret.
 
     <Solution>
-        **a)** On applique la TFTD inverse du [chapitre 5](/cours/signal/signaux-discrets-et-tfd/), $x[n] = \int_{-1/2}^{1/2} X(f)e^{j2\pi n f}\,df$. Sur une période, $X$ vaut 1 sur $[-b, b]$ et 0 ailleurs :
+        **a)** On applique la TFTD inverse du [chapitre 6](/cours/signal/signaux-discrets-et-tfd/), $x[n] = \int_{-1/2}^{1/2} X(f)e^{j2\pi n f}\,df$. Sur une période, $X$ vaut 1 sur $[-b, b]$ et 0 ailleurs :
 
         $$
         x[n] = \int_{-b}^{b} e^{j2\pi n f}\,df
@@ -880,7 +881,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
 
         On peut regrouper les deux cas avec le sinus cardinal : $x[n] = 2b\,\operatorname{sinc}(2\pi n b)$, puisque $2b \cdot \frac{\sin(2\pi n b)}{2\pi n b} = \frac{\sin(2\pi n b)}{\pi n}$ et $\operatorname{sinc}(0) = 1$. *Exemple :* pour $b = 0{,}2$, $x[0] = 0{,}4$, $x[1] = \frac{\sin(0{,}4\pi)}{\pi} \approx 0{,}303$. Un rectangle en fréquence correspond à un sinus cardinal en temps (c'est la situation inverse de l'exercice 9).
 
-        **b)** On utilise la translation fréquentielle de la TFTD (tableau des propriétés, [chapitre 5](/cours/signal/signaux-discrets-et-tfd/)) : $x[n]e^{j2\pi f_0 n} \to X(f - f_0)$ et $x[n]e^{-j2\pi f_0 n} \to X(f + f_0)$. Par linéarité :
+        **b)** On utilise la translation fréquentielle de la TFTD (tableau des propriétés, [chapitre 6](/cours/signal/signaux-discrets-et-tfd/)) : $x[n]e^{j2\pi f_0 n} \to X(f - f_0)$ et $x[n]e^{-j2\pi f_0 n} \to X(f + f_0)$. Par linéarité :
 
         $$
         y[n] = x[n]\cdot\frac{e^{j2\pi f_0 n} + e^{-j2\pi f_0 n}}{2} = x[n]\cos(2\pi f_0 n)
@@ -906,7 +907,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     Calculer la transformée en z de ces 2 fonctions.
 
     <Solution>
-        **$x[n]$** est de la forme $a^n u[n]$ avec $a = 0{,}8$ ([table du chapitre 6](/cours/signal/transformee-en-z-et-systemes-discrets/)) :
+        **$x[n]$** est de la forme $a^n u[n]$ avec $a = 0{,}8$ ([table du chapitre 7](/cours/signal/transformee-en-z-et-systemes-discrets/)) :
 
         $$
         X(z) = \frac{1}{1 - 0{,}8z^{-1}} = \frac{z}{z - 0{,}8}, \qquad |z| > 0{,}8
@@ -952,7 +953,7 @@ Les énoncés sont ceux de la fiche de TD. Chaque correction renvoie au chapitre
     e) Calculer la fréquence de coupure du filtre. Quel est le type du filtre ?
 
     <Solution>
-        **a)** Pour un RIF, les coefficients de $H(z)$ sont les valeurs de $h[n]$ : le coefficient de $z^{-n}$ est $h[n]$ ([chapitre 7](/cours/signal/filtres-numeriques/)).
+        **a)** Pour un RIF, les coefficients de $H(z)$ sont les valeurs de $h[n]$ : le coefficient de $z^{-n}$ est $h[n]$ ([chapitre 8](/cours/signal/filtres-numeriques/)).
 
         | $n$ | $0$ | $1$ | $2$ | $3$ | $\ge 4$ |
         |---|---|---|---|---|---|

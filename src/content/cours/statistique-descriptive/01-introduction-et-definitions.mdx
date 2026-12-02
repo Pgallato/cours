@@ -1,0 +1,76 @@
+---
+titre: Introduction et définitions
+resume: Ce qu'est la statistique, puis le vocabulaire de base — population, individu, caractère quantitatif ou qualitatif, modalités, variable discrète ou continue.
+tags: [statistique, population, individu, caractère, modalité, variable discrète, variable continue]
+sources: ["cours.pdf p. 2"]
+---
+
+## Qu'est-ce que la statistique ?
+
+La statistique est l'étude de la collecte de données, de leur analyse, de leur traitement, de l'interprétation des résultats et de leur présentation, afin de rendre les données compréhensibles par tous. C'est à la fois une science, une méthode et un ensemble de techniques. L'analyse des données sert à décrire les phénomènes étudiés, à faire des prévisions et à prendre des décisions à leur sujet.
+
+En cela, la statistique est un outil essentiel pour comprendre et gérer des phénomènes complexes. Les données étudiées peuvent être de toute nature : c'est ce qui rend la statistique utile dans tous les champs disciplinaires, et ce qui explique qu'elle soit enseignée dans toutes les filières universitaires, de l'économie à la biologie en passant par la psychologie et, bien sûr, les sciences de l'ingénieur. Faire de la statistique, c'est recueillir des données, les présenter, les résumer, tirer des conclusions sur la population étudiée et ainsi aider à la prise de décision.
+
+## Statistique
+
+<Definition titre="Statistique">
+    Une **statistique** est un ensemble d'observations chiffrées sur un phénomène ou sur un fait.
+
+    C'est aussi l'ensemble des procédés et méthodes qui ont pour but l'étude mathématique des statistiques. Utilisée dans l'entreprise, elle doit permettre la prise de décision.
+</Definition>
+
+## Population et individus
+
+<Definition titre="Population">
+    La **population** est l'ensemble de référence sur lequel vont porter les observations. On étudie une population de taille $N$.
+
+    Un élément de cet ensemble est appelé **unité statistique** ou **individu**. Sur chacun de ces individus, on étudie une certaine caractéristique : l'étude du statisticien porte sur des **caractères statistiques**.
+</Definition>
+
+<Example titre="Populations et caractères">
+    - Sur une population de 1 000 femmes, on étudie le nombre d'enfants mis au monde.
+    - Sur une population de 865 enfants, on étudie la taille et le poids de chacun.
+    - Sur une population de 12 500 voitures, on étudie la couleur de chacune d'entre elles.
+    - Sur une population de 150 ménages, on étudie la catégorie socioprofessionnelle (CSP) du chef de famille.
+</Example>
+
+## Caractères
+
+Les exemples précédents montrent que le caractère étudié peut être de deux types.
+
+<Definition titre="Caractère quantitatif ou qualitatif">
+    - Un caractère est **quantitatif** s'il peut être exprimé par une unité, c'est-à-dire mesuré : nombre d'enfants, taille, poids…
+    - Un caractère est **qualitatif** s'il ne peut pas être exprimé par une valeur : on ne peut pas le mesurer, seulement le repérer. C'est le cas de la couleur ou de la catégorie socioprofessionnelle.
+</Definition>
+
+Les chiffres et nombres sont recueillis soit de façon continue, soit de façon instantanée : au cours d'inventaires permanents, de recensements (on étudie alors la totalité de la population), de sondages (on n'étudie qu'une partie de la population, appelée **échantillon**) ou de questionnaires.
+
+## Modalités et variables
+
+<Definition titre="Variable et modalités">
+    Un caractère peut prendre diverses valeurs selon l'unité statistique étudiée. La valeur qu'on lui donne est appelée **variable**.
+
+    Les différentes valeurs que peut prendre un caractère quantitatif, c'est-à-dire les différentes mesures de celui-ci que l'on peut obtenir, s'appellent les **modalités** du caractère.
+</Definition>
+
+<Definition titre="Variable discrète ou continue">
+    - Si les modalités sont des valeurs entières, la variable est **discrète**. Exemple : le nombre d'enfants.
+    - Si la variable prend des valeurs très nombreuses dans un intervalle de mesures donné, elle est **continue**. Exemples : la taille et le poids.
+</Definition>
+
+{/* AJOUT : intuition (lien avec la suite du cours) */}
+
+<Remark titre="Ce que cela change pour les calculs">
+    Une variable discrète se présente en **série numérique** : on liste les valeurs $x_i$, éventuellement avec leurs effectifs $n_i$. Une variable continue se présente le plus souvent en **série classée** : on regroupe les valeurs en classes $[a\,;b[$ et on raisonne sur le **centre** de chaque classe. Les deux cas reviennent dans tous les calculs des chapitres suivants (moyenne, mode, médiane, écart type).
+</Remark>
+
+## Fiche récapitulative
+
+<Formulas titre="Vocabulaire de la statistique descriptive">
+    <Formula label="Population">ensemble des individus étudiés, de taille $N$</Formula>
+    <Formula label="Individu">unité statistique, élément de la population</Formula>
+    <Formula label="Caractère quantitatif">mesurable (taille, nombre d'enfants…)</Formula>
+    <Formula label="Caractère qualitatif">seulement repérable (couleur, CSP…)</Formula>
+    <Formula label="Modalités">valeurs possibles d'un caractère quantitatif</Formula>
+    <Formula label="Variable discrète / continue">valeurs entières / valeurs dans un intervalle</Formula>
+</Formulas>

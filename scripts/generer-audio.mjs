@@ -28,11 +28,9 @@ const CONTENU = 'src/content/cours';
 const SORTIE = 'public/audio';
 const LISTE = 'src/lib/pistes-audio.json'; // lue par la page chapitre pour afficher le lecteur
 const MIN_CARACTERES = 1500; // en dessous : chapitre surtout interactif, pas de piste
-// chapitres faits d'outils interactifs (listes à cocher, flashcards, examen blanc) : rien d'utile à écouter
-const EXCLUS = new Set(['reseaux/revision-entrainement']);
 const TAILLE_BLOC = 2500; // caractères par requête au service (il refuse les textes trop longs)
 
-const A_RETIRER = '.bloc--exercice, svg, figure, button, script, style, audio, .no-print, [data-pagefind-ignore], [data-animation], .katex-html';
+const A_RETIRER = '[data-audio="non"], .bloc--exercice, svg, figure, button, script, style, audio, .no-print, [data-pagefind-ignore], [data-animation], .katex-html';
 const BLOCS = new Set(['p', 'li', 'h2', 'h3', 'h4', 'tr', 'pre', 'blockquote', 'summary', 'dt', 'dd']);
 
 // commandes LaTeX → mots (les autres commandes sont effacées)
@@ -57,7 +55,8 @@ function formule(latex) {
     let t = latex.replace(/\\\\(\[[^\]]*\])?/g, ', ').replace(/\\%/g, ' pour cent').replace(/\{,\}/g, ',').replace(/\\[,;:! ]/g, ' ')
         .replace(/\\(left|right|big|Big|bigg|Bigg)\b/g, '').replace(/\\[{}]/g, ' ')
         .replace(/\\(begin|end)\{[^}]*\}(\{[^}]*\})?/g, ' ').replace(/&/g, ' ')
-        .replace(/\\(text|mathrm|mathbf|mathit|mathbb|mathcal|operatorname|boldsymbol)\s*\{([^{}]*)\}/g, ' $2 ');
+        .replace(/\\(text|mathrm|mathbf|mathit|mathbb|mathcal|operatorname|boldsymbol)\s*\{([^{}]*)\}/g, ' $2 ')
+        .replace(/\\boxed\b/g, ' ');
     // structures imbriquées : de l'intérieur vers l'extérieur
     for (let avant = ''; avant !== t;) {
         avant = t;
@@ -69,11 +68,12 @@ function formule(latex) {
             .replace(/\\(overline|bar)\s*\{([^{}]*)\}/g, ' $2 barre ')
             .replace(/\\(hat|widehat)\s*\{([^{}]*)\}/g, ' $2 chapeau ')
             .replace(/\\vec\s*\{([^{}]*)\}/g, ' vecteur $1 ')
+            .replace(/\\underbrace\s*\{([^{}]*)\}\s*_\s*\{([^{}]*)\}/g, ' $1 ($2) ')
             .replace(/\^\s*\{([^{}]*)\}/g, ' puissance $1 ')
             .replace(/_\s*\{([^{}]*)\}/g, ' $1 ')
             .replace(/(?<!\\[a-zA-Z]+\s*|\}\s*|[_^]\s*)\{([^{}]*)\}/g, ' $1 ');
     }
-    t = t.replace(/\^\s*(\\?[a-zA-Z0-9*'])/g, ' puissance $1 ').replace(/_\s*(\\?[a-zA-Z0-9])/g, ' $1 ');
+    t = t.replace(/\^\s*(\\[a-zA-Z]+|[a-zA-Z0-9*'])/g, ' puissance $1 ').replace(/_\s*(\\[a-zA-Z]+|[a-zA-Z0-9])/g, ' $1 ');
     t = t.replace(/puissance 2(?![\d,])/g, 'au carré').replace(/puissance 3(?![\d,])/g, 'au cube');
     t = t.replace(/\\([a-zA-Z]+)/g, (_, c) => ` ${MOTS[c] ?? ''} `);
     t = t.replace(/<=/g, ' inférieur ou égal à ').replace(/>=/g, ' supérieur ou égal à ')
@@ -102,12 +102,40 @@ function annonceCode(pre) {
     return 'Exemple de code';
 }
 
+// blocs repliés à ne pas lire : uniquement des calculs
+const CALCUL_REPLIE = /détail du calcul|démonstration|calcul pas à pas/i;
+// cellule « donnée » : nombres, intervalles, opérations, symboles d'unité (formules KaTeX déjà converties en mots exclues)
+const CELLULE_DONNEE = /^[\d\s.,;:\[\]()×*/=+\-−–%€$°'’…?|]*$/;
+
+/** Tableau dont les cellules (hors 1re ligne et 1re colonne d'en-tête, au moins 4) sont aux trois quarts des nombres. */
+function tableauDeDonnees(table) {
+    const lignes = table.querySelectorAll('tr');
+    const cellules = lignes.slice(1).flatMap((tr) => tr.querySelectorAll('td, th').slice(1));
+    if (cellules.length < 4) return false;
+    const valeur = (td) => {
+        const ann = td.querySelectorAll('annotation').map((a) => a.text).join(' ');
+        // formule : donnée si elle ne contient que des nombres (\frac{1}{15}, 0{,}25…)
+        const brut = ann ? ann.replace(/\\[dt]?frac|\\[a-z]+\b|[{}]/g, ' ') : td.text;
+        return brut.replace(/\s+/g, ' ').trim();
+    };
+    const donnees = cellules.filter((td) => CELLULE_DONNEE.test(valeur(td))).length;
+    return donnees / cellules.length >= 0.75;
+}
+
 const contientBloc =(el) => el.querySelectorAll('*').some((e) => BLOCS.has(e.tagName?.toLowerCase()));
 
 function texteChapitre(html) {
     const racine = parse(html, {blockTextElements: {script: true, style: true}});
     const titre = texte(racine.querySelector('h1')).replace(/\s+/g, ' ').trim();
     const prose = racine.querySelector('.prose-cours');
+    // détails de calcul et démonstrations repliés : suites d'opérations, inaudibles (repliés aussi à l'écran)
+    for (const s of prose.querySelectorAll('details > summary')) {
+        if (CALCUL_REPLIE.test(s.text)) s.parentNode.remove();
+    }
+    // tableaux de valeurs (tables de lois, séries statistiques…) : une dictée de nombres, seulement signalés
+    for (const table of prose.querySelectorAll('table')) {
+        if (tableauDeDonnees(table)) table.replaceWith(paragraphe('Tableau de valeurs à lire à l\'écran.'));
+    }
     // formule centrée : hors de tout paragraphe, à lire comme un paragraphe
     for (const k of prose.querySelectorAll('.katex-display')) {
         const ann = k.querySelector('annotation');
@@ -235,7 +263,11 @@ for (const cours of coursDemandes) {
         const page = path.join(DIST, cours, slug, 'index.html');
         if (!fs.existsSync(page)) continue; // brouillon non publié
         const {titre, corps} = texteChapitre(fs.readFileSync(page, 'utf8'));
-        if (corps.length < MIN_CARACTERES || EXCLUS.has(`${cours}/${slug}`)) {
+        // « audio: false » dans le frontmatter : chapitre écarté (outils interactifs, rien d'utile à écouter)
+        const source = fs.readFileSync(path.join(CONTENU, cours, fichiers[ordre.get(slug) - 1]), 'utf8');
+        const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+        const sansAudio = /^audio:\s*false\s*$/m.test(frontmatter);
+        if (corps.length < MIN_CARACTERES || sansAudio) {
             console.log(`  -  ${slug} : chapitre surtout interactif, pas de piste`);
             continue;
         }
