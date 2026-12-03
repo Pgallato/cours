@@ -18,6 +18,13 @@ export interface Question {
     /** Explication affichée après la réponse. */
     explication: string;
     /**
+     * QCM (facultatif) : justification de chaque proposition, dans le même ordre que `choix`
+     * (pourquoi elle est juste ou fausse). Affichée après la réponse, sous l'explication.
+     */
+    pourquoi?: string[];
+    /** Phrase à retenir (facultative), affichée en fin de correction. */
+    retenir?: string;
+    /**
      * Question générée : identifiant « <cours>/<nom> » d'un générateur (voir src/scripts/revision/generateurs.ts).
      * Le texte ci-dessus est alors un premier tirage (fait au build) ; le navigateur retire de nouvelles valeurs
      * à chaque affichage, « Recommencer » et « Refaire mes erreurs ».
@@ -102,7 +109,17 @@ export function htmlQuestion(q: QuestionTiree, maths = false): string {
     if (type !== 'qcm') h += '<button type="button" class="quiz-bouton quiz-valider">Valider</button>';
     h += '<div class="quiz-expl" hidden><p class="quiz-verdict"></p>';
     if (q.saisie) h += `<p class="quiz-attendu">Réponse attendue : <strong>${enLigne(q.saisie[0], maths)}</strong></p>`;
-    h += `<p>${enLigne(q.explication, maths)}</p></div>`;
+    h += `<p>${enLigne(q.explication, maths)}</p>`;
+    if (q.pourquoi && q.choix) {
+        h += '<p class="quiz-sous-titre">Réponse par réponse</p><ul class="quiz-pourquoi">';
+        q.choix.forEach((c, j) => {
+            if (!q.pourquoi?.[j]) return;
+            h += `<li data-i="${j}"${bonnes.includes(j) ? ' class="est-bonne"' : ''}><strong>${enLigne(c, maths)}</strong> : ${enLigne(q.pourquoi[j], maths)}</li>`;
+        });
+        h += '</ul>';
+    }
+    if (q.retenir) h += `<p class="quiz-retenir"><strong>À retenir :</strong> ${enLigne(q.retenir, maths)}</p>`;
+    h += '</div>';
     return h;
 }
 

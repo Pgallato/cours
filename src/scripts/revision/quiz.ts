@@ -67,6 +67,15 @@ async function monter(quiz: HTMLElement) {
         });
         q.querySelectorAll<HTMLInputElement | HTMLButtonElement>('.quiz-champ, .quiz-valider').forEach((e) => (e.disabled = true));
         const expl = q.querySelector<HTMLElement>('.quiz-expl')!;
+        // « Réponse par réponse » dans l'ordre où les propositions sont affichées (elles sont mélangées)
+        const pourquoi = expl.querySelector<HTMLElement>('.quiz-pourquoi');
+        if (pourquoi) {
+            const lignes = new Map([...pourquoi.children].map((li) => [(li as HTMLElement).dataset.i, li]));
+            q.querySelectorAll<HTMLButtonElement>('.quiz-option').forEach((o) => {
+                const li = lignes.get(o.dataset.i);
+                if (li) pourquoi.append(li);
+            });
+        }
         expl.hidden = false;
         expl.querySelector('.quiz-verdict')!.textContent = juste ? '✓ Bonne réponse.' : '✗ Pas tout à fait.';
         q.querySelector<HTMLElement>('.quiz-attendu')?.toggleAttribute('hidden', juste);
