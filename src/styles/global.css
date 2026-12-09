@@ -1048,6 +1048,32 @@ kbd {
     color: var(--ko);
 }
 
+.quiz-sous-titre {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.quiz-pourquoi {
+    margin: 0.2em 0 0;
+    padding-left: 1.2em;
+    list-style: disc;
+}
+
+.quiz-pourquoi > li + li {
+    margin-top: 0.3em;
+}
+
+.quiz-pourquoi > li.est-bonne > strong {
+    color: var(--ok);
+}
+
+.quiz-retenir {
+    padding: 0.4em 0.6em;
+    border-radius: 0.4rem;
+    background: var(--paper);
+    color: var(--ink);
+}
+
 .quiz-pied {
     display: flex;
     flex-wrap: wrap;
