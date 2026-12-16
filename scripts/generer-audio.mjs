@@ -18,9 +18,11 @@
 //   npm run audio                              cours qui ont déjà un dossier public/audio/<cours>/
 //   npm run audio -- probabilites              ajouter (ou mettre à jour) un cours précis
 //   npm run audio -- reseaux --chapitre le-protocole-ipv4 --force
-//   npm run audio -- --parallele 4                   nombre de chapitres synthétisés en même temps (8 par défaut)
+//   npm run audio -- --parallele 4             requêtes simultanées au service (8 par défaut : le débit du service plafonne là)
 //   node scripts/generer-audio.mjs --apercu reseaux        texte lu, scripts manquants ou périmés (sans rien générer)
 //   node scripts/generer-audio.mjs --marquer reseaux [--chapitre le-protocole-ipv4]   script relu : empreinte à jour
+// Pendant la synthèse : barre de progression sur place dans un terminal (« [█████░░░░░] 48 % · 12/46 pistes · ~9 min »,
+// pourcentage sur les caractères synthétisés), sinon (sortie redirigée) une ligne après chaque piste et au plus toutes les 30 s.
 // Nécessite un accès Internet à speech.platform.bing.com.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -112,29 +114,196 @@ function decouper(t) {
 
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-async function synthetiser(t, voix) {
-    const morceaux = [];
-    for (const bloc of decouper(t)) {
+const DELAI_REQUETE = 120_000; // ms : au-delà, la requête est abandonnée (comptée comme un échec)
+
+/** Une requête au service : un bloc de texte → MP3. Rejette sur échec, réponse vide ou délai dépassé. */
+async function requete(bloc, voix) {
+    const tts = new MsEdgeTTS();
+    let minuteur;
+    try {
+        const delai = new Promise((_, rejeter) => {
+            minuteur = setTimeout(() => rejeter(new Error('délai dépassé')), DELAI_REQUETE);
+        });
+        const synthese = (async () => {
+            await tts.setMetadata(voix, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+            const {audioStream} = tts.toStream(xml(bloc));
+            const donnees = [];
+            for await (const d of audioStream) donnees.push(d);
+            if (!donnees.length) throw new Error('réponse vide du service');
+            return Buffer.concat(donnees);
+        })();
+        synthese.catch(() => {}); // si le délai gagne la course
+        return await Promise.race([synthese, delai]);
+    } finally {
+        clearTimeout(minuteur);
+        tts.close();
+    }
+}
+
+/**
+ * Limiteur du nombre de requêtes simultanées au service (file d'attente dans l'ordre d'arrivée : les blocs
+ * d'un chapitre passent avant ceux du chapitre suivant).
+ */
+class Limiteur {
+    constructor(limite) {
+        this.limite = limite;
+        this.actives = 0;
+        this.file = [];
+    }
+    async prendre() {
+        if (this.actives < this.limite && !this.file.length) {
+            this.actives++;
+            return;
+        }
+        await new Promise((r) => this.file.push(r));
+    }
+    rendre() {
+        const suivant = this.file.shift();
+        if (suivant) suivant(); // la place passe directement au suivant
+        else this.actives--;
+    }
+}
+
+/* ---------- Progression : barre sur place (terminal) ou lignes régulières (sortie redirigée) ---------- */
+
+const TTY = Boolean(process.stdout.isTTY);
+const progression = {total: 0, fait: 0, pistes: 0, nbPistes: 0, debut: 0, active: false};
+
+function duree(s) {
+    if (s === 0) return 'terminé';
+    if (!Number.isFinite(s)) return 'estimation…';
+    if (s < 60) return `~${Math.max(1, Math.round(s))} s`;
+    if (s < 3600) return `~${Math.round(s / 60)} min`;
+    return `~${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+}
+
+/** « 48 % · 12/46 pistes · ~9 min » : pourcentage sur les caractères synthétisés, temps restant extrapolé. */
+function etatProgression() {
+    const p = progression.total ? progression.fait / progression.total : 1;
+    const ecoule = (Date.now() - progression.debut) / 1000;
+    const reste = p >= 1 ? 0 : p > 0.02 && ecoule > 10 ? (ecoule * (1 - p)) / p : NaN;
+    return {p, texte: `${Math.floor(p * 100)} % · ${progression.pistes}/${progression.nbPistes} pistes · ${duree(reste)}`};
+}
+
+function barre() {
+    const {p, texte} = etatProgression();
+    const plein = Math.round(p * 20);
+    return `[${'█'.repeat(plein)}${'░'.repeat(20 - plein)}] ${texte}`;
+}
+
+function redessiner() {
+    if (TTY && progression.active) process.stdout.write(`\r\x1b[2K${barre()}`);
+}
+
+/** Message pendant la synthèse : en terminal, la barre est effacée, le message écrit, puis la barre redessinée. */
+function journal(message, erreur = false) {
+    if (TTY && progression.active) process.stdout.write('\r\x1b[2K');
+    (erreur ? console.warn : console.log)(message);
+    redessiner();
+}
+
+let derniereLigne = 0;
+function ligneProgression() {
+    if (TTY) return;
+    derniereLigne = Date.now();
+    console.log(`  …  ${etatProgression().texte}`);
+}
+
+/* ---------- File de synthèse ---------- */
+
+/**
+ * Synthétise les pistes : chaque section est découpée en blocs, et tous les blocs passent par un même
+ * limiteur de requêtes simultanées (--parallele). Les blocs d'un chapitre sont demandés avant ceux du
+ * suivant ; une piste est écrite dès que tous ses blocs sont revenus.
+ */
+async function synthetiserTout(taches) {
+    const limiteur = new Limiteur(Math.max(1, Number(options.parallele) || 1));
+    for (const tache of taches) {
+        tache.blocs = tache.segments.map((s) => decouper(s.texte));
+        tache.taille = tache.blocs.flat().reduce((n, b) => n + b.length, 0);
+        tache.fait = 0;
+    }
+    Object.assign(progression, {
+        total: taches.reduce((n, t) => n + t.taille, 0),
+        fait: 0,
+        pistes: 0,
+        nbPistes: taches.length,
+        debut: Date.now(),
+        active: true,
+    });
+    derniereLigne = Date.now();
+    console.log(`\n${taches.length} piste(s) à générer (${progression.total} caractères), ${limiteur.limite} requête(s) simultanée(s)…`);
+    redessiner();
+    const minuteur = TTY ? setInterval(redessiner, 1000) : setInterval(() => Date.now() - derniereLigne >= 30_000 && ligneProgression(), 5000);
+
+    /** Un bloc : jusqu'à 3 essais ; la place dans le limiteur est rendue pendant l'attente entre deux essais. */
+    async function bloc(tache, texte) {
         for (let essai = 1; ; essai++) {
-            const tts = new MsEdgeTTS();
+            if (tache.echec) throw tache.echec;
+            await limiteur.prendre();
             try {
-                await tts.setMetadata(voix, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-                const {audioStream} = tts.toStream(xml(bloc));
-                const donnees = [];
-                for await (const d of audioStream) donnees.push(d);
-                if (!donnees.length) throw new Error('réponse vide du service');
-                morceaux.push(Buffer.concat(donnees));
-                break;
+                const mp3 = await requete(texte, options.voix);
+                if (!tache.echec) {
+                    tache.fait += texte.length;
+                    progression.fait += texte.length;
+                }
+                return mp3;
             } catch (e) {
                 if (essai >= 3) throw e;
-                console.warn(`    essai ${essai}/3 raté (${e.message ?? e}), nouvel essai…`);
-                await new Promise((r) => setTimeout(r, 5000 * essai));
+                journal(`    ${tache.nom} : essai ${essai}/3 raté (${e.message ?? e}), nouvel essai…`, true);
             } finally {
-                tts.close();
+                limiteur.rendre();
             }
+            await new Promise((r) => setTimeout(r, 5000 * essai));
         }
     }
-    return Buffer.concat(morceaux); // des trames MP3 mises bout à bout forment un MP3 valide
+
+    await Promise.all(
+        taches.map(async (tache) => {
+            try {
+                const parSegment = await Promise.all(
+                    tache.blocs.map((blocs) =>
+                        Promise.all(
+                            blocs.map((b) =>
+                                bloc(tache, b).catch((e) => {
+                                    tache.echec ??= e;
+                                    throw e;
+                                }),
+                            ),
+                        ),
+                    ),
+                );
+                const morceaux = [];
+                const instants = [];
+                let octets = 0;
+                tache.segments.forEach((s, i) => {
+                    if (s.id) instants.push([s.id, Math.round((octets / OCTETS_PAR_SECONDE) * 10) / 10]);
+                    for (const mp3 of parSegment[i]) {
+                        morceaux.push(mp3); // des trames MP3 mises bout à bout forment un MP3 valide
+                        octets += mp3.length;
+                    }
+                });
+                fs.mkdirSync(path.dirname(tache.cible), {recursive: true});
+                fs.writeFileSync(tache.cible, Buffer.concat(morceaux));
+                fs.writeFileSync(tache.fichierInfo, JSON.stringify({empreinte: tache.empreinte, sections: instants}) + '\n');
+                fs.rmSync(tache.cible.replace(/\.mp3$/, '.sha1'), {force: true}); // ancien format
+                progression.pistes++;
+                journal(`  ✓  ${tache.nom} : OK (${(octets / 1e6).toFixed(1)} Mo, ${Math.round(octets / OCTETS_PAR_SECONDE / 60)} min)`);
+            } catch (e) {
+                // blocs de la piste abandonnés : ils sortent du total pour garder un pourcentage juste
+                tache.echec ??= e;
+                progression.total -= tache.taille;
+                progression.fait -= tache.fait;
+                journal(`  ✗  ${tache.nom} : ÉCHEC (${e.message ?? e})`);
+                erreurs++;
+            }
+            ligneProgression();
+        }),
+    );
+    clearInterval(minuteur);
+    redessiner();
+    progression.active = false;
+    if (TTY) process.stdout.write('\n');
 }
 
 const {values: options, positionals} = parseArgs({
@@ -145,7 +314,8 @@ const {values: options, positionals} = parseArgs({
         force: {type: 'boolean', default: false},
         apercu: {type: 'boolean', default: false},
         marquer: {type: 'boolean', default: false},
-        parallele: {type: 'string', default: '8'}, // chapitres synthétisés en même temps
+        // requêtes simultanées au service : le débit plafonne à 8 (au-delà, seule la latence augmente ; scripts/banc-tts.mjs)
+        parallele: {type: 'string', default: '8'},
     },
 });
 
@@ -242,30 +412,8 @@ for (const cours of coursDemandes) {
             console.log(`  =  ${slug} : à jour`);
             continue;
         }
-        // synthèse mise en file : plusieurs chapitres sont synthétisés en même temps (--parallele)
-        taches.push(async () => {
-            const nom = `${cours}/${slug}`;
-            console.log(`  ♪  ${nom} (${t.length} caractères, ${segments.length - 1} sections)…`);
-            try {
-                const morceaux = [];
-                const instants = [];
-                let octets = 0;
-                for (const s of segments) {
-                    if (s.id) instants.push([s.id, Math.round((octets / OCTETS_PAR_SECONDE) * 10) / 10]);
-                    const mp3 = await synthetiser(s.texte, options.voix);
-                    morceaux.push(mp3);
-                    octets += mp3.length;
-                }
-                fs.mkdirSync(path.dirname(cible), {recursive: true});
-                fs.writeFileSync(cible, Buffer.concat(morceaux));
-                fs.writeFileSync(fichierInfo, JSON.stringify({empreinte, sections: instants}) + '\n');
-                fs.rmSync(path.join(SORTIE, cours, `${slug}.sha1`), {force: true}); // ancien format
-                console.log(`  ✓  ${nom} : OK (${(octets / 1e6).toFixed(1)} Mo, ${Math.round(octets / OCTETS_PAR_SECONDE / 60)} min)`);
-            } catch (e) {
-                console.log(`  ✗  ${nom} : ÉCHEC (${e.message ?? e})`);
-                erreurs++;
-            }
-        });
+        // synthèse mise en file : les blocs de tous les chapitres passent par un même limiteur (--parallele)
+        taches.push({nom: `${cours}/${slug}`, cible, fichierInfo, empreinte, segments, caracteres: t.length});
     }
 
     // pistes orphelines (chapitre supprimé, renommé, sans script) et fichiers de l'ancien format
@@ -281,15 +429,7 @@ for (const cours of coursDemandes) {
     }
 }
 
-// file de synthèse : au plus --parallele chapitres à la fois (le service edge-tts limite les connexions simultanées)
-if (taches.length) {
-    const n = Math.max(1, Number(options.parallele) || 1);
-    console.log(`\n${taches.length} piste(s) à générer, ${Math.min(n, taches.length)} à la fois…`);
-    let suivante = 0;
-    await Promise.all(Array.from({length: Math.min(n, taches.length)}, async () => {
-        while (suivante < taches.length) await taches[suivante++]();
-    }));
-}
+if (taches.length) await synthetiserTout(taches);
 
 if (avertissements.length) console.warn(`\nÀ vérifier :\n  ${avertissements.join('\n  ')}`);
 
