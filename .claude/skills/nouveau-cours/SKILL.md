@@ -72,7 +72,10 @@ cp -r src/content/_template src/content/cours/<cours>
 - **Erreur de fond repérée** (formule fausse, bornes inversées, notation incohérente) : la transcrire telle quelle, ajouter juste avant `{/* FOND ? <explication>. Signalé, non corrigé. */}`, la lister à l'utilisateur. Ne corriger qu'après son accord. Les fiches récapitulatives ne reprennent pas une formule contestée.
 - **Illisible / ambigu** : `{/* TODO: illisible, <référence> — <ce qui manque> */}` (ex. `page 6`, `slides.pptx #12`). Énoncé ou figure manquants : `<Todo page={6}>…</Todo>` ou `<Todo page="slides.pptx #12">…</Todo>` (visible).
 - **Exercices des notes** : demander à l'utilisateur s'il veut les garder avant de les transcrire (il peut ne pas en vouloir).
-- **Structure** : `Definition`, `Theorem` (`type="À retenir"` pour un encadré important), `Property`, `Remark`, `Warning` (piège signalé dans les notes), `Example`, `Exercise` + `Solution`, `Figure`, `Animation`. Terminer chaque chapitre par `## Fiche récapitulative` avec `<Formulas>` / `<Formula label="…">`.
+- **Structure** : `Definition`, `Theorem` (`type="À retenir"` pour un encadré important), `Property`, `Remark`, `Warning` (piège signalé dans les notes), `Example`, `Exercise` + `Solution`, `Figure`, `Animation`. Terminer chaque chapitre par `## Fiche récapitulative` avec `<Formulas>` / `<Formula label="…">`, puis `## Vérifier sa compréhension` (quiz de fin de chapitre, ci-dessous).
+- **Quiz (obligatoires, rédigés par toi : les signaler comme ajouts)** — règles détaillées dans `CLAUDE.md` (« Quiz de fin de chapitre », « Quiz final de révision ») :
+  - chaque chapitre de cours se termine par un quiz de compréhension (`revision/comprehension.ts`, `verifier('<theme>')`, 6 à 9 questions « pourquoi / que se passe-t-il si », réponses tirées du chapitre uniquement) ; pas pour un chapitre de tables, de sujets d'examen ou de révision ;
+  - si le cours s'y prête, un **dernier chapitre de révision** de tout le cours (série par chapitre + examen blanc tiré au hasard), sur le modèle de `microprocesseurs/12-revision-qcm.mdx` ou `reseaux/09`–`10` ; il porte `audio: false` s'il n'est qu'interactif.
 - **LaTeX** : `$…$` en ligne ; formules centrées avec `$$` **seul sur sa ligne** (sinon rendu en ligne). Virgule décimale `0{,}58`, pourcentage `\%`, `\operatorname{Var}`, `\mathcal{N}`…
 
 ## 5. Figures et animations
@@ -97,7 +100,7 @@ Si une dépendance a été ajoutée ou mise à jour : ne pas toucher à la versi
 
 ## 7. Audio (après les points de fond)
 
-Ne **pas** lancer `npm run audio` avant que l'utilisateur ait répondu sur les points `FOND ?` (les lister et demander s'il faut les corriger). Ensuite, **revue du texte lu** (règle complète dans `CLAUDE.md`, « Version audio ») : `npm run build` puis `node scripts/generer-audio.mjs --apercu <cours>`, relire chaque chapitre et exclure tout ce qui n'apporte rien à l'écoute (dictées de nombres, calculs longs, renvois aux figures, répétitions, consignes) avec `<Solution titre="Détail du calcul">`, `<HorsAudio>` ou `audio: false` ; relancer `--apercu` pour contrôler, puis `npm run audio -- <cours>`. Lister les exclusions dans le compte rendu. Sans point de fond, l'audio peut être généré directement.
+Écrire le **script parlé** de chaque chapitre (skill `script-audio` : `src/content/cours/<cours>/audio/<NN-slug>.md`, même ordre que la page, rien d'omis, formulé pour l'oreille ; pas de script pour un chapitre purement interactif ou de tables). Contrôler avec `npm run build` puis `node scripts/generer-audio.mjs --apercu <cours>` (titres, scripts périmés). Ne **pas** lancer `npm run audio -- <cours>` avant que l'utilisateur ait répondu sur les points `FOND ?` (les lister et demander s'il faut les corriger ; une correction du `.mdx` impose de mettre le script à jour puis `--marquer`). Sans point de fond, l'audio peut être généré directement.
 
 ## 8. Rendre compte
 

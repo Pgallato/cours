@@ -5,6 +5,8 @@ tags: [séquencement, opcode fetch, décodage, exécution, microcode, registre d
 sources: ["part2.pdf p. 18", "part2.pdf p. 19", "part2.pdf p. 20", "part2.pdf p. 21", "part2.pdf p. 22", "part2.pdf p. 23", "part2.pdf p. 24", "part2.pdf p. 25", "part2.pdf p. 26", "part2.pdf p. 27", "part2.pdf p. 28", "part2.pdf p. 29", "part2.pdf p. 30", "part1.pdf p. 37"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Séquencement interne
 
 Un microprocesseur est un **système préprogrammé** : il répond de façon prédéfinie aux ordres qui arrivent dans son **registre d’instruction** (RI). Un ordre est ici une instruction.
@@ -233,3 +235,13 @@ Une instruction occupe 8, 16 ou 24 bits : l’unité de commande lit en mémoire
         Big-Endian : poids fort en premier (68000) ; Little-Endian : poids faible en premier (x86, Z80) ; Bi-Endian : ARM, MIPS.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Exécution d’une instruction : vérifier sa compréhension" questions={verifier('execution')} />

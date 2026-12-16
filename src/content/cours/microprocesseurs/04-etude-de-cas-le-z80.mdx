@@ -5,6 +5,8 @@ tags: [Z80, Zilog, registres, pile, LIFO, MREQ, IORQ, RD, WR, WAIT, INT, NMI, RE
 sources: ["part1.pdf p. 35", "part1.pdf p. 36", "part1.pdf p. 38", "part1.pdf p. 39", "part1.pdf p. 40", "part1.pdf p. 41", "part1.pdf p. 42", "part1.pdf p. 43", "part1.pdf p. 44", "part1.pdf p. 45", "part1.pdf p. 46", "part1.pdf p. 47", "part1.pdf p. 48", "part1.pdf p. 49", "part1.pdf p. 50", "part1.pdf p. 51", "part1.pdf p. 52", "part1.pdf p. 53", "part1.pdf p. 54", "part1.pdf p. 55", "part1.pdf p. 56", "part1.pdf p. 57", "part1.pdf p. 58"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Présentation du Z80
 
 Le **Z80** est fabriqué par **Zilog** depuis **1976**. C’est un microprocesseur **8 bits** : toutes les données qu’il traite sont codées sur 8 bits. Il descend de la famille de microprocesseurs Intel 8080 et peut être qualifié de premier circuit **évolué**. Très peu coûteux à l’époque, il a été extrêmement utilisé. Il se présente dans un boîtier DIP de 40 broches.
@@ -302,3 +304,13 @@ La seconde page montre les **entrées/sorties**, toutes branchées sur le bus de
         HALT/ (sortie), WAIT/, INT/ (niveau bas, masquable, 0038H), NMI/ (front descendant, non masquable, 0066H), RESET/ (PC = 0, interruptions invalidées).
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Le Z80 : vérifier sa compréhension" questions={verifier('z80')} />

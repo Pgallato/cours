@@ -5,6 +5,8 @@ tags: [polling, scrutation, interruption, IT, trappe, masquable, non masquable, 
 sources: ["part3.pdf p. 17", "part3.pdf p. 18", "part3.pdf p. 19", "part3.pdf p. 20", "part3.pdf p. 21", "part3.pdf p. 22", "part3.pdf p. 23", "part3.pdf p. 24", "part3.pdf p. 25", "part3.pdf p. 26", "part3.pdf p. 27", "part3.pdf p. 28"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 Un microprocesseur doit s’occuper de ses périphériques au bon moment : quand une touche est appuyée, quand une donnée est arrivée, quand un compteur a débordé… Il existe deux manières de s’en apercevoir : aller voir régulièrement (la scrutation), ou être prévenu (l’interruption).
 
 ## Le polling (sondage, scrutation)
@@ -339,3 +341,13 @@ Le **niveau de priorité** des interruptions est **programmable de 0 à 192**. L
         Adresse de la routine (ISR) ; Z80 : RESET 0000h, INT 0038h, NMI 0066h ; PIC16F : IT 0004h.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Gestion des événements : vérifier sa compréhension" questions={verifier('evenements')} />

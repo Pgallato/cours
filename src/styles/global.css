@@ -874,6 +874,56 @@ kbd {
     color: var(--ink-3);
 }
 
+.quiz-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    cursor: pointer;
+}
+
+.quiz-mode input {
+    accent-color: var(--accent);
+}
+
+.quiz-annexe {
+    margin-top: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--paper-2);
+    font-size: 0.88rem;
+}
+
+.quiz-annexe > summary {
+    cursor: pointer;
+    padding: 0.35rem 0.7rem;
+    color: var(--ink-2);
+    font-weight: 500;
+}
+
+.quiz-annexe-corps {
+    padding: 0 0.7rem 0.55rem;
+}
+
+.quiz-annexe-corps > * + * {
+    margin-top: 0.4em;
+}
+
+.quiz-annexe-table {
+    overflow-x: auto;
+}
+
+.prose-cours .quiz-annexe table {
+    margin: 0;
+    font-size: 0.85rem;
+    width: auto;
+}
+
+.prose-cours .quiz-annexe :is(th, td) {
+    padding: 0.2rem 0.55rem;
+}
+
 .prose-cours ol.quiz-liste {
     margin: 0;
     padding: 0.4rem 1rem 0.2rem 2.4rem;
@@ -926,6 +976,10 @@ kbd {
     color: var(--ink);
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s;
+}
+
+.quiz-option[hidden] {
+    display: none;
 }
 
 .quiz-option:hover:not(:disabled) {
@@ -1046,6 +1100,32 @@ kbd {
 
 .quiz-q[data-etat='faux'] .quiz-verdict {
     color: var(--ko);
+}
+
+.quiz-sous-titre {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.quiz-pourquoi {
+    margin: 0.2em 0 0;
+    padding-left: 1.2em;
+    list-style: disc;
+}
+
+.quiz-pourquoi > li + li {
+    margin-top: 0.3em;
+}
+
+.quiz-pourquoi > li.est-bonne > strong {
+    color: var(--ok);
+}
+
+.quiz-retenir {
+    padding: 0.4em 0.6em;
+    border-radius: 0.4rem;
+    background: var(--paper);
+    color: var(--ink);
 }
 
 .quiz-pied {
@@ -1472,6 +1552,7 @@ mark {
     }
 
     .quiz-pied,
+    .quiz-mode,
     .quiz-valider,
     .quiz-champ,
     .quiz-verdict,
@@ -1550,4 +1631,236 @@ mark {
 
 .suggestion-bulle:hover {
     background: var(--accent-ink);
+}
+
+/* --- Lecteur audio des chapitres ---
+   Commandes maison (−10 s, lecture, +10 s, vitesse) : même rendu sur tous les navigateurs,
+   jamais plus large que l'écran ; collé en haut de l'écran (sous l'en-tête) quand on
+   fait défiler la page. */
+.lecteur {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.lecteur-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.lecteur-progression {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.lecteur-commandes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+}
+
+/* les deux côtés ont la même largeur tant que la place le permet : commandes centrées */
+.lecteur-commandes > :first-child,
+.lecteur-commandes > :last-child {
+    flex: 1 1 0;
+    min-width: max-content;
+}
+
+.lecteur-temps {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+.lecteur-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.lecteur-btn:hover {
+    background: var(--paper-2);
+    color: var(--ink);
+}
+
+.lecteur-btn > * {
+    grid-area: 1 / 1;
+}
+
+/* « 10 » au centre de la flèche circulaire */
+.lecteur-saut > span {
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.lecteur-lecture {
+    width: 2.9rem;
+    height: 2.9rem;
+    background: var(--accent);
+    color: var(--paper);
+}
+
+.lecteur-lecture:hover {
+    background: var(--accent-ink);
+    color: var(--paper);
+}
+
+.lecteur-lecture .lecteur-icone-pause,
+.lecteur[data-lecture-en-cours] .lecteur-lecture .lecteur-icone-lecture {
+    display: none;
+}
+
+.lecteur[data-lecture-en-cours] .lecteur-lecture .lecteur-icone-pause {
+    display: block;
+}
+
+.lecteur-vitesse {
+    min-width: 2.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    cursor: pointer;
+}
+
+.lecteur-vitesse:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+}
+
+.lecteur.lecteur-flottant {
+    /* collé sous l'en-tête du site (3,5 rem + bordure) ; left/width : ceux de sa place, posés en JS */
+    position: fixed;
+    z-index: 25;
+    top: calc(3.5rem + 1px + 0.5rem);
+    box-shadow: var(--shadow);
+    border-color: var(--line-strong);
+}
+
+/* grand écran : en bas de la colonne du plan, en version resserrée */
+.lecteur.lecteur-plan {
+    top: auto;
+    bottom: 1rem;
+    padding: 0.6rem;
+}
+
+.lecteur-plan .lecteur-titre p {
+    font-size: 0.78rem;
+}
+
+.lecteur-plan .lecteur-btn {
+    width: 2.2rem;
+    height: 2.2rem;
+}
+
+.lecteur-plan .lecteur-saut svg {
+    width: 26px;
+    height: 26px;
+}
+
+.lecteur-plan .lecteur-lecture {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.lecteur-plan .lecteur-vitesse {
+    min-width: 0;
+    padding-inline: 0.35rem;
+}
+
+/* les titres visés par une ancre ne passent pas sous le lecteur collé */
+:root:has(.lecteur-flottant) {
+    scroll-padding-top: calc(5rem + var(--lecteur-h, 0px));
+}
+
+:root:has(.lecteur-flottant) :is(.prose-cours h2, .prose-cours h3) {
+    scroll-margin-top: calc(5rem + var(--lecteur-h, 0px));
+}
+
+/* sur téléphone, le lecteur collé reste compact : sans la ligne de titre */
+@media (max-width: 40rem) {
+    .lecteur-flottant .lecteur-titre {
+        display: none;
+    }
+
+    .lecteur.lecteur-flottant {
+        padding-block: 0.4rem;
+        gap: 0.15rem;
+    }
+}
+
+@media (max-width: 22rem) {
+    .lecteur-btn {
+        width: 2.3rem;
+        height: 2.3rem;
+    }
+
+    .lecteur-vitesse {
+        min-width: 0;
+    }
+}
+
+/* Version audio : bouton « écouter d'ici » à côté des titres ## et section en cours de lecture */
+.ecouter-ici {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+    border-radius: 999px;
+    color: var(--ink-3);
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity 0.15s, color 0.15s, background-color 0.15s;
+}
+
+h2:hover > .ecouter-ici,
+.ecouter-ici:focus-visible,
+.section-lue > .ecouter-ici {
+    opacity: 1;
+}
+
+.ecouter-ici:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.prose-cours h2.section-lue {
+    color: var(--accent-ink);
+}
+
+.prose-cours h2.section-lue > .ecouter-ici {
+    color: var(--accent);
+}
+
+[data-plan-section].section-lue {
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+[data-plan-section].section-lue::before {
+    content: '♪ ';
+    color: var(--accent);
 }

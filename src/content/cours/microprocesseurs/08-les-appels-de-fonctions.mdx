@@ -5,6 +5,8 @@ tags: [sous-programme, fonction, CALL, RET, pile, SP, adresse de retour, PUSH, P
 sources: ["part3.pdf p. 12", "part3.pdf p. 13", "part3.pdf p. 14", "part3.pdf p. 15", "part3.pdf p. 16"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Le sous-programme
 
 <Definition titre="Sous-programme">
@@ -139,3 +141,13 @@ Pendant l’appel de `Fonction`, l’adresse de retour 0007h est empilée : dans
         Saut sur soi-même : boucle infinie (`while (1);`).
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Appels de fonctions : vérifier sa compréhension" questions={verifier('fonctions')} />

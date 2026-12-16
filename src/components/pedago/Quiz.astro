@@ -2,11 +2,13 @@
 /**
  * Quiz auto-corrigé (QCM à une ou plusieurs réponses, ou réponse à saisir). Exemple MDX :
  *   <Quiz titre="IPv4" questions={questions.filter((q) => q.theme === 'ipv4')} />
- *   <Quiz titre="Examen blanc" questions={questions} nombre={20} />   (tirage aléatoire de 20 questions)
+ *   <Quiz titre="Examen blanc" questions={questions} nombre={20} correction="fin" />   (tirage de 20 questions, corrigées à la fin)
  * Format des questions : voir src/lib/revision.ts. Une question avec `generateur` est retirée
- * (nouvelles valeurs) dans le navigateur à chaque affichage.
+ * (nouvelles valeurs) dans le navigateur à chaque affichage. `choix` peut être un réservoir : `affichees`
+ * propositions (4 par défaut) sont montrées, toutes les bonnes et des mauvaises tirées au hasard.
+ * Les règles de rédaction (skill « quiz ») sont contrôlées au build : avertissements dans la console.
  */
-import {bonnesDe, empreinte, htmlQuestion, typeQuestion, type Question} from '~/lib/revision';
+import {auditerQuestions, bonnesDe, empreinte, htmlQuestion, typeQuestion, type Question} from '~/lib/revision';
 import '~/lib/revision-katex';
 
 interface Props {
@@ -16,18 +18,26 @@ interface Props {
     nombre?: number;
     /** Formules `$…$` rendues en KaTeX dans les textes (opt-in). */
     maths?: boolean;
+    /** « immediate » (défaut) : chaque question est corrigée dès la réponse ; « fin » : tout est corrigé au clic sur « Corriger ». */
+    correction?: 'immediate' | 'fin';
 }
-const {questions, titre = 'Quiz', nombre, maths = false} = Astro.props;
+const {questions, titre = 'Quiz', nombre, maths = false, correction = 'immediate'} = Astro.props;
+const problemes = auditerQuestions(questions);
+if (problemes.length) console.warn(`\n[quiz] ${Astro.url.pathname} « ${titre} » :\n  ${problemes.join('\n  ')}`);
 const id = 'quiz-' + empreinte(titre + questions.map((q) => q.generateur ?? q.q).join('|'));
 const total = nombre ? Math.min(nombre, questions.length) : questions.length;
 ---
 
-<section class="quiz" data-quiz={id} data-nombre={nombre} data-maths={maths || undefined} aria-label={`Quiz : ${titre}`}
+<section class="quiz" data-quiz={id} data-nombre={nombre} data-maths={maths || undefined} data-correction={correction} aria-label={`Quiz : ${titre}`}
          data-pagefind-ignore>
     <header class="quiz-tete">
         <span class="etiquette">Quiz</span>
         <span class="font-display font-semibold">{titre}</span>
         <span class="quiz-compte">{total} question{total > 1 && 's'}{nombre && ` tirées parmi ${questions.length}`}</span>
+        <label class="quiz-mode">
+            <input type="checkbox" class="quiz-mode-case" checked={correction === 'fin'}/>
+            Correction à la fin
+        </label>
     </header>
     <ol class="quiz-liste">
         {questions.map((q) => (
@@ -39,6 +49,7 @@ const total = nombre ? Math.min(nombre, questions.length) : questions.length;
     <footer class="quiz-pied">
         <p class="quiz-score" aria-live="polite">Répondez aux questions : la correction s'affiche aussitôt.</p>
         <div class="quiz-boutons">
+            <button type="button" class="quiz-bouton quiz-corriger" hidden disabled>Corriger</button>
             <button type="button" class="quiz-bouton quiz-erreurs" hidden>Refaire mes erreurs</button>
             <button type="button" class="quiz-bouton quiz-recommencer">{nombre ? 'Nouveau tirage' : 'Recommencer'}</button>
         </div>

@@ -5,6 +5,8 @@ tags: [langage machine, assembleur, langage évolué, compilation, édition de l
 sources: ["part2.pdf p. 5", "part2.pdf p. 6", "part2.pdf p. 7", "part2.pdf p. 8", "part2.pdf p. 9", "part2.pdf p. 10", "part2.pdf p. 11", "part2.pdf p. 12", "part2.pdf p. 13", "part2.pdf p. 14", "part2.pdf p. 15", "part2.pdf p. 16", "part2.pdf p. 17"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## De l’algorithme au langage machine
 
 Chaque étape d’un algorithme est réalisée par une ou plusieurs **instructions** écrites dans un langage de programmation, choisi ou imposé. On distingue trois niveaux de langage.
@@ -184,3 +186,13 @@ En langage machine, l’instruction est codée par un **code opératoire** (*opc
         LABEL OPCODE OPERANDES ; COMMENTAIRES — codée en code opératoire + opérandes.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Programmation : vérifier sa compréhension" questions={verifier('programmation')} />

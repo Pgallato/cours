@@ -5,6 +5,8 @@ tags: [Z80, interruption, INT, NMI, IM 1, 0038h, 0066h, EI, DI, RETI, routine d'
 sources: ["part3.pdf p. 29", "part3.pdf p. 30", "part3.pdf p. 31", "part3.pdf p. 32", "part3.pdf p. 33"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Deux sources d’interruptions externes
 
 Revenons au Z80 : il possède deux entrées d’interruption externes, INT et NMI.
@@ -148,3 +150,13 @@ IT_Handler: DI          ; fait par le Z80
         (`DI` automatique) → sauvegarde du contexte (`PUSH`) → traitement → restitution en ordre inverse (`POP`) → `EI` → `RETI`.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Interruptions du Z80 : vérifier sa compréhension" questions={verifier('itz80')} />

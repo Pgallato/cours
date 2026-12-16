@@ -29,10 +29,12 @@ const sections = headings.filter((h) => h.depth === 2);
 const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const matiere = chapitre.entry.data.matiere ?? cours.matiere;
 const semestre = cours.horsProgramme ? 'Hors programme' : chapitre.entry.data.semestre ?? cours.semestre;
-// Version audio facultative (scripts/generer-audio.py, qui tient à jour pistes-audio.json) :
-// le lecteur n'apparaît que pour les chapitres qui ont une piste
-const piste = (ch?: Chapitre) => (ch && (pistesAudio as string[]).includes(`${cours.id}/${ch.slug}`) ? `/audio/${cours.id}/${ch.slug}.mp3` : undefined);
+// Version audio facultative (scripts/generer-audio.mjs, qui tient à jour pistes-audio.json : pistes et instant
+// de début de chaque section ##) : le lecteur n'apparaît que pour les chapitres qui ont une piste
+const pistes = pistesAudio as Record<string, [string, number][]>;
+const piste = (ch?: Chapitre) => (ch && pistes[`${cours.id}/${ch.slug}`] ? `/audio/${cours.id}/${ch.slug}.mp3` : undefined);
 const audio = piste(chapitre);
+const sectionsAudio = pistes[`${cours.id}/${chapitre.slug}`] ?? [];
 // file de lecture : ce chapitre puis les suivants qui ont une piste (enchaînés sans changer de page)
 const fileAudio = cours.chapitres.slice(index)
     .map((ch, i) => ({titre: `Chapitre ${index + i + 1} — ${ch.titre}`, url: ch.url, src: piste(ch)}))
@@ -195,10 +197,45 @@ const ref = {
                     </button>
                 </div>
                 {audio && (
-                        <div class="no-print mt-5 rounded-xl border border-line p-3" data-pagefind-ignore data-lecteur
-                             data-file={JSON.stringify(fileAudio)} data-cours={cours.titre}>
-                            <p class="mb-2 text-sm font-semibold text-ink-2" data-en-cours>Écouter ce chapitre</p>
-                            <audio controls preload="metadata" src={audio} class="w-full" data-audio></audio>
+                        <div class="no-print mt-5" data-pagefind-ignore data-lecteur
+                             data-file={JSON.stringify(fileAudio)} data-cours={cours.titre}
+                             data-sections={JSON.stringify(sectionsAudio)}>
+                            {/* l'emplacement garde la hauteur du lecteur quand celui-ci est collé en haut de l'écran */}
+                            <div data-lecteur-place>
+                                <div class="lecteur rounded-xl border border-line bg-paper p-3" data-lecteur-barre
+                                     role="region" aria-label="Lecteur audio">
+                                    <div class="lecteur-titre">
+                                        <p class="min-w-0 truncate text-sm font-semibold text-ink-2" data-en-cours>Écouter ce chapitre</p>
+                                    </div>
+                                    <audio preload="metadata" src={audio} data-audio></audio>
+                                    <input type="range" class="lecteur-progression" min="0" max="0" step="any" value="0"
+                                           data-progression aria-label="Position dans le chapitre"/>
+                                    <div class="lecteur-commandes">
+                                        <span class="lecteur-temps" data-temps-actuel>0:00</span>
+                                        <div class="flex items-center justify-center gap-1">
+                                            <button type="button" class="lecteur-btn lecteur-saut" data-saut="-10"
+                                                    aria-label="Reculer de 10 secondes" title="Reculer de 10 s">
+                                                <Icone nom="reculer" taille={30}/>
+                                                <span aria-hidden="true">10</span>
+                                            </button>
+                                            <button type="button" class="lecteur-btn lecteur-lecture" data-lecture aria-label="Lecture">
+                                                <Icone nom="lecture" taille={22} class="lecteur-icone-lecture"/>
+                                                <Icone nom="pause" taille={22} class="lecteur-icone-pause"/>
+                                            </button>
+                                            <button type="button" class="lecteur-btn lecteur-saut" data-saut="10"
+                                                    aria-label="Avancer de 10 secondes" title="Avancer de 10 s">
+                                                <Icone nom="avancer" taille={30}/>
+                                                <span aria-hidden="true">10</span>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-end gap-2">
+                                            <button type="button" class="lecteur-vitesse" data-vitesse
+                                                    aria-label="Vitesse de lecture : 1×" title="Vitesse de lecture">1×</button>
+                                            <span class="lecteur-temps" data-temps-total>--:--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-3">
                                 <label class="inline-flex items-center gap-2">
                                     <input type="checkbox" data-enchainer checked/>
@@ -566,11 +603,9 @@ const ref = {
 
         const afficher = () => {
             const p = file[position];
-            if (position > 0) {
-                enCours.textContent = `En écoute : ${p.titre}`;
-                lien.href = p.url;
-                lien.hidden = false;
-            }
+            enCours.textContent = position > 0 ? `En écoute : ${p.titre}` : 'Écouter ce chapitre';
+            lien.href = p.url;
+            lien.hidden = position === 0;
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.metadata = new MediaMetadata({title: p.titre, album: lecteur.dataset.cours, artist: 'Carnet'});
             }
@@ -585,11 +620,187 @@ const ref = {
         audio.addEventListener('ended', () => {
             if (enchainer.checked) aller(position + 1);
         });
+
+        /* Synchronisation avec la page : section en cours de lecture surlignée (titre et plan),
+           bouton « écouter d'ici » à côté de chaque titre ## qui a un instant dans la piste */
+        const sectionsAudio = JSON.parse(lecteur.dataset.sections ?? '[]') as [string, number][];
+        let sectionLue: string | undefined;
+        const majSection = () => {
+            let id: string | undefined;
+            const commence = audio.currentTime > 0 || !audio.paused;
+            if (position === 0 && commence) for (const [s, t] of sectionsAudio) if (audio.currentTime >= t - 0.05) id = s;
+            if (id === sectionLue) return;
+            sectionLue = id;
+            document.querySelectorAll('.section-lue').forEach((e) => e.classList.remove('section-lue'));
+            if (!id) return;
+            document.getElementById(id)?.classList.add('section-lue');
+            document.querySelectorAll(`[data-plan-section][href="#${CSS.escape(id)}"]`).forEach((a) => a.classList.add('section-lue'));
+        };
+        for (const ev of ['timeupdate', 'seeked', 'emptied', 'play']) audio.addEventListener(ev, majSection);
+        const ICONE_ECOUTER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+        for (const [id, t] of sectionsAudio) {
+            const titre = document.getElementById(id);
+            if (!titre) continue;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ecouter-ici no-print';
+            b.title = 'Écouter à partir d’ici';
+            b.setAttribute('aria-label', `Écouter à partir de « ${titre.textContent?.trim()} »`);
+            b.innerHTML = ICONE_ECOUTER;
+            b.addEventListener('click', () => {
+                if (position !== 0) {
+                    position = 0;
+                    audio.src = file[0].src;
+                    afficher();
+                }
+                const lancer = () => {
+                    audio.currentTime = t;
+                    void audio.play().catch(() => { /* lecture refusée : l'utilisateur relance avec ▶ */ });
+                };
+                if (audio.readyState >= 1) lancer();
+                else {
+                    audio.addEventListener('loadedmetadata', lancer, {once: true});
+                    audio.load();
+                }
+            });
+            titre.append(b);
+        }
+
+        /* Commandes du lecteur : lecture/pause, ±10 s, progression, vitesse */
+        const barre = lecteur.querySelector<HTMLElement>('[data-lecteur-barre]')!;
+        const place = lecteur.querySelector<HTMLElement>('[data-lecteur-place]')!;
+        const boutonLecture = lecteur.querySelector<HTMLButtonElement>('[data-lecture]')!;
+        const boutonVitesse = lecteur.querySelector<HTMLButtonElement>('[data-vitesse]')!;
+        const progression = lecteur.querySelector<HTMLInputElement>('[data-progression]')!;
+        const tempsActuel = lecteur.querySelector<HTMLElement>('[data-temps-actuel]')!;
+        const tempsTotal = lecteur.querySelector<HTMLElement>('[data-temps-total]')!;
+        const SAUT = 10;
+        const VITESSES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+        const CLE_VITESSE = 'carnet:audio:vitesse';
+
+        const duree = () => (Number.isFinite(audio.duration) ? audio.duration : 0);
+        const horaire = (s: number) => {
+            const t = Math.max(0, Math.floor(s));
+            const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = String(t % 60).padStart(2, '0');
+            return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+        };
+        const enMots = (s: number) => {
+            const t = Math.floor(s), m = Math.floor(t / 60);
+            return m ? `${m} min ${t % 60} s` : `${t % 60} s`;
+        };
+        const majTemps = () => {
+            const d = duree();
+            progression.max = String(d);
+            progression.value = String(audio.currentTime);
+            tempsActuel.textContent = horaire(audio.currentTime);
+            tempsTotal.textContent = d ? horaire(d) : '--:--';
+            progression.setAttribute('aria-valuetext', d ? `${enMots(audio.currentTime)} sur ${enMots(d)}` : enMots(audio.currentTime));
+            if (d && 'mediaSession' in navigator && navigator.mediaSession.setPositionState) {
+                try {
+                    navigator.mediaSession.setPositionState({duration: d, position: Math.min(audio.currentTime, d), playbackRate: audio.playbackRate});
+                } catch { /* ignoré */ }
+            }
+        };
+        const majLecture = () => {
+            const joue = !audio.paused;
+            barre.toggleAttribute('data-lecture-en-cours', joue);
+            boutonLecture.setAttribute('aria-label', joue ? 'Pause' : 'Lecture');
+        };
+        const sauter = (delta: number) => {
+            const d = duree();
+            audio.currentTime = Math.max(0, d ? Math.min(d, audio.currentTime + delta) : audio.currentTime + delta);
+            majTemps();
+        };
+
+        boutonLecture.addEventListener('click', () => {
+            if (audio.paused) void audio.play().catch(() => { /* ignoré */ });
+            else audio.pause();
+        });
+        lecteur.querySelectorAll<HTMLButtonElement>('[data-saut]').forEach((b) =>
+            b.addEventListener('click', () => sauter(Number(b.dataset.saut))));
+        progression.addEventListener('input', () => {
+            audio.currentTime = Number(progression.value);
+            majTemps();
+        });
+        for (const ev of ['timeupdate', 'durationchange', 'loadedmetadata', 'seeked', 'emptied']) audio.addEventListener(ev, majTemps);
+        for (const ev of ['play', 'pause', 'ended', 'emptied']) audio.addEventListener(ev, majLecture);
+
+        const appliquerVitesse = (v: number) => {
+            // defaultPlaybackRate : la vitesse est conservée au passage au chapitre suivant
+            audio.defaultPlaybackRate = audio.playbackRate = v;
+            const texte = `${String(v).replace('.', ',')}×`;
+            boutonVitesse.textContent = texte;
+            boutonVitesse.setAttribute('aria-label', `Vitesse de lecture : ${texte}`);
+        };
+        try {
+            const v = Number(localStorage.getItem(CLE_VITESSE));
+            if (VITESSES.includes(v)) appliquerVitesse(v);
+        } catch { /* ignoré */ }
+        boutonVitesse.addEventListener('click', () => {
+            const v = VITESSES[(VITESSES.indexOf(audio.playbackRate) + 1) % VITESSES.length];
+            appliquerVitesse(v);
+            try {
+                if (v === 1) localStorage.removeItem(CLE_VITESSE);
+                else localStorage.setItem(CLE_VITESSE, String(v));
+            } catch { /* ignoré */ }
+        });
+
+        /* Lecteur collé : quand on fait défiler la page, il reste à l'écran.
+           - grand écran avec le plan affiché : en bas de la colonne du plan (sans masquer le texte) ;
+           - sinon : en haut de l'écran, sous l'en-tête du site, à la largeur de la colonne du texte. */
+        const plan = document.getElementById('plan-cours');
+        const grandEcran = matchMedia('(min-width: 64rem)');
+        const majColle = () => {
+            const haut = parseFloat(getComputedStyle(document.documentElement).fontSize) * 4 + 1;
+            const r = place.getBoundingClientRect();
+            const colle = r.top < haut;
+            const rPlan = plan?.getBoundingClientRect();
+            const dansPlan = colle && grandEcran.matches && !!rPlan && rPlan.width > 0;
+            if (colle && !barre.classList.contains('lecteur-flottant')) place.style.height = `${barre.offsetHeight}px`;
+            if (!colle) place.style.height = '';
+            barre.classList.toggle('lecteur-flottant', colle);
+            barre.classList.toggle('lecteur-plan', dansPlan);
+            const cadre = dansPlan ? rPlan! : r;
+            barre.style.left = colle ? `${cadre.left}px` : '';
+            // dans le plan : sans sa barre de défilement (clientWidth)
+            barre.style.width = colle ? `${dansPlan ? plan!.clientWidth : cadre.width}px` : '';
+            // le bas du plan reste atteignable au-dessus du lecteur ; les ancres ne passent pas dessous
+            if (plan) plan.style.paddingBottom = dansPlan ? `calc(${barre.offsetHeight}px + 1.5rem)` : '';
+            document.documentElement.style.setProperty('--lecteur-h', colle && !dansPlan ? `${barre.offsetHeight}px` : '0px');
+        };
+        let image = 0;
+        const planifier = () => {
+            if (!image) image = requestAnimationFrame(() => {
+                image = 0;
+                majColle();
+            });
+        };
+        addEventListener('scroll', planifier, {passive: true});
+        addEventListener('resize', planifier);
+        const ro = new ResizeObserver(planifier);
+        ro.observe(place);
+        if (plan) ro.observe(plan); // plan masqué ou réaffiché (bouton des panneaux)
+        majColle();
+
         afficher();
+        majTemps();
+        majLecture();
         // Commandes système (écran verrouillé, voiture, casque)
         if ('mediaSession' in navigator) {
-            navigator.mediaSession.setActionHandler('nexttrack', () => aller(position + 1));
-            navigator.mediaSession.setActionHandler('previoustrack', () => aller(position - 1));
+            const ms = navigator.mediaSession;
+            const action = (nom: MediaSessionAction, f: MediaSessionActionHandler) => {
+                try {
+                    ms.setActionHandler(nom, f);
+                } catch { /* action non prise en charge */ }
+            };
+            action('nexttrack', () => aller(position + 1));
+            action('previoustrack', () => aller(position - 1));
+            action('seekbackward', (d) => sauter(-(d.seekOffset ?? SAUT)));
+            action('seekforward', (d) => sauter(d.seekOffset ?? SAUT));
+            action('seekto', (d) => {
+                if (d.seekTime != null) audio.currentTime = d.seekTime;
+                majTemps();
+            });
         }
     }
 </script>

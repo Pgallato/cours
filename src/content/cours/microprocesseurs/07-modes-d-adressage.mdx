@@ -5,6 +5,8 @@ tags: [modes d'adressage, adressage immédiat, adressage direct, adressage indir
 sources: ["part3.pdf p. 1", "part3.pdf p. 2", "part3.pdf p. 3", "part3.pdf p. 4", "part3.pdf p. 5", "part3.pdf p. 6", "part3.pdf p. 7", "part3.pdf p. 8", "part3.pdf p. 9", "part3.pdf p. 10", "part3.pdf p. 11"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 Une instruction est formée d’un **code opératoire** suivi d’éventuels **opérandes**. Le mode d’adressage dit au microprocesseur **où trouver** ces opérandes.
 
 ## Modes d’adressage courants
@@ -58,17 +60,21 @@ Le premier octet s’écrit `00 rrr 110` en binaire, où les trois bits `rrr` du
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `rrr` | 111 | 000 | 001 | 010 | 011 | 100 | 101 |
 
+<HorsAudio>
 <Example titre="LD E, A5H">
     Le registre E a pour code `011`, placé au centre du premier octet : `00 011 110` = `1Eh`. Le second octet est la valeur `A5h` = `1010 0101`. L’instruction s’écrit donc `1E A5` en hexadécimal.
 </Example>
+</HorsAudio>
 
 ### Sur le PIC10F : MOVLW
 
 Sur le PIC10F, toutes les instructions tiennent sur **12 bits**. `MOVLW k` (*Move literal to W*) charge la constante $k$ ($0 \le k \le 255$) dans le registre de travail W ; elle n’affecte aucun bit d’état. Son code est `1100 kkkk kkkk`.
 
+<HorsAudio>
 <Example titre="MOVLW 0x3A">
     Avec $k$ = `3Ah` = `0011 1010`, on obtient `1100 0011 1010`, soit `C3Ah`.
 </Example>
+</HorsAudio>
 
 ## L’adressage direct
 
@@ -97,9 +103,11 @@ L’instruction `LD A,(nn)` occupe **3 octets** : 1 octet de code opératoire (`
 
 L’instruction `MOVF f,d` (*Move f*) tient elle aussi sur 12 bits, comme toujours sur ce microcontrôleur. Elle copie le contenu du registre $f$ ($0 \le f \le 31$) vers la destination $d$ : W si $d = 0$, le registre $f$ lui-même si $d = 1$ (utile pour tester un registre, puisque l’indicateur Z est mis à jour). Son code est `0010 00df ffff`.
 
+<HorsAudio>
 <Example titre="MOVF 0x10,0">
     Avec $d$ = `0` et $f$ = `1 0000`, on obtient `0010 0001 0000`, soit `210h`.
 </Example>
+</HorsAudio>
 
 ## L’adressage indirect par registre
 
@@ -110,19 +118,25 @@ L’instruction `MOVF f,d` (*Move f*) tient elle aussi sur 12 bits, comme toujou
 <Example titre="LOAD A, (HL)">
     Avant l’instruction, HL contient `0x1235`, A contient 12 et la case mémoire d’adresse `0x1235` contient 27. L’instruction charge dans A le contenu de la case pointée par HL.
 
+    <HorsAudio>
+
     | Registre | Avant | Après |
     | --- | --- | --- |
     | HL | 0x1235 | 0x1235 |
     | A | 12 | 27 |
+
+    </HorsAudio>
 </Example>
 
 ### Sur le Z80 : LD r,(HL)
 
 Une **paire de registres** (HL) est utilisée comme **pointeur mémoire**. L’instruction `LD r,(HL)` tient sur un octet, `01 rrr 110`, avec le même codage des registres que pour `LD r,n`.
 
+<HorsAudio>
 <Example titre="LD C, (HL)">
     Le registre C a pour code `001` : `01 001 110` = `01001110b` = `4Eh`.
 </Example>
+</HorsAudio>
 
 ## L’adressage indexé
 
@@ -153,3 +167,13 @@ Une **paire de registres** (HL) est utilisée comme **pointeur mémoire**. L’i
         `LD r,n` = `00 rrr 110` + n ; `LD r,(HL)` = `01 rrr 110` ; A = 111, B = 000, C = 001, D = 010, E = 011, H = 100, L = 101.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Modes d’adressage : vérifier sa compréhension" questions={verifier('adressage')} />

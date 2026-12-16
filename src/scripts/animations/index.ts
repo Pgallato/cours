@@ -26,6 +26,7 @@ const registre: Record<string, () => Promise<{ default: Monteur }>> = {
     'entrainement-cidr': () => import('./entrainement-cidr'),
     'nature-adresse': () => import('./nature-adresse'),
     'interruption-z80': () => import('./interruption-z80'),
+    'bascule-d': () => import('./bascule-d'),
     riemann: () => import('./riemann'),
     'aire-cumulee': () => import('./aire-cumulee'),
 };

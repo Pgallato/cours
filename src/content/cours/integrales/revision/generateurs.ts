@@ -85,10 +85,10 @@ function poly(coefs: (Fraction | number)[], v = 'x'): string {
 const evalPoly = (coefs: Fraction[], x: Fraction) => coefs.reduceRight((acc, c) => acc.fois(x).plus(c), F(0));
 const primitivePoly = (coefs: Fraction[]) => [F(0), ...coefs.map((c, k) => c.sur(k + 1))];
 
-/** QCM : la bonne réponse puis des leurres distincts, mélangés. */
+/** QCM : la bonne réponse puis des leurres distincts (réservoir ; 4 propositions affichées), mélangés. */
 function qcm(alea: Alea, q: string, bonne: string, leurres: string[], explication: string): QuestionTiree {
     const choix = [bonne];
-    for (const l of leurres) if (!choix.includes(l) && choix.length < 4) choix.push(l);
+    for (const l of leurres) if (!choix.includes(l) && choix.length < 9) choix.push(l);
     const ordre = alea.plusieurs(choix.map((_, i) => i), choix.length);
     return {q, choix: ordre.map((i) => choix[i]), bonne: ordre.indexOf(0), explication};
 }
@@ -111,7 +111,15 @@ export const generateurs: Record<string, Generateur> = {
             a,
             `Quelle est une primitive de $f(x) = ${monome(c, n, true)}$ ?`,
             `$${bonne}$`,
-            [`$${monome(c * n, n - 1, true) || String(c * n)}$`, `$${monome(c, n + 1, true)}$`, `$${monome(F(c, n), n + 1, true)}$`, `$${monome(F(c, n + 2), n + 1, true)}$`],
+            [
+                `$${monome(c * n, n - 1, true) || String(c * n)}$`,
+                `$${monome(F(c, n), n + 1, true)}$`,
+                `$${monome(F(c, n + 2), n + 1, true)}$`,
+                `$${monome(F(c, n + 1), n, true)}$`,
+                `$${monome(F(c, n + 1), n + 2, true)}$`,
+                `$${monome(F(-c, n + 1), n + 1, true)}$`,
+                `$${monome(F(c, n + 1), 1, true).replace(/x$/, '')}x^{-${n + 1}}$`,
+            ],
             `On augmente l’exposant de 1 et on divise par le nouvel exposant : $\\int x^{${n}}\\,dx = \\frac{x^{${n + 1}}}{${n + 1}}$, donc $F(x) = ${bonne}$ (à une constante près). Le premier leurre est la **dérivée**.`,
         );
     },
@@ -163,17 +171,40 @@ export const generateurs: Record<string, Generateur> = {
         if (forme === 'ln') {
             integrande = `\\frac{${u.du}}{${u.u}}`;
             bonne = `\\ln\\left|${u.u}\\right|`;
-            leurres = [`\\frac{1}{${u.u}}`, `\\ln(${u.du})`, `-\\frac{1}{(${u.u})^2}`];
+            leurres = [
+                `\\frac{1}{${u.u}}`,
+                `\\ln(${u.du})`,
+                `-\\frac{1}{(${u.u})^2}`,
+                `${u.du}\\,\\ln\\left|${u.u}\\right|`,
+                `\\frac{\\ln\\left|${u.u}\\right|}{${u.du}}`,
+                `-\\ln\\left|${u.u}\\right|`,
+            ];
             nom = `$\\frac{u'}{u}$ avec $u = ${u.u}$, de primitive $\\ln|u|$`;
         } else if (forme === 'exp') {
             integrande = `${u.du}\\,e^{${u.u}}`;
             bonne = `e^{${u.u}}`;
-            leurres = [`${u.du}\\,e^{${u.u}}`, `\\frac{e^{${u.u}}}{${u.u}}`, `e^{${u.du}}`];
+            leurres = [
+                `${u.du}\\,e^{${u.u}}`,
+                `\\frac{e^{${u.u}}}{${u.u}}`,
+                `e^{${u.du}}`,
+                `\\frac{e^{${u.u}}}{${u.du}}`,
+                `\\frac{e^{${u.u} + 1}}{${u.u} + 1}`,
+                `-e^{${u.u}}`,
+            ];
             nom = `$u'e^u$ avec $u = ${u.u}$`;
         } else {
             integrande = `${u.du}\\,(${u.u})^{${n}}`;
             bonne = `\\frac{(${u.u})^{${n + 1}}}{${n + 1}}`;
-            leurres = [`(${u.u})^{${n + 1}}`, `${n}\\,(${u.u})^{${n - 1}}`, `\\frac{(${u.u})^{${n + 1}}}{${n}}`];
+            const pu = (e: number) => (e === 1 ? `(${u.u})` : `(${u.u})^{${e}}`);
+            leurres = [
+                pu(n + 1),
+                `${n}\\,${pu(n - 1)}`,
+                `\\frac{${pu(n + 1)}}{${n}}`,
+                `${u.du}\\,\\frac{${pu(n + 1)}}{${n + 1}}`,
+                `\\frac{${pu(n + 2)}}{${n + 2}}`,
+                `\\frac{${pu(n + 1)}}{${n + 2}}`,
+                `-\\frac{${pu(n + 1)}}{${n + 1}}`,
+            ];
             nom = `$u'u^{${n}}$ avec $u = ${u.u}$, de primitive $\\frac{u^{${n + 1}}}{${n + 1}}$`;
         }
         return qcm(
@@ -204,7 +235,15 @@ export const generateurs: Record<string, Generateur> = {
             a,
             `Soit $G(x) = \\displaystyle\\int_0^{${u.u}} ${f.nom}\\,dt$. Que vaut $G'(x)$ ?`,
             `$${u.du}\\,${fu}$`,
-            [`$${fu}$`, `$${u.du}\\,${f.f('x')}$`, `$${f.f('x')}$`],
+            [
+                `$${fu}$`,
+                `$${u.du}\\,${f.f('x')}$`,
+                `$${f.f('x')}$`,
+                `$\\dfrac{${fu}}{${u.du}}$`,
+                `$${fu} - ${f.f('0')}$`,
+                `$${u.u}\\,${fu}$`,
+                `$-${u.du}\\,${fu}$`,
+            ],
             `Si $F$ est une primitive de $t \\mapsto ${f.nom}$, alors $G(x) = F(${u.u}) - F(0)$ et, par dérivation d’une composée, $G'(x) = (${u.u})' \\cdot F'(${u.u}) = ${u.du}\\,${fu}$.`,
         );
     },
@@ -226,6 +265,11 @@ export const generateurs: Record<string, Generateur> = {
                 `$\\displaystyle\\frac{1}{${m}}\\int_{${x0}}^{${x1}} \\cos t\\,dt$`,
                 `$\\displaystyle${m}\\int_{${t0}}^{${t1}} \\cos t\\,dt$`,
                 `$\\displaystyle\\int_{${t0}}^{${t1}} \\cos t\\,dt$`,
+                `$\\displaystyle\\frac{1}{${m}}\\int_{${t1}}^{${t0}} \\cos t\\,dt$`,
+                `$\\displaystyle${m}\\int_{${x0}}^{${x1}} \\cos t\\,dt$`,
+                `$\\displaystyle\\frac{1}{${m}}\\int_{${m * x0}}^{${m * x1}} \\cos t\\,dt$`,
+                `$\\displaystyle-\\frac{1}{${m}}\\int_{${t0}}^{${t1}} \\cos t\\,dt$`,
+                `$\\displaystyle\\frac{1}{${m}}\\int_{${t0}}^{${t1}} \\cos(${m}t)\\,dt$`,
             ],
             `$dt = ${m}\\,dx$ donc $dx = \\frac{dt}{${m}}$ ; et les bornes suivent : $x = ${x0} \\Rightarrow t = ${t0}$, $x = ${x1} \\Rightarrow t = ${t1}$.`,
         );
@@ -243,6 +287,11 @@ export const generateurs: Record<string, Generateur> = {
                 `$\\left(\\frac{x}{${k}} + \\frac{1}{${k * k}}\\right)e^{${k}x}$`,
                 `$\\frac{x^2}{2}\\,\\frac{e^{${k}x}}{${k}}$`,
                 `$(x - 1)\\,e^{${k}x}$`,
+                `$\\left(\\frac{x}{${k}} - \\frac{1}{${k}}\\right)e^{${k}x}$`,
+                `$\\left(\\frac{1}{${k * k}} - \\frac{x}{${k}}\\right)e^{${k}x}$`,
+                `$\\left(\\frac{x}{${k}} - \\frac{1}{${k * k}}\\right)e^{-${k}x}$`,
+                `$\\left(\\frac{x^2}{2} - \\frac{x}{${k * k}}\\right)e^{${k}x}$`,
+                `$\\left(x - \\frac{1}{${k}}\\right)e^{${k}x}$`,
             ],
             `$u = x$, $v' = e^{${k}x}$, donc $u' = 1$, $v = \\frac{e^{${k}x}}{${k}}$ : $\\int x e^{${k}x}dx = \\frac{x e^{${k}x}}{${k}} - \\int \\frac{e^{${k}x}}{${k}}dx = \\frac{x e^{${k}x}}{${k}} - \\frac{e^{${k}x}}{${k * k}}$.`,
         );
@@ -274,10 +323,26 @@ export const generateurs: Record<string, Generateur> = {
         const alpha = a.parmi([F(1, 2), F(1), F(3, 2), F(2), F(3), F(4), F(5, 2), F(1, 3)]);
         const converge = alpha.valeur() > 1;
         const valeur = converge ? F(1).sur(alpha.moins(1)) : null;
-        const bonne = converge ? `Converge et vaut $${valeur!.tex()}$` : 'Diverge';
+        const vaut = (f: Fraction) => `Converge et vaut $${f.tex()}$`;
+        const bonne = converge ? vaut(valeur!) : 'Diverge vers $+\\infty$';
+        // Leurres : formule de Riemann en 0, oubli du « − 1 », primitive mal évaluée, mauvais côté de 1…
         const autres = converge
-            ? ['Diverge', `Converge et vaut $${F(1).sur(alpha).tex()}$`, `Converge et vaut $${F(1).sur(alpha.plus(1)).tex()}$`]
-            : ['Converge et vaut $1$', `Converge et vaut $${F(1).sur(alpha).tex()}$`, 'Converge et vaut $0$'];
+            ? [
+                  'Diverge : la primitive tend vers $+\\infty$',
+                  vaut(F(1).sur(alpha)),
+                  vaut(F(1).sur(alpha.plus(1))),
+                  vaut(alpha.sur(alpha.moins(1))),
+                  vaut(F(1).sur(F(1).moins(alpha))),
+                  vaut(alpha.moins(1)),
+                  vaut(F(1).sur(alpha.moins(1)).fois(2)),
+              ]
+            : [
+                  vaut(F(1)),
+                  vaut(F(0)),
+                  vaut(F(1).sur(alpha.plus(1))),
+                  ...(alpha.valeur() === 1 ? ['Converge et vaut $\\ln 2$', 'Converge et vaut $\\frac{\\pi}{2}$'] : [vaut(F(1).sur(alpha)), vaut(F(1).sur(F(1).moins(alpha))), vaut(alpha.sur(F(1).moins(alpha))), vaut(alpha), vaut(F(1).sur(alpha.moins(1)))]),
+                  'Diverge vers $-\\infty$',
+              ];
         return qcm(
             a,
             `Nature de $\\displaystyle\\int_1^{+\\infty} \\frac{dt}{t^{${alpha.tex()}}}$ ?`,

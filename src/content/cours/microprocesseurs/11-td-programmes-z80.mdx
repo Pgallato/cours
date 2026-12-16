@@ -5,6 +5,8 @@ tags: [TD, Z80, exercices, désassemblage, opcodes, registre d'état, indicateur
 sources: ["td-z80.pdf p. 1", "td-z80.pdf p. 2", "td-z80.pdf p. 3", "td-z80.pdf p. 4"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 Les exercices de ce TD se font à l’aide de la table des opcodes du Z80. On peut saisir et simuler les programmes avec le logiciel **Z80 Simulator IDE**, disponible sur [oshonsoft.com](https://www.oshonsoft.com/downloads.php) et sur Moodle.
 
 {/* AJOUT : corrections des exercices (le sujet n'en donne pas) ; codes tirés de la table des opcodes du Z80 */}
@@ -265,3 +267,13 @@ Les conditions de branchement (`JP cc,nn`) s’appuient sur ces indicateurs :
         `LD A,n` 3E · `LD B,n` 06 · `LD HL,nn` 21 · `LD C,(HL)` 4E · `INC HL` 23 · `DEC HL` 2B · `DEC A` 3D · `CP B` B8 · `JP NZ,nn` C2 · `JP nn` C3 · `CALL nn` CD · `RET` C9.
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Lire un programme Z80 : vérifier sa compréhension" questions={verifier('programmes')} />

@@ -5,6 +5,8 @@ tags: [système embarqué, architecture matérielle, décodage d'adresses, chip 
 sources: ["part1.pdf p. 13", "part1.pdf p. 14", "part1.pdf p. 15", "part1.pdf p. 16", "part1.pdf p. 17", "part1.pdf p. 18", "part1.pdf p. 19", "part2.pdf p. 1"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Des microprocesseurs partout
 
 Les systèmes à microprocesseur sont omniprésents : montres et téléphones connectés, ampoules connectées, cafetières, ordinateurs portables, téléviseurs, baladeurs, voitures, lave-linge, tablettes, box internet ou encore tondeuses robots.
@@ -187,3 +189,13 @@ On les distingue ensuite selon leur jeu d’instructions.
         RISC : peu d’instructions, adressage simple, adapté au pipeline (PIC16F : 35). CISC : jeu complet, adressage complexe, temps d’exécution variable (Z80 : 158).
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Systèmes à microprocesseur : vérifier sa compréhension" questions={verifier('systeme')} />

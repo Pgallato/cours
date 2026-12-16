@@ -45,7 +45,8 @@ Présenter à l'utilisateur, par chapitre, la liste numérotée des ajouts envis
 
 Règles d'écriture des ajouts :
 
-- **Placement** : l'ajout va juste après le passage qu'il éclaire, dans la même section `##` ; pas de nouvelle section `##` sauf nécessité (elle apparaît dans le plan et le sommaire). Jamais après `## Fiche récapitulative`.
+- **Placement** : l'ajout va juste après le passage qu'il éclaire, dans la même section `##` ; pas de nouvelle section `##` sauf nécessité (elle apparaît dans le plan et le sommaire). Jamais après `## Fiche récapitulative`, sauf la section `## Vérifier sa compréhension` (quiz de fin de chapitre), qui est toujours la dernière.
+- **Quiz** : un chapitre qui n'a pas encore de quiz de fin de chapitre en reçoit un (règles dans `CLAUDE.md`, « Quiz de fin de chapitre ») ; si le cours a un chapitre de révision, y ajouter aussi les nouvelles notions (série du chapitre + examen blanc). Un nouveau chapitre ajouté au cours = son quiz de fin + sa place dans la révision.
 - **Exemples** : chiffres simples, résultat plausible, unités. Écrire l'énoncé, puis la résolution dans `<Solution titre="Détail du calcul">` si elle dépasse 2–3 lignes. Vérifier le résultat par script.
 - **Explications** : courtes, concrètes, sans jargon nouveau ; une analogie par notion au maximum. Pas de redite du texte voisin avec d'autres mots.
 - **Exercices** : de difficulté croissante (`niveau` 1 à 3), énoncé autonome, solution complète repliée dans `<Solution>`, résultat vérifié par script. 2–4 par chapitre, pas plus. Ils portent sur le contenu du chapitre uniquement.
@@ -80,6 +81,6 @@ Résumé court :
 3. ajouts refusés ou laissés de côté, et pourquoi ;
 4. rappel : tout ajout est repérable par `grep -rn "AJOUT" src/content/cours/<cours>`.
 
-Audio : ne lancer `npm run audio -- <cours>` (piste obligatoire pour les chapitres modifiés) qu'**après** la réponse de l'utilisateur sur les points `FOND ?` ; faire d'abord la **revue du texte lu** des chapitres modifiés (règle dans `CLAUDE.md`, « Version audio » : `--apercu`, puis exclusion de ce qui n'apporte rien à l'écoute avec `<Solution titre="Détail du calcul">`, `<HorsAudio>` ou `audio: false`).
+Audio : tout chapitre modifié qui a un script audio (`src/content/cours/<cours>/audio/`) doit avoir son **script mis à jour** (skill `script-audio` : reprendre les ajouts à l'oral, dans l'ordre de la page), puis `node scripts/generer-audio.mjs --marquer <cours> --chapitre <slug>`. Ne lancer `npm run audio -- <cours>` qu'**après** la réponse de l'utilisateur sur les points `FOND ?`.
 
 Ne jamais commit ni push : proposer un message de commit, l'utilisateur s'en charge.

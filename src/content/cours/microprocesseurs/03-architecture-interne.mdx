@@ -5,6 +5,8 @@ tags: [ALU, accumulateur, registre d'état, flags, compteur ordinal, pile, regis
 sources: ["part1.pdf p. 20", "part1.pdf p. 21", "part1.pdf p. 22", "part1.pdf p. 23", "part1.pdf p. 24", "part1.pdf p. 25", "part1.pdf p. 26", "part1.pdf p. 27", "part1.pdf p. 28", "part1.pdf p. 29", "part1.pdf p. 30", "part1.pdf p. 31", "part1.pdf p. 32", "part1.pdf p. 33", "part1.pdf p. 34", "part2.pdf p. 2", "part2.pdf p. 3", "part2.pdf p. 4"]
 ---
 
+import {verifier} from './revision/comprehension';
+
 ## Généralités
 
 <Definition titre="Microprocesseur (µP)">
@@ -368,3 +370,13 @@ Les schémas internes des microcontrôleurs Microchip PIC16F83/84 et PIC10F200 (
         Mémoires et bus séparés : pipeline, souvent une instruction par cycle (PIC, DSP).
     </Formula>
 </Formulas>
+
+## Vérifier sa compréhension
+
+{/* AJOUT : quiz de fin de chapitre (questions de compréhension, banque revision/comprehension.ts) */}
+
+<HorsAudio>
+    Quelques questions pour vérifier que les notions du chapitre sont comprises : la correction s’affiche dès que vous répondez. Pour réviser tout le cours, voir le [chapitre de révision](/cours/microprocesseurs/revision-qcm/).
+</HorsAudio>
+
+<Quiz titre="Architecture interne : vérifier sa compréhension" questions={verifier('interne')} />
