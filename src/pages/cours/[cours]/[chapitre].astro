@@ -31,7 +31,7 @@ const matiere = chapitre.entry.data.matiere ?? cours.matiere;
 const semestre = cours.horsProgramme ? 'Hors programme' : chapitre.entry.data.semestre ?? cours.semestre;
 // Version audio facultative (scripts/generer-audio.mjs, qui tient à jour pistes-audio.json : pistes et instant
 // de début de chaque section ##) : le lecteur n'apparaît que pour les chapitres qui ont une piste
-const pistes = pistesAudio as Record<string, [string, number][]>;
+const pistes = pistesAudio as unknown as Record<string, [string, number][]>;
 const piste = (ch?: Chapitre) => (ch && pistes[`${cours.id}/${ch.slug}`] ? `/audio/${cours.id}/${ch.slug}.mp3` : undefined);
 const audio = piste(chapitre);
 const sectionsAudio = pistes[`${cours.id}/${chapitre.slug}`] ?? [];
