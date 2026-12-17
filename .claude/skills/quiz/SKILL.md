@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: Rédige ou révise les quiz du site Carnet (quiz « Vérifier sa compréhension » de fin de chapitre, séries et examen blanc de révision) selon les règles anti-devinette : réservoir de plus de 4 propositions dont les mauvaises changent à chaque affichage, bonne réponse jamais seule à être longue, choix de la correction immédiate ou à la fin. À utiliser dès qu'on crée, complète ou relit un quiz (« fais le quiz du chapitre 3 », « /quiz reseaux », « revois les quiz de microprocesseurs »), y compris depuis /nouveau-cours et /ameliorer-cours.
+description: Rédige ou révise les quiz du site Carnet (quiz « Vérifier sa compréhension » de fin de chapitre, séries et examen blanc de révision) selon les règles anti-devinette : chaque proposition justifiée et phrase à retenir, réservoir de plus de 4 propositions dont les mauvaises changent à chaque affichage, bonne réponse jamais seule à être longue, choix de la correction immédiate ou à la fin. À utiliser dès qu'on crée, complète ou relit un quiz (« fais le quiz du chapitre 3 », « /quiz reseaux », « revois les quiz de microprocesseurs »), y compris depuis /nouveau-cours et /ameliorer-cours.
 argument-hint: <dossier-du-cours> [numéro de chapitre | thème | revision]
 ---
 
@@ -17,7 +17,7 @@ Le composant `Quiz` (`src/components/pedago/Quiz.astro`, `src/scripts/revision/q
 - **Réservoir de propositions** : champ `affichees` (4 par défaut) ; à chaque affichage, « Recommencer » et « Refaire mes erreurs », toutes les bonnes sont montrées et complétées par des mauvaises tirées au hasard.
 - **Mode de correction** : prop `correction="immediate" | "fin"` et case « Correction à la fin » dans l'en-tête ; en mode « fin », les réponses restent modifiables et le bouton « Corriger » n'est actif qu'une fois toutes les questions affichées répondues.
 - **Annexe** : champ `annexe: {titre, lignes?, texte?, lien?}` (`lignes` = tableau dont la 1re ligne est l'en-tête, balisage court) affiché sous l'énoncé dans un bloc replié « Annexe : … » ; un générateur peut le renvoyer.
-- **Contrôle** : `node scripts/auditer-quiz.mjs <cours>` vérifie les règles 1 et 2 (réservoir, longueurs, Vrai/Faux, doublons) sur les banques et 20 tirages de chaque générateur ; le build affiche `[quiz]` pour un quiz non conforme.
+- **Contrôle** : `node scripts/auditer-quiz.mjs <cours>` vérifie les règles 1, 2 et 5 (réservoir, longueurs, Vrai/Faux, doublons, `pourquoi` et `retenir`) sur les banques et 20 tirages de chaque générateur ; le build affiche `[quiz]` pour un quiz non conforme.
 
 ## Règle 1 : plus de 4 propositions, les mauvaises changent à chaque fois
 
@@ -57,17 +57,27 @@ But : une question doit se résoudre **dans le quiz**, sans retourner chercher u
 - **Contenu** : un **extrait** de la table du cours, aux mêmes valeurs et notations (le recopier depuis le chapitre, jamais de mémoire), avec un lien vers la section du chapitre. L'extrait ne doit **pas désigner la réponse** : il contient aussi les lignes qui correspondent aux mauvaises propositions (et quelques autres), pas seulement la ligne utile. Pour une question générée, l'annexe est calculée avec la question (lignes des valeurs tirées et des leurres).
 - **Forme** : courte (5 à 12 lignes), repliée par défaut pour que le lecteur qui connaît la table s'en passe ; même annexe pour les questions d'un même thème quand c'est possible (une constante partagée dans la banque).
 
+## Règle 5 : chaque réponse est justifiée, et la question se conclut par une phrase à retenir
+
+But : que la correction apprenne quelque chose, même quand on a répondu juste ou au hasard ; le lecteur voit pourquoi **chacune** des propositions affichées est juste ou fausse.
+
+- **`pourquoi`** (obligatoire pour tout QCM rédigé, Vrai/Faux compris) : un tableau d'**une justification par proposition, dans l'ordre de `choix`**, réservoir entier compris (les mauvaises non affichées aussi : elles peuvent sortir au tirage suivant). Le composant n'affiche, sous « Réponse par réponse », que celles des propositions montrées. Toute proposition ajoutée au réservoir reçoit sa justification dans le même geste.
+- Contenu d'une justification : une phrase courte (≈ 10 à 25 mots) qui dit **ce que la proposition décrit vraiment** (« C9h, c'est `RET` », « Ce serait le cas en big-endian ») ou **l'erreur qu'elle commet** (inversion, notion voisine, mauvaise unité), avec la valeur juste quand elle éclaire. Pour la bonne réponse : pourquoi elle est juste, en une phrase. Ne pas recopier l'`explication`, ne pas citer une autre proposition par sa position ni supposer qu'elle est affichée.
+- **`retenir`** (obligatoire pour toute question rédigée, `saisie` comprise) : une phrase très courte, la règle ou le fait à mémoriser (« IM 1 → CALL 38h : routine en 0038h. »), affichée en fin de correction. Pas une redite de l'énoncé.
+- **Questions générées** (`tirage(...)`) : exemptées ; leur `explication` est calculée avec les valeurs tirées.
+- Contrôle : `node scripts/auditer-quiz.mjs` signale « « pourquoi » manquant » et « « retenir » manquant », et un nombre de `pourquoi` différent du nombre de propositions.
+
 ## Contenu des questions (rappel de CLAUDE.md)
 
 - Fin de chapitre : 6 à 9 questions de **compréhension** (raisonner sur un cas, prévoir un comportement, expliquer un « pourquoi », pièges), réponses tirées du chapitre uniquement ; pas une redite des définitions ni des questions de la révision ; questions générées avec `k ≥ 10`.
-- Chaque question a une `explication` qui dit **pourquoi** la bonne est juste et, si utile, pourquoi le piège principal est faux — sans citer de proposition par sa position (« la réponse B ») puisque l'ordre et les mauvaises affichées changent.
+- Chaque question a une `explication` (en plus de `pourquoi` et `retenir`, règle 5) qui dit **pourquoi** la bonne est juste et, si utile, pourquoi le piège principal est faux — sans citer de proposition par sa position (« la réponse B ») puisque l'ordre et les mauvaises affichées changent.
 - Balisage : `` `code` ``, `**gras**`, `$…$` seulement avec `<Quiz maths>` (antislashs doublés).
 - Tout est rédigé par Claude : ce sont des ajouts (à signaler dans le compte rendu), jamais de contenu attribué au cours.
 
 ## Réviser des quiz existants
 
 1. Lister les questions du périmètre (banques du cours) et, pour chacune, noter : taille du réservoir, longueurs des propositions, indices de devinette, donnée de référence nécessaire (annexe), mode de correction du `<Quiz>`.
-2. Compléter les réservoirs et réécrire les propositions fautives **sans changer l'énoncé ni la bonne réponse sur le fond** (sauf erreur, à signaler).
+2. Compléter les réservoirs, les `pourquoi` et les `retenir` (règle 5), et réécrire les propositions fautives **sans changer l'énoncé ni la bonne réponse sur le fond** (sauf erreur, à signaler).
 3. Ne pas changer `titre` ni l'ensemble des questions d'un quiz sans raison : l'identifiant du quiz (meilleur score mémorisé) en dépend.
 
 ## Vérifications
@@ -79,4 +89,4 @@ But : une question doit se résoudre **dans le quiz**, sans retourner chercher u
 
 ## Compte rendu
 
-Nombre de questions créées / révisées par quiz, réservoirs complétés, questions dont la bonne réponse était repérable (et ce qui a été changé), annexes ajoutées (ou à ajouter), mode de correction choisi pour chaque quiz, et toute erreur de fond repérée.
+Nombre de questions créées / révisées par quiz, réservoirs complétés, `pourquoi` / `retenir` ajoutés, questions dont la bonne réponse était repérable (et ce qui a été changé), annexes ajoutées (ou à ajouter), mode de correction choisi pour chaque quiz, et toute erreur de fond repérée.

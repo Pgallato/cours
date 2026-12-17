@@ -246,9 +246,18 @@ export function auditerQuestion(q: QuestionTiree): string[] {
     return pb;
 }
 
+/** Règle 5 : une question rédigée (pas générée) a un `retenir` et, si c'est un QCM, un `pourquoi` par proposition. */
+export function auditerExplications(q: QuestionTiree & {generateur?: string}): string[] {
+    if (q.generateur) return [];
+    const pb: string[] = [];
+    if (q.choix && !q.saisie && !q.pourquoi) pb.push('« pourquoi » manquant (une justification par proposition)');
+    if (!q.retenir) pb.push('« retenir » manquant');
+    return pb;
+}
+
 /** Problèmes d'un quiz entier : questions non conformes et trop de Vrai/Faux. */
-export function auditerQuestions(questions: QuestionTiree[]): string[] {
-    const pb = questions.flatMap((q) => auditerQuestion(q).map((p) => `« ${q.q.slice(0, 60)}… » : ${p}`));
+export function auditerQuestions(questions: (QuestionTiree & {generateur?: string})[]): string[] {
+    const pb = questions.flatMap((q) => [...auditerQuestion(q), ...auditerExplications(q)].map((p) => `« ${q.q.slice(0, 60)}… » : ${p}`));
     const vf = questions.filter(estVraiFaux).length;
     if (vf > 2) pb.push(`${vf} questions Vrai/Faux (au plus 2)`);
     return pb;
